@@ -35,6 +35,7 @@ export const GET = handler(async (request: Request) => {
       activeSession: null,
       previousPerformance: {},
       completedSessionsCount: 0,
+      recentSessions: [],
     });
   }
 
@@ -69,23 +70,32 @@ export const GET = handler(async (request: Request) => {
     take: 100,
   });
 
-  const previousPerformance: Record<string, { date: string; rows: [string, string][] }> = {};
+  const previousPerformance: Record<string, { date: string; rows: [string, string][] }> = Object.create(null);
+  const previousSessionIds = new Map<string, string>();
   for (const set of pastSets) {
     const key = set.targetExerciseId || set.exerciseId;
-    if (!previousPerformance[key]) {
+    if (!previousSessionIds.has(key)) {
+      previousSessionIds.set(key, set.sessionId);
       const dateStr = set.session.completedAt
-        ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(set.session.completedAt)
+        ? new Intl.DateTimeFormat('en-NG', { day: 'numeric', month: 'short', timeZone: 'Africa/Lagos' }).format(set.session.completedAt)
         : 'Previous';
       previousPerformance[key] = { date: dateStr, rows: [] };
     }
-    if (previousPerformance[key].rows.length < 5) {
+    if (previousSessionIds.get(key) === set.sessionId && previousPerformance[key].rows.length < 5) {
       previousPerformance[key].rows.push([set.weightKg.toString(), set.reps.toString()]);
     }
   }
 
-  const completedSessionsCount = await prisma.clientWorkoutSession.count({
-    where: { userId, status: { in: ['COMPLETED', 'PARTIAL'] } },
-  });
+  const completedWhere = { userId, status: { in: ['COMPLETED', 'PARTIAL'] } };
+  const [completedSessionsCount, recentSessions] = await Promise.all([
+    prisma.clientWorkoutSession.count({ where: completedWhere }),
+    prisma.clientWorkoutSession.findMany({
+      where: completedWhere,
+      orderBy: [{ completedAt: 'desc' }, { id: 'desc' }],
+      take: 8,
+      select: { id: true, workoutName: true, status: true, startedAt: true, completedAt: true },
+    }),
+  ]);
 
   const effectiveProgramme = activeSession?.programmeDraft || activeProgramme;
 
@@ -126,6 +136,7 @@ export const GET = handler(async (request: Request) => {
       : null,
     previousPerformance,
     completedSessionsCount,
+    recentSessions,
   });
 });
 

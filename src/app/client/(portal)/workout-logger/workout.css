@@ -1,0 +1,110 @@
+.workoutPortal {
+  --wp-bg: var(--ac-canvas);
+  --wp-surface: var(--ac-surface);
+  --wp-text: var(--ac-text);
+  --wp-muted: var(--ac-muted);
+  --wp-line: var(--ac-rule);
+  --wp-gold: var(--ac-gold-text);
+  --wp-focus: var(--ac-gold-text);
+}
+
+.wpBack { display: inline-block; margin-bottom: 14px; font-size: 13px; color: var(--wp-gold); text-decoration: underline; }
+.wpIntro { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-bottom: 25px; }
+.wpIntro p, .wpVersion { font-size: 13px; font-weight: 700; }
+.wpIntro p { color: var(--wp-muted); }
+.workoutPortal h1, .wpHero h2, .wpSessionHead h2 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; letter-spacing: -.045em; line-height: .95; }
+.wpIntro h1 { font-size: clamp(55px, 8vw, 83px); margin: 3px 0 0; }
+.wpTotal { display: flex; align-items: center; gap: 11px; padding: 9px 0 9px 20px; border-left: 1px solid var(--wp-line); color: var(--wp-muted); font-size: 13px; }
+.wpTotal strong { font: 700 38px/.9 "Cormorant Garamond", Georgia, serif; color: var(--wp-text); }
+.wpHero {
+  min-height: 318px;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(90deg, #131a15 8%, #131a15ee 34%, #131a1540 76%), #1a221d url("/brand/workout-training.webp") right 23% / auto 141% no-repeat;
+  color: #f5efdf;
+  border-radius: 15px;
+  padding: clamp(24px, 5vw, 50px);
+  overflow-wrap: anywhere;
+}
+.wpHero > div { max-width: 530px; }
+.wpHero h2 { font-size: clamp(42px, 6vw, 72px); margin: 7px 0 10px; }
+.wpHero p { max-width: 44ch; color: #ebe4d3; }
+.wpHero .wpVersion { color: var(--wp-gold); }
+.wpHero .wpButton { margin-top: 23px; }
+.workoutPortal .wpButton, .wpOutline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  padding: 11px 15px;
+  background: var(--wp-gold);
+  color: #1c1912;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  min-height: 43px;
+}
+.workoutPortal .wpButton:hover { background: #efcf8c; }
+.wpButton span { font-size: 20px; line-height: .65; }
+.wpOutline { background: var(--wp-surface); color: var(--wp-text); border-color: var(--wp-line); }
+.wpOutline:hover, .wpWorkoutChoice:hover { border-color: var(--wp-focus); }
+.workoutPortal button:disabled { cursor: default; opacity: .55; }
+.workoutPortal :is(button, a, input, summary):focus-visible { outline: 2px solid var(--wp-focus); outline-offset: 3px; }
+.wpHero :is(a,button):focus-visible { outline-color: var(--wp-gold); }
+.wpPlan { display: grid; grid-template-columns: minmax(220px, .85fr) minmax(0, 1.45fr); gap: 18px; margin-top: 19px; align-items: start; }
+.wpPanel { border: 1px solid var(--wp-line); background: var(--wp-surface); border-radius: 10px; padding: clamp(15px, 2.5vw, 24px); }
+.wpPanel h2, .wpPanel h3 { font-size: 19px; font-weight: 700; letter-spacing: -.025em; margin: 0 0 10px; }
+.wpPanel p, .wpPanel small, .wpWorkoutChoice small { color: var(--wp-muted); }
+.wpPanel a { display: inline-block; margin-top: 12px; text-decoration: underline; }
+.wpWorkoutChoice { display: flex; align-items: center; gap: 13px; width: 100%; text-align: left; border: 1px solid transparent; border-radius: 7px; padding: 9px; color: inherit; }
+.wpWorkoutChoice[aria-pressed="true"] { border-color: var(--wp-line); background: var(--wp-bg); }
+.wpWorkoutChoice small, .wpExercises small { display: block; margin-top: 2px; }
+.wpIndex { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 5px; background: var(--wp-surface); border: 1px solid var(--wp-line); font-size: 12px; font-weight: 700; }
+.wpExercises { list-style: decimal-leading-zero; padding-inline-start: 27px; margin: 0; }
+.wpExercises li { padding: 9px 0 9px 5px; border-bottom: 1px solid var(--wp-line); }
+.wpExercises li:last-child { border-bottom: none; padding-bottom: 0; }
+.wpExercises li::marker { color: var(--wp-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.wpExercises li p { margin-top: 5px; font-size: 13px; }
+.wpNotice, .wpError { padding: 12px 15px; margin-bottom: 16px; border-radius: 6px; font-size: 14px; }
+.wpNotice { background: #e3ead9; color: #27412f; }
+.wpError { background: #f4e1dc; color: #762624; }
+.wpSessionHead { background: #1a221d; color: #f4efe3; border-radius: 12px; padding: clamp(17px, 4vw, 32px); display: flex; justify-content: space-between; align-items: end; gap: 14px; flex-wrap: wrap; }
+.wpSessionHead h2 { font-size: clamp(38px, 6vw, 58px); margin-block: 5px 8px; }
+.wpSessionHead .wpVersion { color: var(--wp-gold); }
+.wpSwitch { display: flex; gap: 3px; padding: 4px; border-radius: 8px; background: #303b33; }
+.wpSwitch button { padding: 7px 10px; border-radius: 5px; font-size: 13px; }
+.wpSwitch button[aria-pressed="true"] { color: #1c1912; font-weight: 700; background: var(--wp-gold); }
+.wpTimer, .wpFocus { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wpTimer { background: #21372b; color: #f4efe3; border-radius: 7px; margin-top: 13px; padding: 8px 15px; font-variant-numeric: tabular-nums; }
+.wpFocus { margin-top: 10px; font-size: 13px; }
+.wpTextButton { padding: 8px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.wpLogger { display: grid; gap: 12px; margin-top: 12px; }
+.wpLogger p { font-size: 14px; }
+.wpLogger details { margin-top: 9px; font-size: 13px; }
+.wpLogger summary { cursor: pointer; width: fit-content; }
+.wpSetList { margin-top: 13px; }
+.wpSet { display: grid; grid-template-columns: minmax(46px, .5fr) minmax(64px, 1fr) minmax(46px, .65fr) minmax(75px, 88px); align-items: end; gap: 9px; padding: 10px 0; border-top: 1px solid var(--wp-line); }
+.wpSet strong { align-self: center; font-size: 13px; }
+.wpSet label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--wp-muted); }
+.wpSet input { border: 1px solid var(--wp-line); border-radius: 6px; padding: 8px; width: 100%; min-height: 43px; color: var(--wp-text); background: var(--wp-bg); font-size: 16px; }
+.wpSet .wpOutline { padding-inline: 6px; }
+.wpSessionFooter { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 17px; }
+.wpSessionFooter a { font-size: 13px; text-decoration: underline; }
+.wpSrOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .wpHero { min-height: 285px; background-size: auto, auto 123%; background-position: center, 65% center; }
+  .wpPlan { grid-template-columns: 1fr; gap: 13px; }
+  .wpTotal { padding-left: 9px; gap: 6px; font-size: 12px; }
+  .wpTotal strong { font-size: 32px; }
+}
+
+.wpRefresh { margin-bottom: 16px; }
+.wpHistory { margin-top: 18px; }
+.wpHistory ul { list-style: none; margin: 0; padding: 0; }
+.wpHistory li { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--wp-line); padding: 10px 0; }
+.wpHistory li:last-child { padding-bottom: 0; }
+.wpHistory small { display: block; }
+.wpHistory li > span { font-size: 13px; color: var(--wp-muted); }

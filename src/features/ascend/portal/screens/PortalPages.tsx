@@ -77,7 +77,7 @@ export async function TodayPage({ client }: { client: Client }) {
     : showMeal
       ? { type: "meal", label: "Next meal", title: upcomingMeal.meal.food || upcomingMeal.meal.name, detail: [upcomingMeal.meal.name !== upcomingMeal.meal.food && upcomingMeal.meal.name, clock.format(upcomingMeal.time)].filter(Boolean).join(" · "), href: `/client/nutrition#${upcomingMeal.meal.key}`, cta: "View meal" }
       : inProgress || nextWorkout
-        ? { type: "workout", label: inProgress ? "Workout in progress" : "Next workout", title: inProgress?.workoutName ?? "Your scheduled workout", detail: inProgress || !workoutTime ? programme.version : `${clock.format(workoutTime)} · ${programme.version}`, href: "/client/workouts", cta: "View workout" }
+        ? { type: "workout", label: inProgress ? "Workout in progress" : "Next workout", title: inProgress?.workoutName ?? "Your scheduled workout", detail: inProgress || !workoutTime ? programme.version : `${clock.format(workoutTime)} · ${programme.version}`, href: inProgress ? "/client/workout-logger" : "/client/workouts", cta: inProgress ? "Resume workout" : "View workout" }
         : { type: "plan", label: "Your coaching programme", title: "Your plan is ready", detail: programme.version, href: "/client/plan", cta: "View plan" };
 
   return (
@@ -162,6 +162,7 @@ export async function WorkoutsPage({ client }: { client: Client }) {
       <Title subtitle={client.programme.version}>Workout plan</Title>
       <div className="ac-detail">
         <DetailCard title="This week">
+          <Link className="ac-primary" href="/client/workout-logger" prefetch={false}>Open workout logger</Link>
           {sessions.length ? <ul className="ac-plain-list">{sessions.map(item =>
             item.scheduledAt && <li key={item.id}>{fullDate.format(item.scheduledAt)}{item.completedAt ? " · Complete" : " · Scheduled"}</li>)}</ul>
             : <p className="ac-muted">Your coach hasn’t scheduled any sessions for this week.</p>}
