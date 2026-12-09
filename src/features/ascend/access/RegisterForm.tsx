@@ -244,7 +244,7 @@ export default function RegisterForm() {
         crumb="ELIGIBILITY CHECK"
       >
         <div className="access-panel">
-          <p style={{ color: "#c8d0c4", fontSize: "14.5px", lineHeight: 1.6, marginBottom: "24px" }}>
+          <p className="access-under16-note">
             You cannot register for coaching at this time. No account or payment record has been created.
           </p>
           <button
@@ -273,8 +273,8 @@ export default function RegisterForm() {
     >
       <form className="access-panel" onSubmit={handleAdvance}>
         {/* Progress Bar */}
-        <div style={{ height: "4px", background: "rgba(255, 255, 255, 0.12)", borderRadius: "999px", marginBottom: "22px", overflow: "hidden" }}>
-          <div style={{ width: `${progressPercent}%`, height: "100%", background: "linear-gradient(90deg, #c5a359, #dfbf77)", transition: "width var(--duration-fast, 250ms) var(--ease-smooth-out)" }} />
+        <div className="access-progress-track">
+          <div className="access-progress-fill" style={{ width: `${progressPercent}%` }} />
         </div>
 
         {error && (
@@ -285,7 +285,7 @@ export default function RegisterForm() {
 
         {/* Input by step type */}
         {currentStep.type === "choice" ? (
-          <div style={{ display: "grid", gap: "10px", marginBottom: "24px" }} role="group" aria-label={currentStep.question}>
+          <div className="access-choice-list" role="group" aria-label={currentStep.question}>
             {currentStep.options.map((option) => {
               const isSelected = currentAnswer === option;
               return (
@@ -293,34 +293,9 @@ export default function RegisterForm() {
                   key={option}
                   type="button"
                   onClick={() => handleSelectChoice(option)}
-                  style={{
-                    minHeight: "50px",
-                    width: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "14px",
-                    padding: "12px 16px",
-                    textAlign: "left",
-                    borderRadius: "10px",
-                    border: isSelected ? "1.5px solid #dfbf77" : "1px solid rgba(255, 255, 255, 0.14)",
-                    background: isSelected ? "rgba(199, 164, 91, 0.16)" : "rgba(255, 255, 255, 0.03)",
-                    color: isSelected ? "#ffffff" : "#e5e8e2",
-                    fontSize: "14.5px",
-                    fontWeight: isSelected ? 600 : 500,
-                    cursor: "pointer",
-                    transition: "border-color var(--duration-quick, 150ms) var(--ease-smooth-out), background var(--duration-quick, 150ms) var(--ease-smooth-out), color var(--duration-quick, 150ms) var(--ease-smooth-out)",
-                  }}
+                  className={isSelected ? "access-choice-btn is-selected" : "access-choice-btn"}
                 >
-                  <span
-                    style={{
-                      width: "18px",
-                      height: "18px",
-                      borderRadius: "50%",
-                      border: isSelected ? "5px solid #dfbf77" : "1.5px solid rgba(199, 164, 91, 0.4)",
-                      background: isSelected ? "#ffffff" : "transparent",
-                      flexShrink: 0,
-                    }}
-                  />
+                  <span className="access-choice-radio" />
                   <span>{option}</span>
                 </button>
               );

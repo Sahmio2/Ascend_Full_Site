@@ -56,32 +56,40 @@ export default function PaymentReturn({ reference }: { reference?: string }) {
 
   return (
     <AccessShell title="Membership payment" description="" hideSideArt accountOverview>
-      <main className="account-overview">
-        <div className="account-overview-container">
-          <section className="account-overview-card">
-              <h2>Membership payment</h2>
-              <p role="status">
-                {state === "checking" ? "Verifying your payment…" : messages[state]}
-              </p>
+      <main className="access-layout access-layout-centered">
+        <section className="access-side-art access-circle-form account-overview-card" aria-label="Membership payment status">
+          <div className="access-circle-form-header">
+            <div className="access-crumb">YOUR ASCEND MEMBERSHIP</div>
+            <h1 className="access-headline" style={{ margin: 0 }}>Membership payment</h1>
+          </div>
+          <div className="access-circle-form-body">
+            <p className="account-overview-status-desc" role="status">
+              {state === "checking" ? "Verifying your payment…" : messages[state]}
+            </p>
+            <div className="account-overview-journey">
               {(state === "pending" || state === "retry") && (
-                <div className="account-overview-actions">
-                  <button type="button" className="account-overview-btn-primary" onClick={() => {
+                <button
+                  type="button"
+                  className="access-btn-main account-overview-pay-btn"
+                  onClick={() => {
                     setState("checking");
                     setAttempt(value => value + 1);
-                  }}>
-                    Check payment status
-                  </button>
-                </div>
+                  }}
+                >
+                  Check payment status
+                </button>
               )}
               {state !== "checking" && (
-                <div className="account-overview-journey">
-                  <Link href={state === "signedOut" ? "/login" : "/account"} className="account-overview-pay">
-                    {state === "signedOut" ? "Sign in" : "Back to Account Overview"}
-                  </Link>
-                </div>
+                <Link
+                  href={state === "signedOut" ? "/login" : "/account"}
+                  className={state === "pending" || state === "retry" ? "access-btn-secondary" : "access-btn-main account-overview-journey-enabled"}
+                >
+                  {state === "signedOut" ? "Sign in" : "Back to Account Overview"}
+                </Link>
               )}
-          </section>
-        </div>
+            </div>
+          </div>
+        </section>
       </main>
     </AccessShell>
   );

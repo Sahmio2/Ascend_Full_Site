@@ -172,12 +172,12 @@ export default function VerifyEmailForm() {
         </div>
 
         {devOtp && (
-          <div style={{ marginTop: "-8px", marginBottom: "16px", padding: "8px 12px", background: "rgba(199, 164, 91, 0.12)", border: "1px dashed rgba(199, 164, 91, 0.4)", borderRadius: "8px", fontSize: "12px", display: "flex", justifyContent: "space-between", alignItems: "center", color: "#f7f5ed" }}>
-            <span>Dev code: <strong style={{ color: "#dfbf77", letterSpacing: "0.1em" }}>{devOtp}</strong></span>
+          <div className="access-dev-code-banner">
+            <span>Dev code: <strong>{devOtp}</strong></span>
             <button
               type="button"
+              className="access-dev-code-fill"
               onClick={() => setCode(devOtp)}
-              style={{ background: "#dfbf77", color: "#0c100e", border: "none", borderRadius: "4px", padding: "4px 10px", fontSize: "11px", fontWeight: "700", cursor: "pointer" }}
             >
               Fill code
             </button>

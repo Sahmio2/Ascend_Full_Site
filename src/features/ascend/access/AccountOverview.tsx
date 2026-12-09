@@ -161,7 +161,7 @@ export default function AccountOverview() {
               </div>
             ) : !snapshot ? (
               <div className="access-panel">
-                <h2 style={{ margin: "0 0 10px", fontSize: "18px", color: "#f7f5ed" }}>We couldn’t load your account</h2>
+                <h2 className="account-overview-status-title" style={{ margin: "0 0 10px", fontSize: "18px" }}>We couldn’t load your account</h2>
                 <p className="access-desc">Try again to see your coaching and membership details.</p>
                 <button type="button" className="access-btn-main" onClick={retryLoad}>
                   Try again
