@@ -14,6 +14,7 @@ interface ScreenLink {
 const SCREENS: ScreenLink[] = [
   // Account & Access
   { label: "Account Overview", href: "/account", icon: "👤", category: "access" },
+  { label: "Client Portal", href: "/client/dashboard", icon: "🏠", category: "access" },
   { label: "Membership & Billing", href: "/account/membership", icon: "💳", category: "access" },
   { label: "9-Stage Assessment", href: "/apply", icon: "📝", category: "access" },
   { label: "Waitlist", href: "/waitlist", icon: "⏳", category: "access" },
