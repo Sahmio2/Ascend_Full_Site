@@ -1,6 +1,6 @@
 import { db } from '@/server/db';
-import { requireUser } from '@/server/auth';
-import { handler, json } from '@/server/http';
+import { canReadPublishedProgramme, requireUser } from '@/server/auth';
+import { ApiError, handler, json } from '@/server/http';
 
 export const runtime = 'nodejs';
 
@@ -52,6 +52,10 @@ export const GET = handler(async (request: Request) => {
     });
   }
 
+  if (!canReadPublishedProgramme(user.role, user.membership, user.screening, assessment?.status)) {
+    throw new ApiError(403, 'COACHING_ACCESS_REQUIRED');
+  }
+
   return json({
     ok: true,
     status: 'ACTIVE',
@@ -61,7 +65,7 @@ export const GET = handler(async (request: Request) => {
       publishedAt: activeProgramme.publishedAt,
       training: activeProgramme.trainingJson,
       nutrition: activeProgramme.nutritionJson,
-      coachNotes: activeProgramme.coachNotes,
+      coachNotes: null,
     },
   });
 });

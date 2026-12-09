@@ -1,5 +1,5 @@
 import { db } from '@/server/db';
-import { requireUser } from '@/server/auth';
+import { canReadPublishedProgramme, requireUser } from '@/server/auth';
 import { handler, json, body, ApiError, assertOrigin } from '@/server/http';
 import { z } from 'zod';
 import { Decimal } from '@prisma/client/runtime/client';
@@ -18,7 +18,7 @@ export const GET = handler(async (request: Request) => {
     }),
     prisma.user.findUnique({
       where: { id: userId },
-      include: { membership: true },
+      include: { membership: true, screening: true },
     }),
   ]);
 
@@ -49,6 +49,11 @@ export const GET = handler(async (request: Request) => {
     },
     orderBy: { startedAt: 'desc' },
   });
+
+  if ((activeProgramme || activeSession?.programmeDraft) &&
+      !canReadPublishedProgramme(user.role, user.membership, user.screening, assessment?.status)) {
+    throw new ApiError(403, 'COACHING_ACCESS_REQUIRED');
+  }
 
   // Fetch previous performance reference for exercises
   const pastSets = await prisma.clientWorkoutSetLog.findMany({

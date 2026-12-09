@@ -34,6 +34,14 @@ test('Case 1: v1 workout starts, v2 publishes mid-session, remaining sets and co
   const client = await prisma.user.upsert({ where: { email: 'client_c1@test.internal' }, update: { role: 'CLIENT' }, create: { email: 'client_c1@test.internal', role: 'CLIENT' } });
   await cleanUser(client.id);
 
+  const membership = { status: 'ACTIVE_RENEWING' as const, paidThrough: new Date(Date.now() + 86400000) };
+  await prisma.membership.upsert({
+    where: { userId: client.id }, update: membership, create: { userId: client.id, ...membership },
+  });
+  await prisma.clientAssessment.upsert({
+    where: { userId: client.id }, update: { status: 'APPROVED' }, create: { userId: client.id, status: 'APPROVED' },
+  });
+
   const coachSession = await issueUserSession(coach.id);
   const clientSession = await issueUserSession(client.id);
 

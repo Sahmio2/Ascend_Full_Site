@@ -20,18 +20,13 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
-        source: "/client/workouts",
-        destination: "/client/workout-logger",
+        source: "/client/workout-logger",
+        destination: "/client/workouts",
         permanent: false,
       },
       {
         source: "/demo/plan",
         destination: "/demo/workout-logger",
-        permanent: false,
-      },
-      {
-        source: "/client/plan",
-        destination: "/client/workout-logger",
         permanent: false,
       },
       {

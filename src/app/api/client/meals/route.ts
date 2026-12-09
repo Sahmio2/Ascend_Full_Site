@@ -1,5 +1,5 @@
 import { db } from '@/server/db';
-import { requireUser } from '@/server/auth';
+import { canReadPublishedProgramme, requireUser } from '@/server/auth';
 import { handler, json, body, ApiError, assertOrigin } from '@/server/http';
 import { z } from 'zod';
 import { MealType, MealStatus } from '@/generated/prisma/enums';
@@ -48,7 +48,7 @@ export const GET = handler(async (request: Request) => {
     }),
     prisma.user.findUnique({
       where: { id: userId },
-      include: { membership: true },
+      include: { membership: true, screening: true },
     }),
     prisma.dailyMealLog.findMany({
       where: { userId, date },
@@ -69,6 +69,10 @@ export const GET = handler(async (request: Request) => {
       activeProgramme: null,
       loggedMeals: [],
     });
+  }
+
+  if (activeProgramme && !canReadPublishedProgramme(user.role, user.membership, user.screening, assessment?.status)) {
+    throw new ApiError(403, 'COACHING_ACCESS_REQUIRED');
   }
 
   return json({

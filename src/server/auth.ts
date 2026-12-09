@@ -113,6 +113,28 @@ function coachingHold(
   return null;
 }
 
+export function hasCoachingAccess(
+  membership: Pick<Membership, 'status' | 'paidThrough'> | null,
+  screening: Pick<RegistrantScreening, 'ageRange' | 'eligibility'> | null,
+  assessmentStatus?: AssessmentStatus,
+  now = new Date(),
+) {
+  return hasPaidMembership(membership, now) && !coachingHold(screening, assessmentStatus) &&
+    screening?.eligibility !== 'EQUIPMENT_HOLD' && screening?.eligibility !== 'NOT_READY' &&
+    screening?.eligibility !== 'CAPACITY_WAIT';
+}
+
+export function canReadPublishedProgramme(
+  role: Role,
+  membership: Pick<Membership, 'status' | 'paidThrough'> | null,
+  screening: Pick<RegistrantScreening, 'ageRange' | 'eligibility'> | null,
+  assessmentStatus?: AssessmentStatus,
+  now = new Date(),
+) {
+  return role === 'CLIENT' && assessmentStatus === 'APPROVED' &&
+    hasCoachingAccess(membership, screening, assessmentStatus, now);
+}
+
 export async function assessmentAccess(userId: string) {
   const prisma = db();
   const where = { userId };
@@ -122,12 +144,7 @@ export async function assessmentAccess(userId: string) {
     prisma.clientAssessment.findUnique({ where, select: { status: true } }),
   ]);
 
-  const hold = coachingHold(screening, assessment?.status);
-  return {
-    screening,
-    allowed: hasPaidMembership(membership) && !hold &&
-      screening?.eligibility !== 'EQUIPMENT_HOLD' && screening?.eligibility !== 'NOT_READY',
-  };
+  return { screening, allowed: hasCoachingAccess(membership, screening, assessment?.status) };
 }
 
 export type AccountStatusKey =
@@ -301,8 +318,17 @@ export async function getAccountSnapshot(userId: string): Promise<AccountSnapsho
       membership.status === 'ENDED'
   );
 
+  const published = canReadPublishedProgramme(user.role, membership, screening, assessment?.status, now)
+    ? await prisma.programmeDraft.findFirst({
+        where: { clientUserId: userId, isPublished: true },
+        select: { id: true },
+      })
+    : null;
+
   if (hold) {
     key = hold;
+  } else if (screening?.eligibility === 'CAPACITY_WAIT') {
+    key = 'waitlist';
   } else if (screening?.eligibility === 'EQUIPMENT_HOLD' || screening?.eligibility === 'NOT_READY') {
     key = 'screening';
   } else if (isExpired) {
@@ -310,16 +336,14 @@ export async function getAccountSnapshot(userId: string): Promise<AccountSnapsho
   } else if (isPaidPeriod) {
     if (!assessment || assessment.status === 'NOT_STARTED' || assessment.status === 'IN_PROGRESS') {
       key = 'assessment';
-    } else if (assessment.status === 'SUBMITTED') {
+    } else if (!published) {
       key = 'review';
-    } else if (assessment.status === 'APPROVED') {
-      key = isCancelledPaid ? 'cancelled' : 'active';
     } else {
       key = isCancelledPaid ? 'cancelled' : 'active';
     }
   } else {
     // Unpaid state
-    if (!capacity.isAvailable || screening?.eligibility === 'CAPACITY_WAIT') {
+    if (!capacity.isAvailable) {
       key = 'waitlist';
     } else {
       key = 'payment';
@@ -327,7 +351,7 @@ export async function getAccountSnapshot(userId: string): Promise<AccountSnapsho
   }
 
   const def = STATUS_DEFINITIONS[key];
-  const clientPortalAccess = (key === 'active' || key === 'cancelled');
+  const clientPortalAccess = Boolean(published);
 
   return {
     userId: user.id,

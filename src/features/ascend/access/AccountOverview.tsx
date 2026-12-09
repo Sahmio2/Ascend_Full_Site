@@ -117,7 +117,9 @@ export default function AccountOverview() {
   }
 
   const needsPayment = snapshot?.status === "payment";
-  const action = snapshot ? overviewActions[snapshot.status] : null;
+  const action = snapshot?.clientPortalAccess
+    ? { label: "Open Today", href: "/client/dashboard" }
+    : snapshot ? overviewActions[snapshot.status] : null;
   const actionHref = action && "href" in action ? action.href : null;
   const paidThrough = snapshot?.membership.paidThrough;
 

@@ -235,6 +235,11 @@ test('Slice 01 - T6: Publish v1 -> client sees exactly one Active training and o
     create: { userId: client.id, status: 'SUBMITTED', submittedAt: new Date(), deliveryDueAt: new Date(Date.now() + 5 * 86400000) },
   });
 
+  const membership = { status: 'ACTIVE_RENEWING' as const, paidThrough: new Date(Date.now() + 86400000) };
+  await prisma.membership.upsert({
+    where: { userId: client.id }, update: membership, create: { userId: client.id, ...membership },
+  });
+
   const coachSession = await issueUserSession(coach.id);
   const clientSession = await issueUserSession(client.id);
 
@@ -274,6 +279,10 @@ test('Slice 01 - T6: Publish v1 -> client sees exactly one Active training and o
   assert.equal(clientData.programme.version, 'Active v1');
   assert.ok(clientData.programme.training);
   assert.ok(clientData.programme.nutrition);
+  assert.equal(clientData.programme.coachNotes, null);
+
+  await prisma.membership.update({ where: { userId: client.id }, data: { paidThrough: new Date(0) } });
+  assert.equal((await clientProgrammeGet(clientReq)).status, 403);
 });
 
 test('Slice 01 - T7: Publish v2 -> v1 is Superseded and history still references v1', async () => {
@@ -461,6 +470,11 @@ test('Slice 01 - T11: Saved draft changes do not modify an already published pro
     where: { userId: client.id },
     update: { status: 'SUBMITTED', submittedAt: new Date(), deliveryDueAt: new Date(Date.now() + 5 * 86400000) },
     create: { userId: client.id, status: 'SUBMITTED', submittedAt: new Date(), deliveryDueAt: new Date(Date.now() + 5 * 86400000) },
+  });
+
+  const membership = { status: 'ACTIVE_RENEWING' as const, paidThrough: new Date(Date.now() + 86400000) };
+  await prisma.membership.upsert({
+    where: { userId: client.id }, update: membership, create: { userId: client.id, ...membership },
   });
 
   const coachSession = await issueUserSession(coach.id);
