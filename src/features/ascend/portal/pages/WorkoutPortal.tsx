@@ -6,10 +6,12 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { readWorkoutProgramme, restSeconds, type Exercise, type Workout } from "../data/workoutProgramme";
 
 type SetLog = { id: string; slotId: string; exerciseId: string; exerciseName: string; setIndex: number; isWarmup: boolean; weightKg: string; reps: number; completed: boolean };
-type Session = { id: string; workoutId: string; workoutName: string; setLogs: SetLog[] };
+type Session = { id: string; workoutId: string; workoutName: string; programmeDraftId: string | null; setLogs: SetLog[] };
+type Programme = { id: string; version: string; training: unknown };
 type PortalData = {
   status: "ACTIVE" | "NO_PLAN" | "SAFETY_HELD";
-  activeProgramme: { version: string; training: unknown } | null;
+  activeProgramme: Programme | null;
+  publishedProgramme: Programme | null;
   activeSession: Session | null;
   previousPerformance: Record<string, { date: string; rows: [string, string][] }>;
   completedSessionsCount: number;
@@ -123,8 +125,30 @@ export default function WorkoutPortal({ firstName }: { firstName: string }) {
 
   const workouts = readWorkoutProgramme(data?.activeProgramme?.training);
   const workout = workouts.find(workout => workout.id === selected) ?? workouts[0];
+  const recoveryWorkouts = readWorkoutProgramme(data?.publishedProgramme?.training);
+  const recoveryWorkout = recoveryWorkouts.find(item => item.id === selected) ?? recoveryWorkouts[0];
   const session = data?.activeSession;
-  const activeWorkout = workouts.find(workout => workout.id === session?.workoutId);
+  const normalizedName = (name: string) => name.trim().toLowerCase().replace(/\s+/g, " ");
+  const matchingNames = session ? workouts.filter(item => normalizedName(item.name) === normalizedName(session.workoutName)) : [];
+  const activeWorkout = session?.programmeDraftId && session.programmeDraftId === data?.activeProgramme?.id
+    ? workouts.find(item => item.id === session.workoutId) ?? (matchingNames.length === 1 ? matchingNames[0] : undefined)
+    : undefined;
+
+  function replaceUnmatchedSession(session: Session, workout: Workout) {
+    void perform(async () => {
+      await save({ action: "complete_session", sessionId: session.id, status: "PARTIAL" });
+      setData(current => current ? {
+        ...current, activeSession: null, completedSessionsCount: current.completedSessionsCount + 1,
+      } : current);
+      setNotice("Previous session saved as partial.");
+      try {
+        await save({ action: "start_or_resume", workoutId: workout.id, workoutName: workout.name });
+        await load();
+      } catch (error) {
+        report(error, "Your previous session was saved. Select Start workout to try again.");
+      }
+    }, "Couldn’t save the previous session. Try again.");
+  }
 
   return (
     <div className="workoutPortal">
@@ -149,8 +173,22 @@ export default function WorkoutPortal({ firstName }: { firstName: string }) {
         ) : session ? (
           <section className="wpPanel">
             <h2>{session.workoutName}</h2>
-            <p>The original programme for this session is unavailable. You can close the session and keep any sets you already saved.</p>
-            <button className="wpButton" disabled={busy} onClick={() => finish(session, "PARTIAL")}>Close as partial</button>
+            <p>This session can’t be matched to its original workout. Save it as partial to keep your logged sets.</p>
+            {session.setLogs.length > 0 && <details>
+              <summary>Previously saved sets ({session.setLogs.length})</summary>
+              <ul>{session.setLogs.map(log => <li key={log.id}>
+                {log.exerciseName} / {log.isWarmup ? "Warm-up" : "Set"} {log.setIndex + 1} / {log.weightKg} kg × {log.reps}
+              </li>)}</ul>
+            </details>}
+            <div className="wpSessionFooter">
+              {recoveryWorkout && <>
+                <label>Next workout <select className="wpOutline" value={recoveryWorkout.id} disabled={busy} onChange={event => setSelected(event.target.value)}>
+                  {recoveryWorkouts.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select></label>
+                <button className="wpButton" disabled={busy} onClick={() => replaceUnmatchedSession(session, recoveryWorkout)}>Save and start new workout</button>
+              </>}
+              <button className="wpOutline" disabled={busy} onClick={() => finish(session, "PARTIAL")}>Close as partial</button>
+            </div>
           </section>
         ) : workout ? (
           <>

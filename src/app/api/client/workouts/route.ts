@@ -32,6 +32,7 @@ export const GET = handler(async (request: Request) => {
       status: 'SAFETY_HELD',
       message: 'Active coaching is on hold for safety review.',
       activeProgramme: null,
+      publishedProgramme: null,
       activeSession: null,
       previousPerformance: {},
       completedSessionsCount: 0,
@@ -98,17 +99,15 @@ export const GET = handler(async (request: Request) => {
   ]);
 
   const effectiveProgramme = activeSession?.programmeDraft || activeProgramme;
+  const programmeData = (programme: typeof activeProgramme) => programme
+    ? { id: programme.id, version: programme.version, training: programme.trainingJson }
+    : null;
 
   return json({
     ok: true,
     status: effectiveProgramme ? 'ACTIVE' : 'NO_PLAN',
-    activeProgramme: effectiveProgramme
-      ? {
-          id: effectiveProgramme.id,
-          version: effectiveProgramme.version,
-          training: effectiveProgramme.trainingJson,
-        }
-      : null,
+    activeProgramme: programmeData(effectiveProgramme),
+    publishedProgramme: programmeData(activeProgramme),
     activeSession: activeSession
       ? {
           id: activeSession.id,
