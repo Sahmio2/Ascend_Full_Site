@@ -126,15 +126,45 @@ export async function TodayPage({ client }: { client: Client }) {
   );
 }
 
-export function PlanPage({ client }: { client: Client }) {
+export async function PlanPage({ client }: { client: Client }) {
+  const week = getCalendar();
+  const meals = mealsFrom(client.programme.nutritionJson);
+  const training = rows(client.programme.trainingJson).filter(item => field(item, "name"));
+  const ingredientsCount = new Set(meals.flatMap(meal =>
+    meal.ingredients.map(item => `${item.name.toLowerCase()}|${item.amount}`))).size;
+
+  const [sessions, loggedMeals] = await Promise.all([
+    db().workout.findMany({
+      where: { userId: client.userId, scheduledAt: { gte: week.weekStart, lt: week.weekEnd } },
+      select: { completedAt: true },
+    }),
+    db().dailyMealLog.count({
+      where: { userId: client.userId, date: week.day, status: { not: "NOT_RECORDED" } },
+    }),
+  ]);
+
+  const workoutSummary = sessions.length
+    ? `${client.programme.version} · ${sessions.length} ${sessions.length === 1 ? "session" : "sessions"} this week`
+    : training.length
+      ? `${client.programme.version} · ${training.length} prescribed exercises`
+      : client.programme.version;
+
+  const mealSummary = meals.length
+    ? `${meals.length} planned ${meals.length === 1 ? "meal" : "meals"} · ${loggedMeals} logged today`
+    : "Meals and food logging";
+
+  const grocerySummary = ingredientsCount
+    ? `${ingredientsCount} ${ingredientsCount === 1 ? "ingredient" : "ingredients"} from your meal plan`
+    : "Ingredients from your meal plan";
+
   const sections = [
-    { title: "Workout plan", detail: client.programme.version, href: "/client/workouts", icon: "lift" },
-    { title: "Meal plan", detail: "Meals and food logging", href: "/client/nutrition", icon: "meal" },
-    { title: "Grocery list", detail: "Ingredients from your meal plan", href: "/client/groceries", icon: "basket" },
+    { title: "Workout plan", detail: workoutSummary, href: "/client/workouts", icon: "lift" },
+    { title: "Meal plan", detail: mealSummary, href: "/client/nutrition", icon: "meal" },
+    { title: "Grocery list", detail: grocerySummary, href: "/client/groceries", icon: "basket" },
   ] as const;
   return (
     <>
-      <Title>Your plan</Title>
+      <Title subtitle={client.programme.version}>Your plan</Title>
       <div className="ac-detail ac-plan">
         {sections.map(item => <Link className="ac-card ac-plan-link" key={item.href} href={item.href} prefetch={false}>
           <PortalIcon name={item.icon} />
@@ -224,7 +254,7 @@ export function GroceriesPage({ client }: { client: Client }) {
 export async function ProgressPage({ client }: { client: Client }) {
   const { userId } = client;
   const prisma = db();
-  const [workouts, weighIn, awards] = await Promise.all([
+  const [workouts, weighIn, awards, nextCheckIn, checkIns] = await Promise.all([
     prisma.clientWorkoutSession.findMany({
       where: { userId, status: "COMPLETED", completedAt: { not: null } },
       orderBy: { completedAt: "desc" }, take: 10, select: { id: true, workoutName: true, completedAt: true },
@@ -236,6 +266,12 @@ export async function ProgressPage({ client }: { client: Client }) {
     prisma.achievementAward.findMany({
       where: { userId }, orderBy: { awardedAt: "desc" }, take: 6,
       select: { id: true, awardedAt: true, definition: { select: { name: true } } },
+    }),
+    getCheckIn(userId),
+    prisma.coachingCheckIn.findMany({
+      where: { clientUserId: userId, status: { in: ["SUBMITTED", "REVIEWED"] } },
+      orderBy: { scheduledDate: "desc" }, take: 4,
+      select: { id: true, scheduledDate: true, status: true, coachDecision: true, coachFeedback: true },
     }),
   ]);
   return (
@@ -249,6 +285,14 @@ export async function ProgressPage({ client }: { client: Client }) {
           {workouts.length ? <ul className="ac-list">{workouts.map(item => <li key={item.id}>
             <strong>{item.workoutName}</strong>{item.completedAt && <p>{shortDate.format(item.completedAt)}</p>}
           </li>)}</ul> : <p className="ac-muted">No completed workouts recorded yet.</p>}
+        </DetailCard>
+        <DetailCard title="Check-in results">
+          {nextCheckIn && <p className="ac-muted">Next scheduled check-in · {shortDate.format(nextCheckIn.scheduledDate)}</p>}
+          {checkIns.length ? <ul className="ac-list">{checkIns.map(item => <li key={item.id}>
+            <strong>{shortDate.format(item.scheduledDate)} · {item.status === "REVIEWED" ? "Reviewed" : "Submitted"}</strong>
+            <p>{item.coachFeedback || item.coachDecision || (item.status === "REVIEWED" ? "Coach review recorded" : "Awaiting coach review")}</p>
+          </li>)}</ul> : <p className="ac-muted">No check-in results recorded yet.</p>}
+          <Link className="ac-inline-link" href="/client/check-ins" prefetch={false}>View check-ins</Link>
         </DetailCard>
         <DetailCard title="Milestones">
           {awards.length ? <ul className="ac-list">{awards.map(award => <li key={award.id}><strong>{award.definition.name}</strong>

@@ -50,16 +50,16 @@ export default function MealActions({ date, name, type, status }: {
     <div className="ac-meal-actions">
       <p aria-live="polite" className="ac-muted">{pending ? "Saving…" : descriptions[status]}</p>
       <div className="ac-meal-buttons">
-        <button type="button" disabled={pending} onClick={() => void save("PLANNED")}>Ate as planned</button>
-        <button type="button" disabled={pending} aria-expanded={editing} onClick={() => setEditing(value => !value)}>Changed</button>
-        <button type="button" disabled={pending} onClick={() => void save("SKIPPED")}>Didn’t eat</button>
-        {status !== "NOT_RECORDED" && <button type="button" disabled={pending} onClick={() => void save("NOT_RECORDED")}>Undo entry</button>}
+        <button type="button" aria-busy={pending} disabled={pending} onClick={() => void save("PLANNED")}>Ate as planned</button>
+        <button type="button" aria-busy={pending} disabled={pending} aria-expanded={editing} onClick={() => setEditing(value => !value)}>Changed</button>
+        <button type="button" aria-busy={pending} disabled={pending} onClick={() => void save("SKIPPED")}>Didn’t eat</button>
+        {status !== "NOT_RECORDED" && <button type="button" aria-busy={pending} disabled={pending} onClick={() => void save("NOT_RECORDED")}>Undo entry</button>}
       </div>
       {editing && <form onSubmit={recordChange} className="ac-meal-form">
         <label>Food eaten<input required name="food" maxLength={100} /></label>
         <label>Grams<input required name="grams" type="number" min="1" step="0.1" /></label>
         <label>Preparation<input name="state" placeholder="For example, cooked" maxLength={60} /></label>
-        <button type="submit" disabled={pending}>Save change</button>
+        <button type="submit" aria-busy={pending} disabled={pending}>Save change</button>
       </form>}
       {error && <p role="alert">This meal update couldn’t be saved. Try again.</p>}
     </div>

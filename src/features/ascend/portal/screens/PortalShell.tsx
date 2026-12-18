@@ -18,8 +18,11 @@ export default function PortalShell({ children, messages, remaining }: {
 }) {
   const pathname = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
-  const active = pathname === "/client/dashboard" ? "/client/dashboard"
-    : pathname === "/client/progress" ? "/client/progress" : "/client/plan";
+  const active = pathname === "/client/dashboard"
+    ? "/client/dashboard"
+    : pathname === "/client/progress" || pathname?.startsWith("/client/check-ins")
+      ? "/client/progress"
+      : "/client/plan";
 
   useEffect(() => {
     if (dialog.current?.open) dialog.current.close();
@@ -59,11 +62,18 @@ export default function PortalShell({ children, messages, remaining }: {
         </button>
       </div>
 
-      <dialog ref={dialog} className="ac-dialog" aria-labelledby="ac-dialog-title">
+      <dialog
+        ref={dialog}
+        className="ac-dialog"
+        aria-labelledby="ac-dialog-title"
+        onClick={(event) => {
+          if (event.target === dialog.current) dialog.current?.close();
+        }}
+      >
         <div className="ac-dialog-header">
           <h2 id="ac-dialog-title">Coach inbox</h2>
           <form method="dialog">
-            <button className="ac-account" aria-label="Close coach inbox"><PortalIcon name="close" /></button>
+            <button type="submit" className="ac-account" aria-label="Close coach inbox"><PortalIcon name="close" /></button>
           </form>
         </div>
         <p className="ac-muted">{remaining} priority {remaining === 1 ? "message" : "messages"} remaining this billing month.</p>
