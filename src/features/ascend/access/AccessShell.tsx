@@ -34,7 +34,7 @@ export default function AccessShell({
         setTheme(qTheme);
         return;
       }
-      const saved = localStorage.getItem("ascend_access_theme");
+      const saved = localStorage.getItem("ascend_public_theme") || localStorage.getItem("ascend_access_theme");
       if (saved === "dark" || saved === "light") {
         setTheme(saved);
       } else if (accountOverview) {
@@ -47,7 +47,7 @@ export default function AccessShell({
     const next = theme === "light" ? "dark" : "light";
     setTheme(next);
     try {
-      localStorage.setItem("ascend_access_theme", next);
+      localStorage.setItem("ascend_public_theme", next);
     } catch {}
   };
 

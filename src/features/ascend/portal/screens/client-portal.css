@@ -1,11 +1,11 @@
 .ac-portal {
   color-scheme: dark;
-  --ac-canvas: #000;
-  --ac-surface: #151515;
-  --ac-rule: #313131;
-  --ac-text: #f4efe3;
-  --ac-muted: #bdb8ae;
-  --ac-gold: #c7a45b;
+  --ac-canvas: var(--ascend-canvas);
+  --ac-surface: var(--ascend-surface);
+  --ac-rule: var(--ascend-divider);
+  --ac-text: var(--ascend-text);
+  --ac-muted: var(--ascend-text-muted);
+  --ac-gold: var(--ascend-action);
   --ac-gold-text: #e1bf7b;
   --ac-gutter: clamp(1rem, 3.4vw, 2.25rem);
   --ac-safe-bottom: max(.8rem, env(safe-area-inset-bottom));

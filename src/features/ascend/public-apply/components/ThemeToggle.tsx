@@ -10,7 +10,7 @@ export function ThemeToggle() {
     setMounted(true);
     let initial: "light" | "dark" = "light";
     try {
-      const stored = localStorage.getItem("ascend_public_theme");
+      const stored = localStorage.getItem("ascend_public_theme") || localStorage.getItem("ascend_access_theme");
       if (stored === "dark") {
         initial = "dark";
       }

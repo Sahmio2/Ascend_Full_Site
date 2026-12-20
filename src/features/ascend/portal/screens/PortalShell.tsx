@@ -43,7 +43,7 @@ export default function PortalShell({ children, messages, remaining }: {
   }
 
   return (
-    <div className="ac-portal">
+    <div className="ac-portal" data-theme="dark">
       <header className="ac-header">
         <div className="ac-frame ac-header-line">
           <Link href="/client/dashboard" className="ac-wordmark" prefetch={false}>ASCEND</Link>

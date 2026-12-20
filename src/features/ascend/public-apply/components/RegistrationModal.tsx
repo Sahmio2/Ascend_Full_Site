@@ -277,8 +277,8 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
         ref={modalRef}
         style={{
           width: "min(100%, 720px)",
-          background: "#F8F7F2",
-          color: "#191A17",
+          background: "var(--ascend-canvas)",
+          color: "var(--ascend-text)",
           border: "1px solid #4D402C",
           boxShadow: "0 25px 80px rgba(0, 0, 0, 0.5)",
           display: "flex",
@@ -344,7 +344,7 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                     fontSize: "11px",
                     fontFamily: "'Cinzel', serif",
                     letterSpacing: "0.2em",
-                    color: "#7E633C",
+                    color: "var(--ascend-link)",
                     fontWeight: 700,
                   }}
                 >
@@ -355,7 +355,7 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                     fontSize: "12px",
                     fontVariantNumeric: "tabular-nums",
                     letterSpacing: "0.06em",
-                    color: "#7B7C73",
+                    color: "var(--ascend-text-muted)",
                   }}
                 >
                   {String(currentIndex + 1).padStart(2, "0")} / {String(STEPS.length).padStart(2, "0")}
@@ -367,7 +367,7 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                 style={{
                   height: "3px",
                   width: "100%",
-                  background: "#E4E0D5",
+                  background: "var(--ascend-divider)",
                   marginBottom: "28px",
                   overflow: "hidden",
                 }}
@@ -376,7 +376,7 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                   style={{
                     height: "100%",
                     width: `${((currentIndex + 1) / STEPS.length) * 100}%`,
-                    background: "#7E633C",
+                    background: "var(--ascend-link)",
                     transition: "width 0.3s ease",
                   }}
                 />
@@ -390,12 +390,12 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                   fontWeight: 500,
                   lineHeight: 1.15,
                   margin: "0 0 10px",
-                  color: "#10120F",
+                  color: "var(--ascend-text)",
                 }}
               >
                 {currentStep.question}
               </h2>
-              <p style={{ color: "#514D44", fontSize: "15px", lineHeight: 1.5, margin: "0 0 24px" }}>
+              <p style={{ color: "var(--ascend-text-muted)", fontSize: "15px", lineHeight: 1.5, margin: "0 0 24px" }}>
                 {currentStep.help}
               </p>
 
@@ -417,10 +417,10 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                           gap: "14px",
                           padding: "12px 16px",
                           textAlign: "left",
-                          border: isSelected ? "1.5px solid #A58A5A" : "1px solid #DCD8CF",
-                          background: isSelected ? "#F4EEE0" : "#FFFEFA",
+                          border: isSelected ? "1.5px solid var(--ascend-link)" : "1px solid var(--ascend-divider)",
+                          background: isSelected ? "var(--ascend-canvas)" : "var(--ascend-surface)",
                           borderRadius: "8px",
-                          color: "#353630",
+                          color: "var(--ascend-text)",
                           fontWeight: isSelected ? 600 : 500,
                           fontSize: "15px",
                           cursor: "pointer",
@@ -432,7 +432,7 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                             width: "18px",
                             height: "18px",
                             borderRadius: "50%",
-                            border: isSelected ? "5px solid #9E8253" : "1.5px solid #BEB8AA",
+                            border: isSelected ? "5px solid var(--ascend-link)" : "1.5px solid var(--ascend-control-border)",
                             background: isSelected ? "#FFF" : "transparent",
                             flexShrink: 0,
                           }}
@@ -444,7 +444,7 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                 </div>
               ) : (
                 <div style={{ display: "grid", gap: "8px" }}>
-                  <label htmlFor="modal-answer-field" style={{ fontWeight: 600, fontSize: "14px", color: "#444640" }}>
+                  <label htmlFor="modal-answer-field" style={{ fontWeight: 600, fontSize: "14px", color: "var(--ascend-text)" }}>
                     {currentStep.label}
                   </label>
                   <input
@@ -463,10 +463,10 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                       height: "54px",
                       padding: "0 16px",
                       borderRadius: "8px",
-                      border: "1px solid #D4D0C5",
-                      background: "#FFFEFA",
+                      border: "1px solid var(--ascend-divider)",
+                      background: "var(--ascend-surface)",
                       fontSize: "16px",
-                      color: "#191A17",
+                      color: "var(--ascend-text)",
                       width: "100%",
                     }}
                     autoFocus
@@ -508,10 +508,10 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                   disabled={currentIndex === 0}
                   style={{
                     minHeight: "48px",
-                    border: "1px solid #E4E1D8",
+                    border: "1px solid var(--ascend-divider)",
                     borderRadius: "8px",
                     background: "transparent",
-                    color: currentIndex === 0 ? "#A0A09A" : "#66675E",
+                    color: currentIndex === 0 ? "#A0A09A" : "var(--ascend-text-muted)",
                     padding: "10px 20px",
                     cursor: currentIndex === 0 ? "not-allowed" : "pointer",
                     fontWeight: 600,
@@ -527,9 +527,9 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                     minHeight: "48px",
                     borderRadius: "8px",
                     padding: "10px 24px",
-                    background: "#10120F",
-                    color: "#FFF",
-                    border: "1px solid #10120F",
+                    background: "var(--ascend-text)",
+                    color: "var(--ascend-canvas)",
+                    border: "1px solid var(--ascend-text)",
                     fontWeight: 700,
                     cursor: "pointer",
                     fontSize: "14px",
@@ -543,7 +543,7 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
               </div>
 
               {/* Footer Note */}
-              <p style={{ marginTop: "24px", fontSize: "12px", color: "#8B8A80", lineHeight: 1.5 }}>
+              <p style={{ marginTop: "24px", fontSize: "12px", color: "var(--ascend-text-muted)", lineHeight: 1.5 }}>
                 Register once. No application or acceptance decision. Your answers personalise your coaching direction; required safety checks apply before coaching begins.
               </p>
             </div>
@@ -555,7 +555,7 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                   fontFamily: "'Cinzel', serif",
                   fontSize: "11px",
                   letterSpacing: "0.2em",
-                  color: "#7E633C",
+                  color: "var(--ascend-link)",
                   fontWeight: 700,
                   marginBottom: "8px",
                 }}
@@ -573,7 +573,7 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
               >
                 Begin with structure.
               </h2>
-              <p style={{ color: "#514D44", fontSize: "16px", margin: "0 0 20px" }}>
+              <p style={{ color: "var(--ascend-text-muted)", fontSize: "16px", margin: "0 0 20px" }}>
                 A personalised coaching system for building a stronger, better-shaped physique—without guesswork.
               </p>
 
@@ -582,24 +582,24 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                   fontFamily: "'Cormorant Garamond', serif",
                   fontSize: "44px",
                   fontWeight: 600,
-                  color: "#10120F",
+                  color: "var(--ascend-text)",
                   margin: "18px 0 6px",
                 }}
               >
                 ₦40,000{" "}
-                <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "14px", color: "#777", fontWeight: 400 }}>
+                <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "14px", color: "var(--ascend-text-muted)", fontWeight: 400 }}>
                   / billing month
                 </span>
               </div>
-              <p style={{ fontSize: "13px", color: "#7A6840", margin: "0 0 24px", fontWeight: 600 }}>
+              <p style={{ fontSize: "13px", color: "var(--ascend-link)", margin: "0 0 24px", fontWeight: 600 }}>
                 Provisional founding price · Strictly 10 active client capacity
               </p>
 
-              <div style={{ borderTop: "1px solid #E4E1D8", paddingTop: "20px", marginBottom: "24px" }}>
-                <strong style={{ fontSize: "12px", letterSpacing: "0.1em", textTransform: "uppercase", color: "#514D44" }}>
+              <div style={{ borderTop: "1px solid var(--ascend-divider)", paddingTop: "20px", marginBottom: "24px" }}>
+                <strong style={{ fontSize: "12px", letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ascend-text-muted)" }}>
                   What your coaching includes:
                 </strong>
-                <ul style={{ margin: "14px 0 0", paddingLeft: "18px", color: "#353630", fontSize: "14px", lineHeight: 1.7 }}>
+                <ul style={{ margin: "14px 0 0", paddingLeft: "18px", color: "var(--ascend-text)", fontSize: "14px", lineHeight: 1.7 }}>
                   <li>Training designed around your goal, experience and available equipment.</li>
                   <li>Practical Nigerian nutrition built around foods you can buy and eat.</li>
                   <li>Private tracking portal for workouts, nutrition and progress.</li>
@@ -611,11 +611,11 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
 
               <div
                 style={{
-                  background: "#F1EEE6",
-                  borderLeft: "2px solid #C9A24B",
+                  background: "var(--ascend-canvas)",
+                  borderLeft: "2px solid var(--ascend-action)",
                   padding: "14px 16px",
                   fontSize: "13px",
-                  color: "#5A584F",
+                  color: "var(--ascend-text-muted)",
                   lineHeight: 1.6,
                   marginBottom: "28px",
                 }}
@@ -627,8 +627,8 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                 <Link
                   href="/apply"
                   style={{
-                    background: "#10120F",
-                    color: "#FFF",
+                    background: "var(--ascend-text)",
+                    color: "var(--ascend-canvas)",
                     padding: "14px 24px",
                     fontWeight: 700,
                     fontSize: "13px",
@@ -646,8 +646,8 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                   onClick={() => handleEditFrom(0)}
                   style={{
                     background: "transparent",
-                    color: "#5A5C51",
-                    border: "1px solid #D7D3C8",
+                    color: "var(--ascend-text-muted)",
+                    border: "1px solid var(--ascend-divider)",
                     padding: "14px 20px",
                     fontWeight: 600,
                     fontSize: "13px",
@@ -666,7 +666,7 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                   fontFamily: "'Cinzel', serif",
                   fontSize: "11px",
                   letterSpacing: "0.15em",
-                  color: "#7E633C",
+                  color: "var(--ascend-link)",
                   fontWeight: 700,
                   marginBottom: "8px",
                 }}
@@ -690,7 +690,7 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                 {outcome === "waitlist" && "Coaching is currently full"}
               </h2>
 
-              <p style={{ color: "#514D44", fontSize: "15px", lineHeight: 1.7, margin: "0 0 20px" }}>
+              <p style={{ color: "var(--ascend-text-muted)", fontSize: "15px", lineHeight: 1.7, margin: "0 0 20px" }}>
                 {outcome === "under16" &&
                   "ASCEND currently accepts clients aged 16 and above. You cannot register for coaching at this time. No account or payment has been created."}
                 {outcome === "clearance-hold" &&
@@ -710,8 +710,8 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                   type="button"
                   onClick={handleReset}
                   style={{
-                    background: "#10120F",
-                    color: "#FFF",
+                    background: "var(--ascend-text)",
+                    color: "var(--ascend-canvas)",
                     padding: "12px 20px",
                     fontWeight: 700,
                     fontSize: "13px",
@@ -726,8 +726,8 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                   onClick={() => handleEditFrom(0)}
                   style={{
                     background: "transparent",
-                    color: "#5A5C51",
-                    border: "1px solid #D7D3C8",
+                    color: "var(--ascend-text-muted)",
+                    border: "1px solid var(--ascend-divider)",
                     padding: "12px 18px",
                     fontWeight: 600,
                     fontSize: "13px",

@@ -1,20 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&display=swap');
 
 .ascend-access-scope {
-  --access-paper: #f4efe3;
-  --access-surface: #faf7ef;
+  --access-paper: var(--ascend-canvas);
+  --access-surface: var(--ascend-surface);
   --access-cream: #faf8f4;
-  --access-ink: #0b0b0a;
-  --access-muted: #625b50;
-  --access-line: #d8cdb8;
-  --access-gold: #c7a45b;
-  --access-gold-hover: #d3b370;
+  --access-ink: var(--ascend-text);
+  --access-muted: var(--ascend-text-muted);
+  --access-line: var(--ascend-divider);
+  --access-gold: var(--ascend-action);
+  --access-gold-hover: var(--ascend-action-hover);
   --access-pale: #eee5d4;
   --access-dark: #161b1c;
-  --access-btn: #0b0b0a;
-  --access-btn-text: #f4efe3;
-  --access-good: #2e624d;
-  --access-danger: #9d343b;
+  --access-btn: var(--ascend-text);
+  --access-btn-text: var(--ascend-canvas);
+  --access-good: var(--ascend-success);
+  --access-danger: var(--ascend-danger);
   --access-shadow: 0 4px 20px rgba(25, 33, 38, 0.04);
   --card-bg: linear-gradient(150deg, #fcfaf4, #f2eadc);
   --card-border: #dfd4bf;
@@ -26,7 +26,7 @@
   --card-ink: #111210;
   --card-muted: #5c5548;
   --card-label: #3e382e;
-  --card-accent: #8f6c28;
+  --card-accent: var(--ascend-link);
   --card-accent-hover: #74561b;
   --card-input-bg: #ffffff;
   --card-input-border: #d4c9b4;
@@ -69,20 +69,11 @@
 }
 
 .ascend-access-scope[data-theme='dark'] {
-  --access-paper: #0b0b0a;
-  --access-surface: #111817;
   --access-cream: #18201f;
-  --access-ink: #f4efe3;
-  --access-muted: #b9b2a4;
-  --access-line: #35403a;
-  --access-gold: #c7a45b;
-  --access-gold-hover: #d3b370;
   --access-pale: #272c24;
   --access-dark: #090d0e;
-  --access-btn: #c7a45b;
-  --access-btn-text: #0b0b0a;
-  --access-good: #a0cdb4;
-  --access-danger: #ffa5aa;
+  --access-btn: var(--ascend-action);
+  --access-btn-text: var(--ascend-action-text);
   --access-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
   --card-bg: linear-gradient(150deg, #182220, #0c1211);
   --card-border: rgba(255, 255, 255, 0.08);
@@ -94,8 +85,8 @@
   --card-ink: #f7f5ed;
   --card-muted: #adb6a9;
   --card-label: #c8d0c4;
-  --card-accent: #dfbf77;
-  --card-accent-hover: #ebd292;
+  --card-accent: var(--ascend-action);
+  --card-accent-hover: var(--ascend-action-hover);
   --card-input-bg: rgba(255, 255, 255, 0.05);
   --card-input-border: rgba(255, 255, 255, 0.16);
   --card-line: rgba(255, 255, 255, 0.12);
@@ -117,7 +108,7 @@
   --card-choice-bg: rgba(255, 255, 255, 0.03);
   --card-choice-border: rgba(255, 255, 255, 0.14);
   --card-choice-selected-bg: rgba(199, 164, 91, 0.16);
-  --card-choice-selected-border: #dfbf77;
+  --card-choice-selected-border: var(--ascend-action);
   --card-radio-border: rgba(199, 164, 91, 0.4);
 }
 
@@ -1065,15 +1056,16 @@ form .access-button-row:not(.access-modal-actions) button {
 }
 
 .access-circle-form .access-btn-main {
-  background: #dfbf77;
-  color: #0c100e;
+  background: var(--access-btn);
+  color: var(--access-btn-text);
   font-weight: 700;
   white-space: normal;
   text-align: center;
 }
 
 .access-circle-form .access-btn-main:hover:not(:disabled) {
-  background: #ebd292;
+  color: var(--ascend-action-text);
+  background: var(--ascend-action-hover);
 }
 
 .access-circle-form .access-btn-secondary {
@@ -1147,7 +1139,7 @@ form .access-button-row:not(.access-modal-actions) button {
 
 .access-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #c5a359, #dfbf77);
+  background: linear-gradient(90deg, #c5a359, var(--ascend-action));
   transition: width var(--duration-fast, 250ms) var(--ease-smooth-out);
 }
 
@@ -1197,7 +1189,7 @@ form .access-button-row:not(.access-modal-actions) button {
 }
 
 .access-choice-btn.is-selected .access-choice-radio {
-  border: 5px solid #dfbf77;
+  border: 5px solid var(--ascend-action);
   background: #ffffff;
 }
 
@@ -1230,8 +1222,8 @@ form .access-button-row:not(.access-modal-actions) button {
 }
 
 .access-dev-code-fill {
-  background: #dfbf77;
-  color: #0c100e;
+  background: var(--access-btn);
+  color: var(--access-btn-text);
   border: none;
   border-radius: 4px;
   padding: 6px 12px;
@@ -1431,7 +1423,7 @@ form .access-button-row:not(.access-modal-actions) button {
 
 .account-overview-pay-btn,
 .account-overview-journey-enabled {
-  background: #dfbf77 !important;
+  background: var(--ascend-action) !important;
   color: #0c100e !important;
   border: 0 !important;
   border-radius: 9px;
@@ -1453,7 +1445,7 @@ form .access-button-row:not(.access-modal-actions) button {
 
 .account-overview-pay-btn:hover:not(:disabled),
 .account-overview-journey-enabled:hover {
-  background: #ebd292 !important;
+  background: var(--ascend-action-hover) !important;
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
 }

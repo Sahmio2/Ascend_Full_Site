@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "@/globals.css";
+import "../../design/ascend-color-tokens.css";
 import "@/styles/ascend-fonts.css";
 import "@/styles/ascend-latest-build.css";
 import "@/styles/get-divine-mobile-type.css";
@@ -32,7 +33,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var m=localStorage.getItem('ascend_public_theme')==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',m);}catch(e){}})();`,
+            __html: `(function(){try{var m=(localStorage.getItem('ascend_public_theme') || localStorage.getItem('ascend_access_theme'))==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',m);}catch(e){}})();`,
           }}
         />
       </head>

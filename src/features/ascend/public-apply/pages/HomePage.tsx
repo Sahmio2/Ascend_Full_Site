@@ -37,7 +37,7 @@ export default function Home() {
             fontFamily: "'Cinzel', serif",
             fontSize: "20px",
             letterSpacing: ".22em",
-            color: "#7A5F1E",
+            color: "var(--ascend-link)",
           }}
           aria-label="ASCEND home"
         >
@@ -49,7 +49,7 @@ export default function Home() {
               fontFamily: "'DM Sans', sans-serif",
               fontSize: "8px",
               fontWeight: 500,
-              color: "#716B5E",
+              color: "var(--ascend-text-muted)",
               textAlign: "center",
             }}
           >
@@ -72,7 +72,7 @@ export default function Home() {
           <a href="#portal">The Portal</a>
           <a href="#how">How It Works</a>
           <a href="#coach">Your Coach</a>
-          <Link href="/login" style={{ color: "#7A5F1E", fontWeight: 600 }}>
+          <Link href="/login" style={{ color: "var(--ascend-link)", fontWeight: 600 }}>
             Client Login
           </Link>
           <ThemeToggle />
@@ -91,7 +91,7 @@ export default function Home() {
         <div
           className="hero"
           style={{
-            border: "1px solid #C9A24B",
+            border: "1px solid var(--ascend-action)",
             padding: "82px 40px 74px",
             display: "flex",
             flexDirection: "column",
@@ -102,7 +102,7 @@ export default function Home() {
             overflow: "hidden",
           }}
         >
-          <div className="micro" style={{ fontFamily: "'Cinzel', serif", fontSize: "12px", letterSpacing: "0.3em", color: "#7A5F1E" }}>
+          <div className="micro" style={{ fontFamily: "'Cinzel', serif", fontSize: "12px", letterSpacing: "0.3em", color: "var(--ascend-link)" }}>
             THE PATH TO DIVINITY
           </div>
           <h1
@@ -114,12 +114,12 @@ export default function Home() {
               fontSize: "clamp(86px, 17vw, 190px)",
               lineHeight: ".78",
               letterSpacing: ".055em",
-              color: "#0B0B0A",
+              color: "var(--ascend-text)",
             }}
           >
             ASCEND
           </h1>
-          <div className="hero-line" aria-hidden="true" style={{ height: "1px", width: "70px", background: "#C9A24B", margin: "10px auto 6px" }}></div>
+          <div className="hero-line" aria-hidden="true" style={{ height: "1px", width: "70px", background: "var(--ascend-action)", margin: "10px auto 6px" }}></div>
           <h2
             style={{
               margin: 0,
@@ -128,13 +128,13 @@ export default function Home() {
               fontWeight: 500,
               fontSize: "clamp(38px, 5vw, 66px)",
               lineHeight: 1.02,
-              color: "#171715",
+              color: "var(--ascend-text)",
               letterSpacing: "-.018em",
             }}
           >
             Personalised online coaching<br className="desktop-only" /> for gym beginners.
           </h2>
-          <p style={{ margin: "2px 0 0", maxWidth: "620px", fontSize: "17px", lineHeight: 1.7, color: "#47443E" }}>
+          <p style={{ margin: "2px 0 0", maxWidth: "620px", fontSize: "17px", lineHeight: 1.7, color: "var(--ascend-text-muted)" }}>
             Build a stronger physique with a training plan that fits your week and nutrition guidance built around the Nigerian meals you already eat.
           </p>
           <div className="hero-actions" style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "center", marginTop: "16px" }}>
@@ -148,11 +148,11 @@ export default function Home() {
               EXPLORE THE METHOD <span aria-hidden="true">↓</span>
             </a>
           </div>
-          <p className="hero-cap" style={{ margin: "21px 0 0", fontSize: "12px", letterSpacing: ".045em", color: "#6B675C" }}>
+          <p className="hero-cap" style={{ margin: "21px 0 0", fontSize: "12px", letterSpacing: ".045em", color: "var(--ascend-text-muted)" }}>
             Founding coaching capacity: 10 active clients. Availability is checked during registration.
           </p>
-          <div className="method-lockup" style={{ marginTop: "21px", fontFamily: "'Cinzel', serif", fontSize: "11px", letterSpacing: ".19em", color: "#7A5F1E" }}>
-            TAME THE FLESH <span style={{ color: "#B8A98E" }}>·</span> FORGE THE FORM <span style={{ color: "#B8A98E" }}>·</span> ASCEND
+          <div className="method-lockup" style={{ marginTop: "21px", fontFamily: "'Cinzel', serif", fontSize: "11px", letterSpacing: ".19em", color: "var(--ascend-link)" }}>
+            TAME THE FLESH <span style={{ color: "var(--ascend-divider)" }}>·</span> FORGE THE FORM <span style={{ color: "var(--ascend-divider)" }}>·</span> ASCEND
           </div>
         </div>
       </section>
@@ -167,13 +167,13 @@ export default function Home() {
             </h2>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: "18px", paddingTop: "29px" }}>
-            <p style={{ margin: 0, fontSize: "20px", lineHeight: 1.55, color: "#24221D" }}>
+            <p style={{ margin: 0, fontSize: "20px", lineHeight: 1.55, color: "var(--ascend-text)" }}>
               Build a visibly stronger, better-shaped physique with a personalised training and nutrition system you can consistently follow.
             </p>
-            <p style={{ margin: 0, color: "#514D44" }}>
+            <p style={{ margin: 0, color: "var(--ascend-text-muted)" }}>
               ASCEND gives complete gym beginners and inconsistent early-stage lifters a personalised system for building a stronger, better-shaped physique. Structured training, practical Nigerian nutrition and progress tracking replace guesswork with a clear direction.
             </p>
-            <p style={{ margin: 0, color: "#6B675C", fontSize: "14px" }}>
+            <p style={{ margin: 0, color: "var(--ascend-text-muted)", fontSize: "14px" }}>
               Personalised online physique coaching with structured training, practical Nigerian nutrition, progress tracking and two personal reviews each billing month.
             </p>
           </div>
@@ -185,7 +185,7 @@ export default function Home() {
         <div style={{ maxWidth: "680px", display: "flex", flexDirection: "column", gap: "14px" }}>
           <div className="kicker">01 / THE METHOD</div>
           <h2 className="section-title">Three phases. One direction.</h2>
-          <p style={{ margin: 0, color: "#514D44" }}>
+          <p style={{ margin: 0, color: "var(--ascend-text-muted)" }}>
             Your plan evolves with the evidence—not with an arbitrary 30-day transformation promise. Each phase builds on what came before.
           </p>
         </div>
@@ -323,10 +323,10 @@ export default function Home() {
             </h2>
           </div>
           <div style={{ paddingTop: "30px" }}>
-            <p style={{ fontSize: "19px", color: "#292720", lineHeight: 1.6, margin: "0 0 17px" }}>
+            <p style={{ fontSize: "19px", color: "var(--ascend-text)", lineHeight: 1.6, margin: "0 0 17px" }}>
               Your meal plan should work with the food you eat—not ask you to live on unfamiliar recipes.
             </p>
-            <p style={{ margin: 0, color: "#514D44", lineHeight: 1.8 }}>
+            <p style={{ margin: 0, color: "var(--ascend-text-muted)", lineHeight: 1.8 }}>
               ASCEND builds practical meal plans around familiar Nigerian foods, availability and realistic budgets. Every prescribed portion and approved swap is specified in grams, with its preparation state clearly labelled.
             </p>
             <div className="nutrition-tags">
@@ -398,10 +398,10 @@ export default function Home() {
         <div>
           <div className="kicker">05 / YOUR COACH</div>
           <h2 className="section-title">Sahmi El</h2>
-          <p style={{ margin: "0 0 14px", color: "#26231E", fontSize: "20px", lineHeight: 1.6 }}>
+          <p style={{ margin: "0 0 14px", color: "var(--ascend-text)", fontSize: "20px", lineHeight: 1.6 }}>
             One coach. A deliberately small client group. A programme built around your actual life.
           </p>
-          <p style={{ margin: 0, color: "#514D44", lineHeight: 1.8 }}>
+          <p style={{ margin: 0, color: "var(--ascend-text-muted)", lineHeight: 1.8 }}>
             Sahmi reviews your assessment, personally approves your training and nutrition programme, and uses the evidence you log to decide what to maintain, adjust or progress. AI may help organise information, but it does not independently approve your plan.
           </p>
           <div className="coach-meta">
@@ -417,7 +417,7 @@ export default function Home() {
         <h2 className="section-title" style={{ maxWidth: "770px" }}>
           Progress you can see.<br /><em>Decisions you can understand.</em>
         </h2>
-        <p style={{ maxWidth: "640px", color: "#514D44", margin: "0 0 38px" }}>
+        <p style={{ maxWidth: "640px", color: "var(--ascend-text-muted)", margin: "0 0 38px" }}>
           We won&apos;t fill this space with made-up transformations or anonymous testimonials. ASCEND is designed to make progress traceable—from completed training to coaching decisions based on your real records.
         </p>
         <div className="evidence-grid">
@@ -444,9 +444,9 @@ export default function Home() {
         <div
           className="final-cta"
           style={{
-            border: "1px solid #C9A24B",
+            border: "1px solid var(--ascend-action)",
             padding: "64px 48px",
-            background: "#FBF9F3",
+            background: "var(--ascend-surface)",
             display: "grid",
             gridTemplateColumns: "1.3fr .7fr",
             gap: "44px",
@@ -458,7 +458,7 @@ export default function Home() {
             <h2 className="section-title" style={{ marginBottom: "18px" }}>
               Ready to build<br /><em>with direction?</em>
             </h2>
-            <p style={{ margin: 0, maxWidth: "630px", color: "#514D44" }}>
+            <p style={{ margin: 0, maxWidth: "630px", color: "var(--ascend-text-muted)" }}>
               Register for coaching with a short, one-time questionnaire. Eligible adults can review membership details immediately afterwards; if a place isn&apos;t available, you can choose whether to join the waitlist.
             </p>
           </div>
@@ -469,7 +469,7 @@ export default function Home() {
             >
               REGISTER FOR COACHING <span aria-hidden="true">↗</span>
             </Link>
-            <p style={{ margin: "14px 0 0", fontSize: "12px", color: "#716D63" }}>
+            <p style={{ margin: "14px 0 0", fontSize: "12px", color: "var(--ascend-text-muted)" }}>
               Age and safety safeguards apply. No payment is taken during the registration questions.
             </p>
           </div>
@@ -489,10 +489,10 @@ export default function Home() {
           flexWrap: "wrap",
           alignItems: "center",
           fontSize: "13px",
-          color: "#706A5F",
+          color: "var(--ascend-text-muted)",
         }}
       >
-        <div style={{ fontFamily: "'Cinzel', serif", letterSpacing: ".17em", color: "#7A5F1E" }}>
+        <div style={{ fontFamily: "'Cinzel', serif", letterSpacing: ".17em", color: "var(--ascend-link)" }}>
           ASCEND BY SAHMI EL
         </div>
         <div>Personalised online physique coaching · Nigeria-first</div>

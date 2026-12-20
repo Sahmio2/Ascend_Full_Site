@@ -261,7 +261,7 @@ export default function NineStageAssessment({ onBackToEntrance, prefillProfile }
 
   if (loadState !== 'ready') {
     return (
-      <main className={styles.wrapper}>
+      <main className={styles.wrapper} data-theme="dark">
         <section className="assessment-finished-card">
           <h1>Private assessment</h1>
           <p role="status">
@@ -275,7 +275,7 @@ export default function NineStageAssessment({ onBackToEntrance, prefillProfile }
 
   if (isSubmitted) {
     return (
-      <div className={styles.wrapper}>
+      <div className={styles.wrapper} data-theme="dark">
         <header className="assessment-topbar">
           <div className="assessment-brand">
             <Link href="/" aria-label="ASCEND home">
@@ -340,7 +340,7 @@ export default function NineStageAssessment({ onBackToEntrance, prefillProfile }
   const isLastQuestion = safeIndex >= visibleQuestions.length - 1;
 
   return (
-    <div className={styles.wrapper}>
+    <div className={styles.wrapper} data-theme="dark">
       {/* Top Bar with Brand, Progress, and Compact Top-Right Stage Indicator */}
       <header className="assessment-topbar">
         <div className="assessment-brand">
