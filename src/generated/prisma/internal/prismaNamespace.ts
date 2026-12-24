@@ -415,6 +415,7 @@ export const ModelName = {
   ProviderEventInbox: 'ProviderEventInbox',
   WaitlistEntry: 'WaitlistEntry',
   RegistrantScreening: 'RegistrantScreening',
+  HoldReview: 'HoldReview',
   ClientAssessment: 'ClientAssessment',
   AssessmentStageData: 'AssessmentStageData',
   DailyMealLog: 'DailyMealLog',
@@ -441,7 +442,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "authChallenge" | "pendingRegistration" | "observation" | "exercise" | "workout" | "workoutSet" | "achievementGroup" | "achievementDefinition" | "achievementAward" | "capacityPolicy" | "capacityReservation" | "membership" | "payment" | "providerEventInbox" | "waitlistEntry" | "registrantScreening" | "clientAssessment" | "assessmentStageData" | "dailyMealLog" | "mealAuditLog" | "nutritionTarget" | "exerciseSwap" | "clientWorkoutSession" | "clientWorkoutSetLog" | "programmeDraft" | "coachingCheckIn" | "priorityMessage"
+    modelProps: "user" | "session" | "authChallenge" | "pendingRegistration" | "observation" | "exercise" | "workout" | "workoutSet" | "achievementGroup" | "achievementDefinition" | "achievementAward" | "capacityPolicy" | "capacityReservation" | "membership" | "payment" | "providerEventInbox" | "waitlistEntry" | "registrantScreening" | "holdReview" | "clientAssessment" | "assessmentStageData" | "dailyMealLog" | "mealAuditLog" | "nutritionTarget" | "exerciseSwap" | "clientWorkoutSession" | "clientWorkoutSetLog" | "programmeDraft" | "coachingCheckIn" | "priorityMessage"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1633,6 +1634,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    HoldReview: {
+      payload: Prisma.$HoldReviewPayload<ExtArgs>
+      fields: Prisma.HoldReviewFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HoldReviewFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HoldReviewFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload>
+        }
+        findFirst: {
+          args: Prisma.HoldReviewFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HoldReviewFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload>
+        }
+        findMany: {
+          args: Prisma.HoldReviewFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload>[]
+        }
+        create: {
+          args: Prisma.HoldReviewCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload>
+        }
+        createMany: {
+          args: Prisma.HoldReviewCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.HoldReviewDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload>
+        }
+        update: {
+          args: Prisma.HoldReviewUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload>
+        }
+        deleteMany: {
+          args: Prisma.HoldReviewDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HoldReviewUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.HoldReviewUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload>
+        }
+        aggregate: {
+          args: Prisma.HoldReviewAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHoldReview>
+        }
+        groupBy: {
+          args: Prisma.HoldReviewGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HoldReviewGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HoldReviewCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HoldReviewCountAggregateOutputType> | number
+        }
+      }
+    }
     ClientAssessment: {
       payload: Prisma.$ClientAssessmentPayload<ExtArgs>
       fields: Prisma.ClientAssessmentFieldRefs
@@ -2642,6 +2709,24 @@ export const RegistrantScreeningScalarFieldEnum = {
 export type RegistrantScreeningScalarFieldEnum = (typeof RegistrantScreeningScalarFieldEnum)[keyof typeof RegistrantScreeningScalarFieldEnum]
 
 
+export const HoldReviewScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  source: 'source',
+  hold: 'hold',
+  reasons: 'reasons',
+  decision: 'decision',
+  note: 'note',
+  evidence: 'evidence',
+  clientMessage: 'clientMessage',
+  reviewerId: 'reviewerId',
+  reviewerEmail: 'reviewerEmail',
+  createdAt: 'createdAt'
+} as const
+
+export type HoldReviewScalarFieldEnum = (typeof HoldReviewScalarFieldEnum)[keyof typeof HoldReviewScalarFieldEnum]
+
+
 export const ClientAssessmentScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -3037,6 +3122,20 @@ export const RegistrantScreeningOrderByRelevanceFieldEnum = {
 export type RegistrantScreeningOrderByRelevanceFieldEnum = (typeof RegistrantScreeningOrderByRelevanceFieldEnum)[keyof typeof RegistrantScreeningOrderByRelevanceFieldEnum]
 
 
+export const HoldReviewOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  hold: 'hold',
+  note: 'note',
+  evidence: 'evidence',
+  clientMessage: 'clientMessage',
+  reviewerId: 'reviewerId',
+  reviewerEmail: 'reviewerEmail'
+} as const
+
+export type HoldReviewOrderByRelevanceFieldEnum = (typeof HoldReviewOrderByRelevanceFieldEnum)[keyof typeof HoldReviewOrderByRelevanceFieldEnum]
+
+
 export const ClientAssessmentOrderByRelevanceFieldEnum = {
   id: 'id',
   userId: 'userId'
@@ -3268,6 +3367,20 @@ export type EnumEligibilityStatusFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'HoldSource'
+ */
+export type EnumHoldSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HoldSource'>
+    
+
+
+/**
+ * Reference to a field of type 'HoldDecision'
+ */
+export type EnumHoldDecisionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HoldDecision'>
+    
+
+
+/**
  * Reference to a field of type 'AssessmentStatus'
  */
 export type EnumAssessmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssessmentStatus'>
@@ -3470,6 +3583,7 @@ export type GlobalOmitConfig = {
   providerEventInbox?: Prisma.ProviderEventInboxOmit
   waitlistEntry?: Prisma.WaitlistEntryOmit
   registrantScreening?: Prisma.RegistrantScreeningOmit
+  holdReview?: Prisma.HoldReviewOmit
   clientAssessment?: Prisma.ClientAssessmentOmit
   assessmentStageData?: Prisma.AssessmentStageDataOmit
   dailyMealLog?: Prisma.DailyMealLogOmit

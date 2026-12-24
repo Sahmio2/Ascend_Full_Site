@@ -33,6 +33,7 @@ model User {
   payments             Payment[]
   waitlist             WaitlistEntry?
   screening            RegistrantScreening?
+  holdReviews          HoldReview[]
   assessment           ClientAssessment?
   mealLogs             DailyMealLog[]
   nutritionTarget      NutritionTarget?
@@ -334,6 +335,35 @@ model RegistrantScreening {
   eligibility      EligibilityStatus @default(CLEAR)
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
+}
+
+enum HoldSource {
+  REGISTRATION
+  ASSESSMENT
+}
+
+enum HoldDecision {
+  KEEP_HOLD
+  RESOLVE
+}
+
+// Append-only record of each decision on a hold. Rows are never edited; a new decision adds a new row.
+model HoldReview {
+  id            String       @id @default(cuid())
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source        HoldSource
+  hold          String       @db.VarChar(32)
+  reasons       Json
+  decision      HoldDecision
+  note          String       @db.Text
+  evidence      String?      @db.Text
+  clientMessage String?      @db.Text
+  reviewerId    String       @db.VarChar(191)
+  reviewerEmail String       @db.VarChar(191)
+  createdAt     DateTime     @default(now())
+
+  @@index([userId, createdAt])
 }
 
 model ClientAssessment {

@@ -467,6 +467,40 @@ export type EnumEligibilityStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumEligibilityStatusFilter<$PrismaModel>
 }
 
+export type EnumHoldSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.HoldSource | Prisma.EnumHoldSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.HoldSource[]
+  notIn?: $Enums.HoldSource[]
+  not?: Prisma.NestedEnumHoldSourceFilter<$PrismaModel> | $Enums.HoldSource
+}
+
+export type EnumHoldDecisionFilter<$PrismaModel = never> = {
+  equals?: $Enums.HoldDecision | Prisma.EnumHoldDecisionFieldRefInput<$PrismaModel>
+  in?: $Enums.HoldDecision[]
+  notIn?: $Enums.HoldDecision[]
+  not?: Prisma.NestedEnumHoldDecisionFilter<$PrismaModel> | $Enums.HoldDecision
+}
+
+export type EnumHoldSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.HoldSource | Prisma.EnumHoldSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.HoldSource[]
+  notIn?: $Enums.HoldSource[]
+  not?: Prisma.NestedEnumHoldSourceWithAggregatesFilter<$PrismaModel> | $Enums.HoldSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumHoldSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumHoldSourceFilter<$PrismaModel>
+}
+
+export type EnumHoldDecisionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.HoldDecision | Prisma.EnumHoldDecisionFieldRefInput<$PrismaModel>
+  in?: $Enums.HoldDecision[]
+  notIn?: $Enums.HoldDecision[]
+  not?: Prisma.NestedEnumHoldDecisionWithAggregatesFilter<$PrismaModel> | $Enums.HoldDecision
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumHoldDecisionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumHoldDecisionFilter<$PrismaModel>
+}
+
 export type EnumAssessmentStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.AssessmentStatus | Prisma.EnumAssessmentStatusFieldRefInput<$PrismaModel>
   in?: $Enums.AssessmentStatus[]
@@ -966,6 +1000,40 @@ export type NestedEnumEligibilityStatusWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumEligibilityStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumEligibilityStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumHoldSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.HoldSource | Prisma.EnumHoldSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.HoldSource[]
+  notIn?: $Enums.HoldSource[]
+  not?: Prisma.NestedEnumHoldSourceFilter<$PrismaModel> | $Enums.HoldSource
+}
+
+export type NestedEnumHoldDecisionFilter<$PrismaModel = never> = {
+  equals?: $Enums.HoldDecision | Prisma.EnumHoldDecisionFieldRefInput<$PrismaModel>
+  in?: $Enums.HoldDecision[]
+  notIn?: $Enums.HoldDecision[]
+  not?: Prisma.NestedEnumHoldDecisionFilter<$PrismaModel> | $Enums.HoldDecision
+}
+
+export type NestedEnumHoldSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.HoldSource | Prisma.EnumHoldSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.HoldSource[]
+  notIn?: $Enums.HoldSource[]
+  not?: Prisma.NestedEnumHoldSourceWithAggregatesFilter<$PrismaModel> | $Enums.HoldSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumHoldSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumHoldSourceFilter<$PrismaModel>
+}
+
+export type NestedEnumHoldDecisionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.HoldDecision | Prisma.EnumHoldDecisionFieldRefInput<$PrismaModel>
+  in?: $Enums.HoldDecision[]
+  notIn?: $Enums.HoldDecision[]
+  not?: Prisma.NestedEnumHoldDecisionWithAggregatesFilter<$PrismaModel> | $Enums.HoldDecision
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumHoldDecisionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumHoldDecisionFilter<$PrismaModel>
 }
 
 export type NestedEnumAssessmentStatusFilter<$PrismaModel = never> = {

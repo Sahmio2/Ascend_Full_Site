@@ -132,6 +132,11 @@ export type WaitlistEntry = Prisma.WaitlistEntryModel
  */
 export type RegistrantScreening = Prisma.RegistrantScreeningModel
 /**
+ * Model HoldReview
+ * 
+ */
+export type HoldReview = Prisma.HoldReviewModel
+/**
  * Model ClientAssessment
  * 
  */

@@ -112,7 +112,16 @@ export const POST = handler(async (request: Request) => {
       : calculateFiveBusinessDays(now)
     : undefined;
 
-  const status = alreadyApproved
+  // After submission, only a safety answer Sahmi has not seen yet reopens the review, even once a plan is approved.
+  const seenFlags = existing?.safetyFlags as { reasons?: unknown } | null | undefined;
+  const seenReasons = Array.isArray(seenFlags?.reasons) ? seenFlags.reasons : [];
+  const hasNewSafetyReason = safetyReasons.some(reason => !seenReasons.includes(reason));
+
+  const status = existing && previouslySubmitted
+    ? hasNewSafetyReason
+      ? 'SAFETY_HELD'
+      : existing.status
+    : alreadyApproved
     ? 'APPROVED'
     : isSubmitted
     ? hasSafetyFlag

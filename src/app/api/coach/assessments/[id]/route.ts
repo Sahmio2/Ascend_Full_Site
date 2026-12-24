@@ -1,5 +1,6 @@
 import { db } from '@/server/db';
 import { requireCoach } from '@/server/auth';
+import { openHolds } from '@/server/holds';
 import { dynamicHandler, json, ApiError } from '@/server/http';
 
 export const runtime = 'nodejs';
@@ -28,6 +29,9 @@ export const GET = dynamicHandler(async (request: Request, context: { params: Pr
         },
       },
       programmes: {
+        orderBy: { createdAt: 'desc' },
+      },
+      holdReviews: {
         orderBy: { createdAt: 'desc' },
       },
     },
@@ -75,5 +79,7 @@ export const GET = dynamicHandler(async (request: Request, context: { params: Pr
     stages: user.assessment?.stages || [],
     answers,
     programmes: user.programmes,
+    holds: openHolds(user),
+    holdReviews: user.holdReviews,
   });
 });

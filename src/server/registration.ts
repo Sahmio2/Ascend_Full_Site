@@ -25,14 +25,26 @@ export type ScreeningAnswers = z.infer<typeof answersSchema>;
 const MINOR_AGE_RANGES = ['Under 16', 'under_16', '16–17', '16-17', '16_17'];
 const needsClearance = (answer: string) => answer === 'Yes' || answer === 'Unsure';
 
-export function evaluateEligibility(answers: ScreeningAnswers): EligibilityStatus {
-  if (answers.ageRange === 'Under 16' || answers.ageRange === 'under_16') return 'UNDER_16';
-  if (needsClearance(answers.medicalClearance)) return 'SAFETY_HOLD';
+/** Every hold the answers call for, in the order they are reviewed. */
+export function eligibilityHolds(answers: ScreeningAnswers): EligibilityStatus[] {
+  const holds: EligibilityStatus[] = [];
+  if (answers.ageRange === 'Under 16' || answers.ageRange === 'under_16') holds.push('UNDER_16');
+  if (needsClearance(answers.medicalClearance)) holds.push('SAFETY_HOLD');
   if (answers.trainingLocation === 'Home without equipment' ||
-    answers.trainingLocation === 'No reliable training space yet') return 'EQUIPMENT_HOLD';
-  if (answers.readySevenDays !== 'Yes') return 'NOT_READY';
-  if (MINOR_AGE_RANGES.includes(answers.ageRange)) return 'GUARDIAN_PENDING';
-  return 'CLEAR';
+    answers.trainingLocation === 'No reliable training space yet') holds.push('EQUIPMENT_HOLD');
+  if (answers.readySevenDays !== 'Yes') holds.push('NOT_READY');
+  if (!holds.includes('UNDER_16') && MINOR_AGE_RANGES.includes(answers.ageRange)) holds.push('GUARDIAN_PENDING');
+  return holds;
+}
+
+export function evaluateEligibility(answers: ScreeningAnswers): EligibilityStatus {
+  return eligibilityHolds(answers)[0] ?? 'CLEAR';
+}
+
+/** Resolving one hold moves to the next one the answers call for, so it never clears the others. */
+export function eligibilityAfterResolving(answers: ScreeningAnswers, resolved: EligibilityStatus): EligibilityStatus {
+  const holds = eligibilityHolds(answers);
+  return holds[holds.indexOf(resolved) + 1] ?? 'CLEAR';
 }
 
 /** Stores answers without touching any account. The token goes only to the browser that submitted them. */

@@ -1,6 +1,7 @@
 import { db } from '@/server/db';
 import { requireCoach } from '@/server/auth';
 import { dynamicHandler, json, body, ApiError, assertOrigin } from '@/server/http';
+import { openHolds } from '@/server/holds';
 import { z } from 'zod';
 
 export const runtime = 'nodejs';
@@ -53,16 +54,16 @@ export const POST = dynamicHandler(async (request: Request, context: { params: P
   // Verify client existence
   const clientUser = await prisma.user.findUnique({
     where: { id: clientId },
-    include: { assessment: true },
+    include: { assessment: true, screening: true },
   });
 
   if (!clientUser) {
     throw new ApiError(404, 'CLIENT_NOT_FOUND');
   }
 
-  if (clientUser.assessment?.status === 'SAFETY_HELD') {
-    throw new ApiError(403, 'SAFETY_HOLD_ACTIVE');
-  }
+  const holds = openHolds(clientUser);
+  if (holds.some(hold => hold.kind === 'safety')) throw new ApiError(403, 'SAFETY_HOLD_ACTIVE');
+  if (holds.some(hold => hold.kind === 'guardian' || hold.kind === 'age')) throw new ApiError(403, 'AGE_HOLD_ACTIVE');
 
   // Atomic publication transaction with deadlock retry
   let publishedProgramme;

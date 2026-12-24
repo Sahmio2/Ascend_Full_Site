@@ -1,6 +1,7 @@
 import { db } from '@/server/db';
 import { requireCoach } from '@/server/auth';
 import { handler, json } from '@/server/http';
+import { openHolds } from '@/server/holds';
 import { getCapacityStatus } from '@/server/capacity';
 
 export const runtime = 'nodejs';
@@ -59,10 +60,11 @@ export const GET = handler(async (request: Request) => {
     let statusTone: 'red' | 'amber' | 'green' | 'neutral' = 'neutral';
     let kind = 'New client';
 
-    if (assessment?.status === 'SAFETY_HELD') {
-      status = 'Safety hold';
-      statusTone = 'red';
-      kind = 'Safety review required';
+    const holds = openHolds(u);
+    if (holds.length) {
+      status = holds[0].label;
+      statusTone = holds[0].kind === 'setup' ? 'amber' : 'red';
+      kind = holds[0].canResolve ? 'Hold review required' : 'Coaching on hold';
     } else if (assessment?.status === 'SUBMITTED') {
       status = 'Awaiting review';
       statusTone = 'amber';
@@ -111,6 +113,7 @@ export const GET = handler(async (request: Request) => {
       deliveryDueAt: assessment?.deliveryDueAt ? assessment.deliveryDueAt.toISOString() : null,
       submittedAt: assessment?.submittedAt ? assessment.submittedAt.toISOString() : null,
       hasSafetyFlag,
+      holds,
     };
   });
 

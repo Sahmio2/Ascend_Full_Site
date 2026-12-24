@@ -296,6 +296,18 @@ const STATUS_DEFINITIONS: Record<
   },
 };
 
+/** Sahmi's note to the client, only while the hold it was written for is still the latest decision. */
+async function latestHoldMessage(userId: string, safety: boolean) {
+  const review = await db().holdReview.findFirst({
+    where: { userId },
+    orderBy: { createdAt: 'desc' },
+    select: { decision: true, hold: true, clientMessage: true },
+  });
+  if (review?.decision !== 'KEEP_HOLD') return null;
+  const reviewedSafety = review.hold === 'SAFETY_HOLD' || review.hold === 'SAFETY_HELD';
+  return reviewedSafety === safety ? review.clientMessage : null;
+}
+
 export async function getAccountSnapshot(userId: string): Promise<AccountSnapshot> {
   const prisma = db();
   const now = new Date();
@@ -362,6 +374,9 @@ export async function getAccountSnapshot(userId: string): Promise<AccountSnapsho
   }
 
   const def = STATUS_DEFINITIONS[key];
+  const heldMessage = key === 'safety' || key === 'screening'
+    ? await latestHoldMessage(userId, key === 'safety')
+    : null;
   const clientPortalAccess = Boolean(published);
 
   return {
@@ -371,7 +386,7 @@ export async function getAccountSnapshot(userId: string): Promise<AccountSnapsho
     role: user.role,
     status: key,
     statusTitle: def.title,
-    statusDescription: def.desc,
+    statusDescription: heldMessage ?? def.desc,
     statusActionLabel: def.action,
     statusActionPath: def.path,
     badge: def.badge,

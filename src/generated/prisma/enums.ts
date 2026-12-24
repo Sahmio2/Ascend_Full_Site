@@ -126,3 +126,19 @@ export const CheckInStatus = {
 } as const
 
 export type CheckInStatus = (typeof CheckInStatus)[keyof typeof CheckInStatus]
+
+
+export const HoldSource = {
+  REGISTRATION: 'REGISTRATION',
+  ASSESSMENT: 'ASSESSMENT'
+} as const
+
+export type HoldSource = (typeof HoldSource)[keyof typeof HoldSource]
+
+
+export const HoldDecision = {
+  KEEP_HOLD: 'KEEP_HOLD',
+  RESOLVE: 'RESOLVE'
+} as const
+
+export type HoldDecision = (typeof HoldDecision)[keyof typeof HoldDecision]

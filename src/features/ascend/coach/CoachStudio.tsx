@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import ClearableSearchInput from "@/components/ClearableSearchInput";
+import HoldReviewPanel, { type CoachHold } from "./HoldReviewPanel";
 import "@/styles/ascend-coach-studio.css";
 
 // SVG icon library from prototype
@@ -85,6 +86,8 @@ export interface ClientRecord {
   kind: string;
   days: string;
   hasSafetyFlag?: boolean;
+  /** Present only on real clients loaded from the server. */
+  holds?: CoachHold[];
   assessmentStatus?: string;
   deliveryDueAt?: string | null;
   submittedAt?: string | null;
@@ -162,6 +165,47 @@ const INITIAL_NUTRITION: NutritionItem[] = [
   { meal: "Lunch", food: "Rice · cooked", amount: "180 g", other: "Fish · cooked 130 g" },
   { meal: "Dinner", food: "Eba · prepared", amount: "180 g", other: "Egusi soup · verified recipe 200 g" },
 ];
+
+const HEALTH_QUESTIONS: [string, string][] = [
+  ["BS-02", "Current pain or injury"],
+  ["BS-02A", "Where"],
+  ["BS-02B", "When it began"],
+  ["BS-02C", "Worst strength, 0 to 10"],
+  ["BS-02D", "What brings it on"],
+  ["BS-02E", "Later that day or next morning"],
+  ["BS-02F", "Assessed by a professional"],
+  ["BS-03", "Giving way, locking, swelling, numbness or weakness"],
+  ["BS-04", "Medication or health restriction"],
+  ["BS-05", "Recent surgery or hospital stay"],
+  ["BS-06", "Pregnant, postpartum or breastfeeding"],
+  ["BS-07", "Food tracking or measurements unsafe"],
+];
+
+/** The client's own words, so a hold is reviewed against what they actually said. */
+function HealthAnswers({ answers }: { answers: Record<string, unknown> }) {
+  const given = HEALTH_QUESTIONS.filter(([id]) => answers[id] !== undefined && answers[id] !== "");
+  return (
+    <div className="section">
+      <div className="section-title">Health answers from the assessment</div>
+      {given.length === 0 ? (
+        <p className="workspace-hint">No assessment health answers yet.</p>
+      ) : (
+        <div className="definition-grid">
+          {given.map(([id, label]) => {
+            const detail = answers[`${id}_detail`];
+            const answer = answers[id];
+            return (
+              <div key={id}>
+                <div className="field-label">{label}</div>
+                <div className="field-val">{Array.isArray(answer) ? answer.join(", ") : String(answer)}{detail ? `: ${detail}` : ""}</div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export interface CoachStudioProps {
   coachName?: string;
@@ -269,12 +313,14 @@ export default function CoachStudio({
   // Fetch real assessment data when assess selection changes
   useEffect(() => {
     if (!assess) return;
+    let cancelled = false;
+    setRealAssessmentData(null);
     async function loadAssessment() {
       try {
         const res = await fetch(`/api/coach/assessments/${assess}`);
         if (!res.ok) return;
         const data = await res.json();
-        if (data.ok) {
+        if (data.ok && !cancelled) {
           setRealAssessmentData(data);
           if (data.answers?.['TC-05'] && typeof data.answers['TC-05'] === 'object') {
             // Context loaded
@@ -283,6 +329,9 @@ export default function CoachStudio({
       } catch {}
     }
     loadAssessment();
+    return () => {
+      cancelled = true;
+    };
   }, [assess]);
 
   // Fetch real programme draft when programme selection changes
@@ -380,9 +429,27 @@ export default function CoachStudio({
   // Helper getters
   const getClient = (id: string): ClientRecord => clients.find((c) => c.id === id) || INITIAL_CLIENTS.find((c) => c.id === id) || clients[0] || INITIAL_CLIENTS[0];
 
+  // Real clients carry holds from the server. The example clients do not.
+  const isLive = clients.some((c) => c.holds);
+  const heldClients = clients.filter((c) => c.holds?.length);
+  const tasks: Array<Omit<TaskRecord, "id"> & { id: string }> = isLive
+    ? [
+        ...heldClients.map((c) => ({
+          id: `hold-${c.id}`, priority: 0, label: c.holds![0].label,
+          desc: c.holds![0].canResolve ? "Needs your review" : "Coaching stays paused", client: c.id,
+          due: "Review required", dueTone: "red" as const, section: "assessments" as const, kind: "Safety" as const,
+        })),
+        ...INITIAL_TASKS.filter((t) => t.id !== "safety"),
+      ]
+    : INITIAL_TASKS;
+
   // Quick jump actions
   const handleOpenTask = (taskId: string) => {
-    if (taskId === "safety") {
+    if (taskId.startsWith("hold-")) {
+      setAssess(taskId.slice("hold-".length));
+      setAssessTab("safety");
+      setPage("assessments");
+    } else if (taskId === "safety") {
       setAssess("amara");
       setAssessTab("safety");
       setPage("assessments");
@@ -519,7 +586,7 @@ export default function CoachStudio({
           {[
             { id: "overview", name: "Overview", icon: "overview", count: null },
             { id: "clients", name: "Clients", icon: "clients", count: null },
-            { id: "assessments", name: "Assessments", icon: "assessments", count: 2 },
+            { id: "assessments", name: "Assessments", icon: "assessments", count: isLive ? heldClients.length : 2 },
             { id: "programmes", name: "Programmes", icon: "programmes", count: null },
             { id: "reviews", name: "Check-ins", icon: "reviews", count: null },
             { id: "inbox", name: "Inbox", icon: "inbox", count: 1 },
@@ -535,7 +602,7 @@ export default function CoachStudio({
             >
               <SvgIcon name={item.icon} />
               <span>{item.name}</span>
-              {item.count && <b className="count">{item.count}</b>}
+              {!!item.count && <b className="count">{item.count}</b>}
             </button>
           ))}
         </nav>
@@ -724,10 +791,10 @@ export default function CoachStudio({
                           </tr>
                         </thead>
                         <tbody>
-                          {INITIAL_TASKS.filter((t) => {
+                          {tasks.filter((t) => {
                             if (queueFilter === "All") return true;
                             if (queueFilter === "Safety") return t.kind === "Safety";
-                            if (queueFilter === "Due soon") return ["safety", "plan", "review", "message"].includes(t.id);
+                            if (queueFilter === "Due soon") return t.kind === "Safety" || ["safety", "plan", "review", "message"].includes(t.id);
                             if (queueFilter === "Reviews") return t.kind === "Review";
                             return true;
                           }).map((t) => {
@@ -743,7 +810,7 @@ export default function CoachStudio({
                                     <div className="queue-icon">
                                       <SvgIcon
                                         name={
-                                          t.id === "safety"
+                                          t.kind === "Safety"
                                             ? "shield"
                                             : t.id === "message"
                                             ? "inbox"
@@ -1004,7 +1071,9 @@ export default function CoachStudio({
           {/* 3. ASSESSMENTS VIEW */}
           {page === "assessments" && (() => {
             const currentClient = getClient(assess);
-            const isSafetyFlagged =
+            const live = realAssessmentData?.client?.id === assess ? realAssessmentData : null;
+            const screening = live?.client.screening;
+            const isSafetyFlagged = currentClient?.holds ? currentClient.holds.length > 0 :
               currentClient?.hasSafetyFlag ||
               currentClient?.assessmentStatus === "SAFETY_HELD" ||
               Boolean(realAssessmentData?.hasSafetyFlag) ||
@@ -1033,11 +1102,11 @@ export default function CoachStudio({
                         <div className="panel-title">Submitted assessments</div>
                         <div className="panel-sub">Registration itself does not require coach approval</div>
                       </div>
-                      <span className="tag amber">2 for review</span>
+                      <span className="tag amber">{isLive ? `${heldClients.length} on hold` : "2 for review"}</span>
                     </div>
 
                     <div className="mini-list">
-                      {clients.slice(0, 8).map((clientItem) => {
+                      {(isLive ? clients : clients.slice(0, 8)).map((clientItem) => {
                         return (
                           <button
                             key={clientItem.id}
@@ -1051,7 +1120,9 @@ export default function CoachStudio({
                             <span>
                               <strong>{clientItem.name}</strong>
                               <small>
-                                {clientItem.hasSafetyFlag || clientItem.statusTone === "red"
+                                {clientItem.holds?.length
+                                  ? clientItem.holds[0].label
+                                  : !clientItem.holds && (clientItem.hasSafetyFlag || clientItem.statusTone === "red")
                                   ? "Safety review required"
                                   : clientItem.assessmentStatus === "SUBMITTED"
                                   ? "Complete · awaiting coach review"
@@ -1078,11 +1149,11 @@ export default function CoachStudio({
                         <span className={`avatar ${currentClient.variant}`}>{currentClient.short}</span>
                         <div>
                           <div className="panel-title">{currentClient.name}</div>
-                          <div className="panel-sub">Nine-stage private assessment · Example</div>
+                          <div className="panel-sub">{currentClient.holds ? "Registration and private assessment" : "Nine-stage private assessment · Example"}</div>
                         </div>
                       </div>
                       <span className={`tag ${isSafetyFlagged ? "red" : "green"}`}>
-                        {isSafetyFlagged ? "Programme activation held" : "Assessment complete"}
+                        {isSafetyFlagged ? "Programme activation held" : currentClient.holds ? "No open holds" : "Assessment complete"}
                       </span>
                     </div>
 
@@ -1102,7 +1173,27 @@ export default function CoachStudio({
                       ))}
                     </div>
 
-                    {assessTab === "facts" && (
+                    {assessTab === "facts" && currentClient.holds && (
+                      <div className="section">
+                        <div className="definition-grid">
+                          {[
+                            ["Primary goal", screening?.mainGoal],
+                            ["Training access", screening?.trainingLocation],
+                            ["Gym experience", screening?.gymExperience],
+                            ["Available sessions", screening?.daysPerWeek],
+                            ["Age range", screening?.ageRange],
+                            ["Assessment submitted", live?.assessment?.submittedAt && new Date(live.assessment.submittedAt).toLocaleDateString("en-GB", { timeZone: "Africa/Lagos" })],
+                          ].map(([label, value]) => (
+                            <div key={label}>
+                              <div className="field-label">{label}</div>
+                              <div className="field-val">{value || (live ? "Not recorded" : "Loading…")}</div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {assessTab === "facts" && !currentClient.holds && (
                       <>
                         <div className="section">
                           <div className="definition-grid">
@@ -1155,7 +1246,26 @@ export default function CoachStudio({
                       </>
                     )}
 
-                    {assessTab === "safety" && (
+                    {assessTab === "safety" && currentClient.holds && (live ? (
+                      <>
+                        <HealthAnswers answers={live.answers} />
+                        <HoldReviewPanel
+                          key={assess}
+                          clientId={assess}
+                          holds={live.holds}
+                          reviews={live.holdReviews}
+                          onReviewed={(result) => {
+                            setRealAssessmentData((current: any) => current?.client?.id === assess ? { ...current, ...result } : current);
+                            showToast("Decision recorded");
+                            fetchClients();
+                          }}
+                        />
+                      </>
+                    ) : (
+                      <div className="section"><p className="workspace-hint" role="status">Loading this client’s record…</p></div>
+                    ))}
+
+                    {assessTab === "safety" && !currentClient.holds && (
                       <div className="section">
                         <div className={`info-banner ${isSafetyFlagged ? "danger" : ""}`}>
                           <SvgIcon name="shield" />
@@ -1255,7 +1365,7 @@ export default function CoachStudio({
           {/* 4. PROGRAMMES VIEW */}
           {page === "programmes" && (() => {
             const currentClient = getClient(programme);
-            const isBlocked = programme === "amara";
+            const isBlocked = currentClient.holds ? currentClient.holds.some((hold) => hold.kind !== "setup") : programme === "amara";
 
             return (
               <>
@@ -1399,7 +1509,8 @@ export default function CoachStudio({
                           style={{ marginTop: "14px" }}
                           className="btn"
                           onClick={() => {
-                            setAssess("amara");
+                            setAssess(programme);
+                            setAssessTab("safety");
                             setPage("assessments");
                           }}
                         >

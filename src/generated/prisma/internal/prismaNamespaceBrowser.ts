@@ -69,6 +69,7 @@ export const ModelName = {
   ProviderEventInbox: 'ProviderEventInbox',
   WaitlistEntry: 'WaitlistEntry',
   RegistrantScreening: 'RegistrantScreening',
+  HoldReview: 'HoldReview',
   ClientAssessment: 'ClientAssessment',
   AssessmentStageData: 'AssessmentStageData',
   DailyMealLog: 'DailyMealLog',
@@ -340,6 +341,24 @@ export const RegistrantScreeningScalarFieldEnum = {
 } as const
 
 export type RegistrantScreeningScalarFieldEnum = (typeof RegistrantScreeningScalarFieldEnum)[keyof typeof RegistrantScreeningScalarFieldEnum]
+
+
+export const HoldReviewScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  source: 'source',
+  hold: 'hold',
+  reasons: 'reasons',
+  decision: 'decision',
+  note: 'note',
+  evidence: 'evidence',
+  clientMessage: 'clientMessage',
+  reviewerId: 'reviewerId',
+  reviewerEmail: 'reviewerEmail',
+  createdAt: 'createdAt'
+} as const
+
+export type HoldReviewScalarFieldEnum = (typeof HoldReviewScalarFieldEnum)[keyof typeof HoldReviewScalarFieldEnum]
 
 
 export const ClientAssessmentScalarFieldEnum = {
@@ -735,6 +754,20 @@ export const RegistrantScreeningOrderByRelevanceFieldEnum = {
 } as const
 
 export type RegistrantScreeningOrderByRelevanceFieldEnum = (typeof RegistrantScreeningOrderByRelevanceFieldEnum)[keyof typeof RegistrantScreeningOrderByRelevanceFieldEnum]
+
+
+export const HoldReviewOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  hold: 'hold',
+  note: 'note',
+  evidence: 'evidence',
+  clientMessage: 'clientMessage',
+  reviewerId: 'reviewerId',
+  reviewerEmail: 'reviewerEmail'
+} as const
+
+export type HoldReviewOrderByRelevanceFieldEnum = (typeof HoldReviewOrderByRelevanceFieldEnum)[keyof typeof HoldReviewOrderByRelevanceFieldEnum]
 
 
 export const ClientAssessmentOrderByRelevanceFieldEnum = {
