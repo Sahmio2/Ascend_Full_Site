@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 import { db } from './db';
 import { ApiError } from './http';
+import { assertEmailConfigured, sendSignInCode } from './email';
+import { isProductionRuntime } from './runtime';
 import type { ChallengeType } from '../generated/prisma/client';
 
 export const CHALLENGE_TTL_MS = 10 * 60 * 1000; // 10 minutes
@@ -14,7 +16,7 @@ function hashChallengeCode(code: string, identifier: string): string {
 export interface CreateChallengeResult {
   challengeId: string;
   expiresAt: Date;
-  /** Available in test mode or local development */
+  /** Local development and tests only. Never present in a production build or on Vercel. */
   devCode?: string;
 }
 
@@ -33,6 +35,9 @@ export async function createAuthChallenge({
 }): Promise<CreateChallengeResult> {
   const normalizedId = identifier.toLowerCase().trim();
   const now = new Date();
+
+  // Fail before touching stored codes when this deployment cannot deliver a new one.
+  assertEmailConfigured();
 
   // Check for active challenge within cooldown window
   const recentChallenge = await client.authChallenge.findFirst({
@@ -77,15 +82,23 @@ export async function createAuthChallenge({
     },
   });
 
-  // Log in dev / test mode so engineers and automated tests can observe challenge delivery
-  if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
+  try {
+    await sendSignInCode({ to: normalizedId, code, type, idempotencyKey: record.id });
+  } catch (error) {
+    // The code never arrived, so remove it rather than leave the person waiting out the cooldown.
+    await client.authChallenge.deleteMany({ where: { id: record.id } });
+    console.error('[AUTH CHALLENGE] Sign-in email failed:', error instanceof Error ? error.message : 'unknown error');
+    throw new ApiError(503, 'EMAIL_DELIVERY_FAILED');
+  }
+
+  if (!isProductionRuntime()) {
     console.log(`[AUTH CHALLENGE] ${type} code for ${normalizedId}: ${code}`);
   }
 
   return {
     challengeId: record.id,
     expiresAt,
-    devCode: process.env.NODE_ENV === 'test' || !process.env.VERCEL ? code : undefined,
+    devCode: isProductionRuntime() ? undefined : code,
   };
 }
 

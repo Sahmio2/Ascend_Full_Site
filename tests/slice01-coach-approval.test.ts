@@ -163,6 +163,16 @@ test('Slice 01 - T4: Incomplete / unpaid / blocked client cannot see active coac
   const user = await prisma.user.upsert({ where: { email }, update: { role: 'CLIENT' }, create: { email, role: 'CLIENT' } });
   await prisma.membership.deleteMany({ where: { userId: user.id } });
   await prisma.clientAssessment.deleteMany({ where: { userId: user.id } });
+  // Payment is only offered after registration answers exist.
+  await prisma.registrantScreening.upsert({
+    where: { userId: user.id },
+    update: { eligibility: 'CLEAR' },
+    create: {
+      userId: user.id, firstName: 'Unpaid', whatsappNumber: '+2348000000000', mainGoal: 'Build muscle',
+      gymExperience: 'New', trainingLocation: 'A gym', daysPerWeek: '3 days', ageRange: '18–24',
+      medicalClearance: 'No', readySevenDays: 'Yes', eligibility: 'CLEAR',
+    },
+  });
 
   const session = await issueUserSession(user.id);
 

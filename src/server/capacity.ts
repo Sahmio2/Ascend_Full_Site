@@ -28,6 +28,11 @@ export function getLagosWeekKey(date = new Date()): string {
   return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
 }
 
+/** A paid start uses its weekly place all week. An unpaid one gives it back when the hold expires. */
+function weeklyStarts(weekKey: string, now: Date): Prisma.CapacityReservationWhereInput {
+  return { weekKey, OR: [{ status: 'COMMITTED' }, { status: 'PENDING', expiresAt: { gt: now } }] };
+}
+
 /**
  * Returns current real-time capacity and waitlist figures.
  */
@@ -61,11 +66,7 @@ export async function getCapacityStatus(client = db()) {
 
   // 3. Count weekly onboardings consumed this week
   const weeklyOnboardingsCount = await client.capacityReservation.count({
-    where: {
-      weekKey: currentWeek,
-      status: { in: ['PENDING', 'COMMITTED'] },
-      expiresAt: { gt: now },
-    },
+    where: weeklyStarts(currentWeek, now),
   });
 
   const totalSeatsClaimed = activeMembershipsCount + validReservationsCount;
@@ -173,12 +174,8 @@ export async function reserveCapacitySlot(userId: string) {
     }
 
     const weeklyOnboardingsCount = await tx.capacityReservation.count({
-      where: {
-        weekKey,
-        status: { in: ['PENDING', 'COMMITTED'] },
-        expiresAt: { gt: now },
-      },
-    });
+    where: weeklyStarts(weekKey, now),
+  });
 
     if (weeklyOnboardingsCount >= policy.maxWeeklyOnboardings) {
       throw new Error('CAPACITY_FULL_WEEKLY_3');

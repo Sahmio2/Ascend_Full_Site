@@ -33,6 +33,11 @@ export type Session = Prisma.SessionModel
  */
 export type AuthChallenge = Prisma.AuthChallengeModel
 /**
+ * Model PendingRegistration
+ * 
+ */
+export type PendingRegistration = Prisma.PendingRegistrationModel
+/**
  * Model Observation
  * 
  */

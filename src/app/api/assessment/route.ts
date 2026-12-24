@@ -62,7 +62,7 @@ export const POST = handler(async (request: Request) => {
   assertOrigin(request);
   const userId = await requireUser(request);
   if (!(await assessmentAccess(userId)).allowed) throw new ApiError(403, "ASSESSMENT_ACCESS_REQUIRED");
-  const raw = await body(request);
+  const raw = await body(request, 64 * 1024);
   const prisma = db();
 
   const { answers, isSubmitted } = z

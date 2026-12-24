@@ -33,7 +33,7 @@ export const POST = dynamicHandler(async (request: Request, context: { params: P
   assertOrigin(request);
   const { user: coachUser } = await requireCoach(request);
   const clientId = await resolveClientId(request, context);
-  const raw = await body(request);
+  const raw = await body(request, 256 * 1024);
   const prisma = db();
 
   const schema = z.object({

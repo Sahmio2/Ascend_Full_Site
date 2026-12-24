@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
+import { isProductionRuntime } from '@/server/runtime';
 
 export const runtime = 'nodejs';
 
 export async function GET(request: Request) {
-  if (process.env.NODE_ENV === 'production' && !process.env.ALLOW_DEV_SESSIONS) {
+  if (isProductionRuntime()) {
     return new NextResponse('Forbidden in production', { status: 403 });
   }
 

@@ -54,6 +54,7 @@ export const ModelName = {
   User: 'User',
   Session: 'Session',
   AuthChallenge: 'AuthChallenge',
+  PendingRegistration: 'PendingRegistration',
   Observation: 'Observation',
   Exercise: 'Exercise',
   Workout: 'Workout',
@@ -132,6 +133,17 @@ export const AuthChallengeScalarFieldEnum = {
 } as const
 
 export type AuthChallengeScalarFieldEnum = (typeof AuthChallengeScalarFieldEnum)[keyof typeof AuthChallengeScalarFieldEnum]
+
+
+export const PendingRegistrationScalarFieldEnum = {
+  tokenHash: 'tokenHash',
+  identifier: 'identifier',
+  answers: 'answers',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PendingRegistrationScalarFieldEnum = (typeof PendingRegistrationScalarFieldEnum)[keyof typeof PendingRegistrationScalarFieldEnum]
 
 
 export const ObservationScalarFieldEnum = {
@@ -556,6 +568,31 @@ export const AuthChallengeOrderByRelevanceFieldEnum = {
 export type AuthChallengeOrderByRelevanceFieldEnum = (typeof AuthChallengeOrderByRelevanceFieldEnum)[keyof typeof AuthChallengeOrderByRelevanceFieldEnum]
 
 
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const PendingRegistrationOrderByRelevanceFieldEnum = {
+  tokenHash: 'tokenHash',
+  identifier: 'identifier'
+} as const
+
+export type PendingRegistrationOrderByRelevanceFieldEnum = (typeof PendingRegistrationOrderByRelevanceFieldEnum)[keyof typeof PendingRegistrationOrderByRelevanceFieldEnum]
+
+
 export const ObservationOrderByRelevanceFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -612,23 +649,6 @@ export const AchievementDefinitionOrderByRelevanceFieldEnum = {
 } as const
 
 export type AchievementDefinitionOrderByRelevanceFieldEnum = (typeof AchievementDefinitionOrderByRelevanceFieldEnum)[keyof typeof AchievementDefinitionOrderByRelevanceFieldEnum]
-
-
-export const JsonNullValueFilter = {
-  DbNull: DbNull,
-  JsonNull: JsonNull,
-  AnyNull: AnyNull
-} as const
-
-export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-export const QueryMode = {
-  default: 'default',
-  insensitive: 'insensitive'
-} as const
-
-export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
 export const AchievementAwardOrderByRelevanceFieldEnum = {

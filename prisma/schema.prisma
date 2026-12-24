@@ -71,6 +71,18 @@ model AuthChallenge {
   @@index([identifier, challengeType, expiresAt])
 }
 
+// Registration answers wait here until the email address is verified. Never treat a row as a client record.
+model PendingRegistration {
+  tokenHash  String   @id @db.Char(64)
+  identifier String   @db.VarChar(191)
+  answers    Json
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  @@index([identifier])
+  @@index([expiresAt])
+}
+
 model Observation {
   id          String    @id @default(cuid())
   userId      String

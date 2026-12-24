@@ -61,6 +61,8 @@ export default function VerifyEmailForm() {
 
     const endpoint = isCoach ? "/api/auth/coach/verify" : "/api/auth/client/verify";
 
+    const registrationToken = sessionStorage.getItem("ascend_registration_token");
+
     try {
       const res = await fetch(endpoint, {
         method: "POST",
@@ -68,7 +70,11 @@ export default function VerifyEmailForm() {
           "Content-Type": "application/json",
           Origin: window.location.origin,
         },
-        body: JSON.stringify({ email, code: code.trim() }),
+        body: JSON.stringify({
+          email,
+          code: code.trim(),
+          ...(!isCoach && registrationToken ? { registrationToken } : {}),
+        }),
       });
 
       const data = await res.json();
@@ -76,6 +82,7 @@ export default function VerifyEmailForm() {
         throw new Error(data.message || data.error || "Verification failed. Check the code.");
       }
 
+      sessionStorage.removeItem("ascend_registration_token");
       setSuccess("Verification successful. Redirecting...");
       const destination = isCoach
         ? "/coach-portal"

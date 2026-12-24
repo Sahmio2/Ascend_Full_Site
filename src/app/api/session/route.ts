@@ -58,6 +58,9 @@ export const POST = handler(async request => {
     throw new ApiError(401, 'INVALID_CREDENTIALS');
   }
 
+  // A password alone never opens a coach session. Coaches also need the emailed code.
+  if (user.role === 'COACH') throw new ApiError(403, 'COACH_SIGN_IN_REQUIRED');
+
   // Session rotation: revoke any existing active sessions for this user
   await prisma.session.updateMany({
     where: {

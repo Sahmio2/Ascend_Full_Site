@@ -104,7 +104,7 @@ export const GET = dynamicHandler(async (request: Request, context: { params: Pr
 export const PUT = dynamicHandler(async (request: Request, context: { params: Promise<{ id: string }> }) => {
   await requireCoach(request);
   const clientId = await resolveClientId(request, context);
-  const raw = await body(request);
+  const raw = await body(request, 256 * 1024);
   const prisma = db();
 
   const schema = z.object({

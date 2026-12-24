@@ -27,6 +27,7 @@ const overviewActions: Record<AccountStatusKey, OverviewAction | null> = {
   },
   waitlist: { label: "Join the waitlist", href: "/waitlist" },
   screening: { label: "View registration requirements", guidance: "A suitable training setup and readiness to begin are required before you can continue with coaching." },
+  unregistered: { label: "Register for coaching", href: "/register" },
   under_16: { label: "Return to ASCEND", href: "/" },
 };
 

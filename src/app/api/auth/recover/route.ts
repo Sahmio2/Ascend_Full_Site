@@ -25,7 +25,7 @@ export const POST = handler(async (request: Request) => {
 
   // Always issue challenge or simulate to preserve anti-enumeration
   let devCode: string | undefined;
-  if (user) {
+  if (user && user.role !== 'COACH') {
     const res = await createAuthChallenge({
       identifier: normalizedEmail,
       type: 'CLIENT_EMAIL_OTP',

@@ -72,17 +72,30 @@ A complete Prisma schema is provided in `prisma/schema.prisma` configured for My
 - **`Activity`**: Audit trail of athlete and coach interactions
 - **`PlanDocument`**: Training and nutrition documents
 
-To generate the Prisma client or run migrations against your MySQL database:
+### Set up the database
+
+Works with local XAMPP (MariaDB) and hosted MySQL 8. Set `DATABASE_URL` in `.env`, then:
+
 ```bash
-# Set your DATABASE_URL in .env
-DATABASE_URL="mysql://USER:PASSWORD@HOST:PORT/DATABASE"
-
-# Generate client
-npx prisma generate
-
-# Push schema to MySQL
-npx prisma db push
+npm run db:setup              # Shows what would change. Changes nothing.
+npm run db:setup -- --apply   # Creates or updates the tables.
+npm run db:seed               # Adds the achievement list.
 ```
+
+Back up an existing database before using `--apply`. In XAMPP, open phpMyAdmin, select the database and choose Export. The command keeps existing data, and stops without changing anything if an update could remove some. After the first setup, `npm run db:deploy` applies newer changes.
+
+### Settings
+
+| Name | Needed | Purpose |
+|---|---|---|
+| `DATABASE_URL` | Always | `mysql://USER:PASSWORD@HOST:PORT/DATABASE` |
+| `DATABASE_TLS` | Hosted MySQL | Set to `true` to encrypt the connection. MySQL 8 may refuse connections without it |
+| `APP_ORIGIN` | Always | The site address, such as `http://localhost:3000` |
+| `RESEND_API_KEY` | Live and preview sites | Sends sign-in codes through [Resend](https://resend.com) |
+| `EMAIL_FROM` | Live and preview sites | Sender on a domain verified in Resend, such as `ASCEND <codes@example.com>` |
+| `PAYSTACK_SECRET_KEY`, `PAYSTACK_PLAN_CODE` | Live site | Membership payments |
+
+Without the two email settings, a live or preview site refuses to send codes, so nobody can sign in. In local development the code is printed in the terminal.
 
 ---
 

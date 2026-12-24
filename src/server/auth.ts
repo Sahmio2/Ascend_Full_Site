@@ -158,6 +158,7 @@ export type AccountStatusKey =
   | 'waitlist'
   | 'payment'
   | 'under_16'
+  | 'unregistered'
   | 'screening';
 
 export interface AccountSnapshot {
@@ -277,6 +278,14 @@ const STATUS_DEFINITIONS: Record<
     badge: 'Registration follow-up',
     variant: '',
   },
+  unregistered: {
+    title: 'Finish your registration',
+    desc: 'Answer a few short questions so we can check that coaching is right for you.',
+    action: 'Register for coaching',
+    path: '/register',
+    badge: 'Registration needed',
+    variant: '',
+  },
   under_16: {
     title: 'Coaching not available',
     desc: 'ASCEND coaching is designed for athletes aged 16 and above. Contact collection and registration cannot proceed.',
@@ -341,6 +350,8 @@ export async function getAccountSnapshot(userId: string): Promise<AccountSnapsho
     } else {
       key = isCancelledPaid ? 'cancelled' : 'active';
     }
+  } else if (!screening) {
+    key = 'unregistered';
   } else {
     // Unpaid state
     if (!capacity.isAvailable) {
