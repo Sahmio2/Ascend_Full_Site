@@ -11,7 +11,7 @@ export default function VerifyEmailForm() {
 
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
-  const [context, setContext] = useState<"client" | "coach" | "recovery" | "signup">("client");
+  const [context, setContext] = useState<"client" | "recovery" | "signup">("client");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -20,7 +20,7 @@ export default function VerifyEmailForm() {
 
   useEffect(() => {
     const qEmail = searchParams?.get("email");
-    const qContext = searchParams?.get("context") as "client" | "coach" | "recovery" | "signup" | null;
+    const qContext = searchParams?.get("context") as "client" | "recovery" | "signup" | null;
 
     if (qContext) setContext(qContext);
 
@@ -43,8 +43,6 @@ export default function VerifyEmailForm() {
     return () => clearInterval(timer);
   }, [cooldown]);
 
-  const isCoach = context === "coach";
-
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) {
@@ -59,12 +57,10 @@ export default function VerifyEmailForm() {
     setLoading(true);
     setError(null);
 
-    const endpoint = isCoach ? "/api/auth/coach/verify" : "/api/auth/client/verify";
-
     const registrationToken = sessionStorage.getItem("ascend_registration_token");
 
     try {
-      const res = await fetch(endpoint, {
+      const res = await fetch("/api/auth/client/verify", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -73,7 +69,7 @@ export default function VerifyEmailForm() {
         body: JSON.stringify({
           email,
           code: code.trim(),
-          ...(!isCoach && registrationToken ? { registrationToken } : {}),
+          ...(registrationToken ? { registrationToken } : {}),
         }),
       });
 
@@ -84,9 +80,7 @@ export default function VerifyEmailForm() {
 
       sessionStorage.removeItem("ascend_registration_token");
       setSuccess("Verification successful. Redirecting...");
-      const destination = isCoach
-        ? "/coach-portal"
-        : (context === "signup" ? "/account" : (data.nextPath || "/account"));
+      const destination = context === "signup" ? "/account" : data.nextPath || "/account";
       setTimeout(() => router.push(destination), 400);
     } catch (err: any) {
       setError(err.message || "Invalid or expired verification code.");
@@ -108,10 +102,7 @@ export default function VerifyEmailForm() {
           "Content-Type": "application/json",
           Origin: window.location.origin,
         },
-        body: JSON.stringify({
-          email,
-          type: isCoach ? "COACH_MFA" : "CLIENT_EMAIL_OTP",
-        }),
+        body: JSON.stringify({ email }),
       });
 
       const data = await res.json();
@@ -135,14 +126,9 @@ export default function VerifyEmailForm() {
 
   return (
     <AccessShell
-      title={isCoach ? "Verify it’s you." : "Check your inbox."}
-      description={
-        isCoach
-          ? "Enter your coach verification code to finish signing in."
-          : `We sent a six-digit code to ${email ? email : "your email"}. Enter it below to continue.`
-      }
-      crumb={isCoach ? "COACH VERIFICATION" : "EMAIL VERIFICATION"}
-      artVariant={isCoach ? "coach" : "client"}
+      title="Check your inbox."
+      description={`We sent a six-digit code to ${email ? email : "your email"}. Enter it below to continue.`}
+      crumb="EMAIL VERIFICATION"
     >
       <form className="access-panel" onSubmit={handleVerify}>
         {error && (
@@ -204,10 +190,7 @@ export default function VerifyEmailForm() {
           >
             {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend code"}
           </button>
-          <Link
-            href={isCoach ? "/coach/login" : "/login"}
-            className="access-btn-secondary"
-          >
+          <Link href="/login" className="access-btn-secondary">
             Back
           </Link>
         </div>

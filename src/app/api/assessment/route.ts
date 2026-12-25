@@ -2,8 +2,19 @@ import { db } from '@/server/db';
 import { assessmentAccess, requireUser } from '@/server/auth';
 import { handler, json, body, assertOrigin, ApiError } from '@/server/http';
 import { z } from 'zod';
+import type { Prisma } from '@/generated/prisma/client';
+import {
+  currentAnswers,
+  missingAnswers,
+  questions,
+  safetyFlags,
+  sections,
+  type Answers,
+} from '@/features/ascend/public-apply/assessment/assessmentData';
 
 export const runtime = 'nodejs';
+
+const sectionCodes: string[] = sections.map(section => section.code);
 
 function calculateFiveBusinessDays(startDate = new Date()): Date {
   const result = new Date(startDate);
@@ -29,10 +40,11 @@ export const GET = handler(async (request: Request) => {
     include: { stages: true },
   });
 
-  const answers: Record<string, any> = {};
+  // Answers to the earlier nine-stage questions stay stored, but this version does not ask them.
+  const answers: Answers = {};
   if (assessment?.stages) {
     for (const stage of assessment.stages) {
-      if (stage.data && typeof stage.data === 'object') {
+      if (sectionCodes.includes(stage.stageCode) && stage.data && typeof stage.data === 'object') {
         Object.assign(answers, stage.data);
       }
     }
@@ -62,40 +74,20 @@ export const POST = handler(async (request: Request) => {
   assertOrigin(request);
   const userId = await requireUser(request);
   if (!(await assessmentAccess(userId)).allowed) throw new ApiError(403, "ASSESSMENT_ACCESS_REQUIRED");
-  const raw = await body(request, 64 * 1024);
+  const raw = await body(request, 256 * 1024);
   const prisma = db();
 
-  const { answers, isSubmitted } = z
+  const { answers: sent, isSubmitted } = z
     .object({
-      answers: z.record(z.string(), z.any()),
+      answers: z.record(z.string(), z.unknown()),
       isSubmitted: z.boolean().optional().default(false),
     })
     .parse(raw);
 
-  const bs02 = answers['BS-02'];
-  const bs03 = answers['BS-03'];
-  const bs04 = answers['BS-04'];
-  const bs05 = answers['BS-05'];
-  const bs06 = answers['BS-06'];
-  const bs07 = answers['BS-07'];
+  if (isSubmitted && missingAnswers(sent).length) throw new ApiError(400, 'ASSESSMENT_INCOMPLETE');
 
-  const safetyReasons: string[] = [];
-  if (bs02 === 'Yes') safetyReasons.push('Current pain or injury reported (BS-02: Yes)');
-  if (bs02 === 'Unsure') safetyReasons.push('Uncertain movement pain reported (BS-02: Unsure)');
-  if (bs02 !== 'No' && (bs03 === 'Yes' || bs03 === 'Unsure')) {
-    safetyReasons.push(`Joint red-flag symptom reported (BS-03: ${bs03})`);
-  }
-  if (['Yes', 'Unsure', 'Prefer private discussion'].includes(bs04)) {
-    safetyReasons.push(`Health/medication restriction on food/recovery reported (BS-04: ${bs04})`);
-  }
-  if (['Yes', 'Unsure'].includes(bs05)) {
-    safetyReasons.push(`Recent surgery or hospitalisation reported (BS-05: ${bs05})`);
-  }
-  if (bs06 === 'Pregnant') safetyReasons.push('Client is currently pregnant (BS-06: Pregnant)');
-  if (['Yes', 'Unsure', 'Prefer private discussion'].includes(bs07)) {
-    safetyReasons.push(`Food/measurement safety boundary reported (BS-07: ${bs07})`);
-  }
-
+  const answers = currentAnswers(sent);
+  const safetyReasons = safetyFlags(answers);
   const hasSafetyFlag = safetyReasons.length > 0;
 
   const existing = await prisma.clientAssessment.findUnique({
@@ -156,35 +148,17 @@ export const POST = handler(async (request: Request) => {
     },
   });
 
-  // Group stage answers by stage prefix if available
-  const stageCodes = ['FT', 'BS', 'FS', 'TC', 'GB', 'MF', 'TR', 'RL', 'PP'];
-  for (const code of stageCodes) {
-    const stageData: Record<string, any> = {};
-    for (const [k, v] of Object.entries(answers)) {
-      if (k.startsWith(code)) {
-        stageData[k] = v;
-      }
-    }
-    if (Object.keys(stageData).length > 0) {
-      await prisma.assessmentStageData.upsert({
-        where: {
-          assessmentId_stageCode: {
-            assessmentId: assessment.id,
-            stageCode: code,
-          },
-        },
-        update: {
-          data: stageData,
-          completedAt: isSubmitted ? now : undefined,
-        },
-        create: {
-          assessmentId: assessment.id,
-          stageCode: code,
-          data: stageData,
-          completedAt: isSubmitted ? now : undefined,
-        },
-      });
-    }
+  // Save every section, so an answer that no longer applies is removed from it.
+  for (const [index, { code }] of sections.entries()) {
+    const data = Object.fromEntries(
+      questions.filter(question => question.section === index && question.id in answers).map(question => [question.id, answers[question.id]])
+    ) as Prisma.InputJsonObject;
+    const saved = { data, completedAt: isSubmitted ? now : undefined };
+    await prisma.assessmentStageData.upsert({
+      where: { assessmentId_stageCode: { assessmentId: assessment.id, stageCode: code } },
+      update: saved,
+      create: { assessmentId: assessment.id, stageCode: code, ...saved },
+    });
   }
 
   return json({

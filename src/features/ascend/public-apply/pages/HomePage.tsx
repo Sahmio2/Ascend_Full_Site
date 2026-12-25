@@ -1,19 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { ThemeToggle } from "../components/ThemeToggle";
-import { RegistrationModal } from "../components/RegistrationModal";
 import "@/styles/ascend-homepage-v2.css";
 
 export default function Home() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const openRegistration = (e?: React.MouseEvent) => {
-    if (e) e.preventDefault();
-    setIsModalOpen(true);
-  };
-
   return (
     <div id="top" className="ascend-homepage-v2">
       {/* NAV */}
@@ -362,7 +353,7 @@ export default function Home() {
           <div className="step">
             <span className="step-index">03</span>
             <h3>Build your foundation</h3>
-            <p>Complete your private nine-stage assessment. Sahmi reviews and delivers your plan within five business days of a complete submission.</p>
+            <p>Complete your private five-stage assessment. Sahmi reviews and delivers your plan within five business days of a complete submission.</p>
           </div>
           <div className="step">
             <span className="step-index">04</span>
@@ -498,9 +489,6 @@ export default function Home() {
         <div>Personalised online physique coaching · Nigeria-first</div>
         <div>Training guidance is not medical care.</div>
       </footer>
-
-      {/* INTERACTIVE REGISTRATION MODAL */}
-      <RegistrationModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </div>
   );
 }

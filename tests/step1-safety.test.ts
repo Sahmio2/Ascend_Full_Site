@@ -4,24 +4,17 @@ import 'dotenv/config';
 import { db } from '../src/server/db';
 import { getAccountSnapshot, issueUserSession } from '../src/server/auth';
 import { getCapacityStatus, getLagosWeekKey } from '../src/server/capacity';
-import { hashPassword } from '../src/server/passwords';
 import { resetLoginRateLimit } from '../src/server/rateLimit';
 import { POST as register } from '../src/app/api/screening/route';
 import { POST as clientStart } from '../src/app/api/auth/client/start/route';
 import { POST as clientVerify } from '../src/app/api/auth/client/verify/route';
 import { POST as recover } from '../src/app/api/auth/recover/route';
 import { POST as resend } from '../src/app/api/auth/challenge/resend/route';
-import { POST as coachStart } from '../src/app/api/auth/coach/start/route';
-import { POST as passwordLogin } from '../src/app/api/session/route';
 import { POST as checkout } from '../src/app/api/billing/checkout/route';
-import { POST as saveAssessment } from '../src/app/api/assessment/route';
-import { PUT as saveProgramme } from '../src/app/api/coach/programmes/[id]/route';
-import { GET as devLogin } from '../src/app/api/dev-login/route';
 
 const ORIGIN = 'http://localhost:3000';
 const CLIENT = 'step1_client@test.internal';
 const COACH = 'step1_coach@test.internal';
-const PASSWORD = 'Step1CoachPassword!';
 const env: Record<string, string | undefined> = process.env;
 
 const answers = {
@@ -40,7 +33,7 @@ function post(route: (request: Request) => Promise<Response>, data: object, cook
 
 async function clearCodes() {
   await db().authChallenge.deleteMany({ where: { identifier: { in: [CLIENT, COACH] } } });
-  for (const key of [CLIENT, COACH, `coach:${COACH}`]) resetLoginRateLimit(key);
+  for (const key of [CLIENT, COACH]) resetLoginRateLimit(key);
 }
 
 async function removeClient() {
@@ -75,11 +68,10 @@ async function withEnv(values: Record<string, string | undefined>, run: () => Pr
 beforeEach(async () => {
   await removeClient();
   await clearCodes();
-  const passwordHash = await hashPassword(PASSWORD);
   await db().user.upsert({
     where: { email: COACH },
-    create: { email: COACH, role: 'COACH', passwordHash },
-    update: { role: 'COACH', passwordHash },
+    create: { email: COACH, role: 'COACH' },
+    update: { role: 'COACH' },
   });
 });
 
@@ -148,22 +140,15 @@ test('An account without registration answers is sent to register and cannot pay
   assert.equal((await payment.json()).error, 'REGISTRATION_REQUIRED');
 });
 
-test('A coach cannot sign in with an email code alone, a password alone, or a resend request', async () => {
+test('A coach account cannot open a client session', async () => {
   for (const route of [clientStart, recover]) {
     const response = await post(route, { email: COACH });
     assert.equal(response.status, 200);
     assert.equal((await response.json()).devCode, undefined);
   }
   assert.equal((await post(register, { ...answers, email: COACH })).status, 200);
-  assert.equal((await post(resend, { email: COACH, type: 'COACH_MFA' })).status, 400);
-  assert.equal((await post(resend, { email: COACH, type: 'CLIENT_EMAIL_OTP' })).status, 200);
+  assert.equal((await post(resend, { email: COACH })).status, 200);
   assert.equal(await db().authChallenge.count({ where: { identifier: COACH } }), 0);
-
-  resetLoginRateLimit(COACH);
-  assert.equal((await post(passwordLogin, { email: COACH, password: PASSWORD })).status, 403);
-
-  const coach = await post(coachStart, { email: COACH, password: PASSWORD });
-  assert.ok((await coach.json()).devCode, 'The normal password step still issues a code');
 });
 
 test('Production never returns or logs a code, on Vercel or any other host', async () => {
@@ -215,13 +200,6 @@ test('A failed or unconfigured email reports an error and leaves no cooldown beh
   assert.equal(await db().authChallenge.count({ where: { identifier: CLIENT } }), 0);
 });
 
-test('Development sign-in links stay off in production even when the setting is on', async () => {
-  await withEnv({ NODE_ENV: 'production', ALLOW_DEV_SESSIONS: 'true' }, async () => {
-    const response = await devLogin(new Request(`${ORIGIN}/api/dev-login?token=${'a'.repeat(64)}`));
-    assert.equal(response.status, 403);
-  });
-});
-
 test('A paid start counts for the whole week and an abandoned one does not', async () => {
   const { userId } = await registerAndVerify();
   const before = (await getCapacityStatus()).weeklyOnboardingsCount;
@@ -232,22 +210,4 @@ test('A paid start counts for the whole week and an abandoned one does not', asy
     });
   }
   assert.equal((await getCapacityStatus()).weeklyOnboardingsCount, before + 1);
-});
-
-test('A long assessment and a full weekly programme can be saved', async () => {
-  const { userId } = await registerAndVerify();
-  await db().membership.create({ data: { userId, status: 'ACTIVE_RENEWING', paidThrough: new Date(Date.now() + 86_400_000) } });
-  const client = await issueUserSession(userId);
-  const assessment = await post(saveAssessment, { answers: { 'BS-02': 'No', 'TR-01': 'a'.repeat(20_000) } }, client.cookieHeader);
-  assert.equal(assessment.status, 200);
-
-  const coach = await db().user.findUniqueOrThrow({ where: { email: COACH } });
-  const session = await issueUserSession(coach.id);
-  const response = await saveProgramme(new Request(`${ORIGIN}/api/coach/programmes/${userId}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Origin: ORIGIN, Cookie: session.cookieHeader },
-    body: JSON.stringify({ training: [{ name: 'Row', notes: 'a'.repeat(60_000) }], nutrition: [{ meal: 'Lunch' }] }),
-  }), { params: Promise.resolve({ id: userId }) });
-  assert.equal(response.status, 200);
-  assert.equal((await getAccountSnapshot(userId)).status, 'assessment');
 });

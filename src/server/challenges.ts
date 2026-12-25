@@ -83,7 +83,7 @@ export async function createAuthChallenge({
   });
 
   try {
-    await sendSignInCode({ to: normalizedId, code, type, idempotencyKey: record.id });
+    await sendSignInCode({ to: normalizedId, code, idempotencyKey: record.id });
   } catch (error) {
     // The code never arrived, so remove it rather than leave the person waiting out the cooldown.
     await client.authChallenge.deleteMany({ where: { id: record.id } });
