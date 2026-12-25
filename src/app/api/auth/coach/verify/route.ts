@@ -4,6 +4,7 @@ import { handler, json, body, assertOrigin, ApiError } from '@/server/http';
 import { verifyAuthChallenge } from '@/server/challenges';
 import { issueUserSession } from '@/server/auth';
 import { resetLoginRateLimit } from '@/server/rateLimit';
+import { consumeCoachTicket, findCoachTicket } from '@/server/coach-login';
 
 export const runtime = 'nodejs';
 
@@ -17,6 +18,10 @@ export const POST = handler(async (request: Request) => {
   const data = await body(request);
   const { email, code } = schema.parse(data);
   const normalizedEmail = email.toLowerCase().trim();
+
+  // The password step must have been completed in this browser first
+  const ticketId = await findCoachTicket(request, normalizedEmail);
+  if (!ticketId) throw new ApiError(401, 'COACH_PASSWORD_REQUIRED');
 
   // Verify MFA challenge
   await verifyAuthChallenge({
@@ -34,6 +39,7 @@ export const POST = handler(async (request: Request) => {
     throw new ApiError(403, 'FORBIDDEN_COACH_ROLE_REQUIRED');
   }
 
+  const clearTicket = await consumeCoachTicket(ticketId);
   const session = await issueUserSession(user.id);
   resetLoginRateLimit(`coach:${normalizedEmail}`);
 
@@ -45,5 +51,6 @@ export const POST = handler(async (request: Request) => {
   });
 
   response.headers.set('Set-Cookie', session.cookieHeader);
+  response.headers.append('Set-Cookie', clearTicket);
   return response;
 });

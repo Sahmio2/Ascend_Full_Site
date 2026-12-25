@@ -4,6 +4,7 @@ import { handler, json, body, assertOrigin, ApiError } from '@/server/http';
 import { verifyPassword } from '@/server/passwords';
 import { createAuthChallenge } from '@/server/challenges';
 import { checkLoginRateLimit } from '@/server/rateLimit';
+import { issueCoachTicket } from '@/server/coach-login';
 
 export const runtime = 'nodejs';
 
@@ -46,11 +47,15 @@ export const POST = handler(async (request: Request) => {
     type: 'COACH_MFA',
   });
 
-  return json({
+  const ticketCookie = await issueCoachTicket(normalizedEmail);
+
+  const response = json({
     ok: true,
     nextPath: '/coach/verify',
     message: 'Coach credentials verified. Enter the 6-digit MFA code to complete login.',
     expiresAt: result.expiresAt.toISOString(),
     ...(result.devCode ? { devCode: result.devCode } : {}),
   });
+  response.headers.set('Set-Cookie', ticketCookie);
+  return response;
 });
