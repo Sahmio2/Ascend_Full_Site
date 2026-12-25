@@ -9,9 +9,9 @@ import type { AccountSnapshot, AccountStatusKey } from "@/server/auth";
 
 const billing = "/account/membership";
 const links: Partial<Record<AccountStatusKey, { label: string; href: string }>> = {
-  active: { label: "Manage membership", href: billing },
+  active: { label: "Open your plan", href: "/client" },
   review: { label: "View your answers", href: "/assessment" },
-  cancelled: { label: "View membership", href: billing },
+  cancelled: { label: "Open your plan", href: "/client" },
   expired: { label: "See how to rejoin", href: billing },
   waitlist: { label: "Join the waitlist", href: "/waitlist" },
   unregistered: { label: "Register for coaching", href: "/register" },

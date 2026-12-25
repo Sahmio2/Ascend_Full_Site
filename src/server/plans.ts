@@ -32,7 +32,7 @@ export const publishPlanSchema = z.object({
 });
 
 /** Null for a plan from the earlier Coach Studio, which was stored differently. Those rows are left as they are. */
-function readPlan(row: ProgrammeDraft): Plan | null {
+export function readPlan(row: ProgrammeDraft): Plan | null {
   const training = trainingSchema.safeParse(row.trainingJson);
   const nutrition = nutritionSchema.safeParse(row.nutritionJson);
   return training.success && nutrition.success ? { training: training.data, nutrition: nutrition.data, notes: row.coachNotes ?? '' } : null;

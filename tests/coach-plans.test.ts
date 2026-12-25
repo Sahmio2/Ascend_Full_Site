@@ -4,6 +4,8 @@ import 'dotenv/config';
 import { db } from '../src/server/db';
 import { getAccountSnapshot, issueUserSession } from '../src/server/auth';
 import { getClient, listClients } from '../src/server/coach';
+import { publishedPlanFor } from '../src/server/client-plan';
+import { mealForNow, nextWorkout, prescription, weekOf } from '../src/features/ascend/portal/view';
 import { PUT as savePlan } from '../src/app/api/coach/clients/[id]/plan/route';
 import { POST as publishPlan } from '../src/app/api/coach/clients/[id]/plan/publish/route';
 import { POST as saveAssessment } from '../src/app/api/assessment/route';
@@ -229,4 +231,51 @@ test('Problems name the day and what to fix', () => {
     'Monday, Leg press: add the rest.',
     'Breakfast, Oats: grams must be a number up to 5000.',
   ]);
+});
+
+test('A client sees only their published plan, never a draft or the private notes', async () => {
+  await submit();
+  const draft = await save(goodPlan(), null);
+  assert.equal(await publishedPlanFor(clientId), null);
+
+  const live = await publish(draft.data.plans.draft.savedAt);
+  assert.equal(live.status, 200);
+  const seen = await publishedPlanFor(clientId);
+  assert.equal(seen?.firstName, 'Tunde');
+  assert.equal(seen?.plan?.training[0].focus, 'Push');
+  assert.ok(!JSON.stringify(seen).includes('Private'));
+
+  const next = goodPlan();
+  next.training[0].focus = 'Changed';
+  assert.equal((await save(next, null)).status, 200);
+  assert.equal((await publishedPlanFor(clientId))?.plan?.training[0].focus, 'Push');
+});
+
+test('A hold or an ended membership closes the plan', async () => {
+  await submit();
+  const draft = await save(goodPlan(), null);
+  await publish(draft.data.plans.draft.savedAt);
+  assert.ok(await publishedPlanFor(clientId));
+
+  await db().registrantScreening.update({ where: { userId: clientId }, data: { eligibility: 'SAFETY_HOLD' } });
+  assert.equal(await publishedPlanFor(clientId), null);
+  await db().registrantScreening.update({ where: { userId: clientId }, data: { eligibility: 'CLEAR' } });
+  assert.ok(await publishedPlanFor(clientId));
+  await db().membership.update({ where: { userId: clientId }, data: { paidThrough: new Date(Date.now() - 1000) } });
+  assert.equal(await publishedPlanFor(clientId), null);
+});
+
+test('The portal follows the Lagos day and finds the next workout and meal', () => {
+  // 23:30 UTC on Sunday is already Monday in Lagos.
+  const monday = weekOf(new Date('2026-12-20T23:30:00Z'));
+  assert.equal(monday.todayIndex, 0);
+  assert.equal(monday.dates[0].getUTCDate(), 21);
+  assert.equal(monday.dates[6].getUTCDate(), 27);
+
+  const plan = goodPlan();
+  assert.deepEqual([nextWorkout(plan.training, 0)?.isToday, nextWorkout(plan.training, 1)?.day.day], [true, 'Monday']);
+  assert.equal(nextWorkout(emptyPlan().training, 0), null);
+  assert.equal(mealForNow(plan.nutrition, new Date('2026-12-21T19:00:00Z'))?.meal, 'Breakfast');
+  assert.equal(prescription({ ...EXERCISES[0], sets: '1', reps: '8–12' }), '1 set · 8–12 reps · 90 sec rest');
+  assert.equal(prescription({ ...EXERCISES[0], reps: '30 sec' }), '3 sets · 30 sec · 90 sec rest');
 });

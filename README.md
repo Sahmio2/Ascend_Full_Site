@@ -17,7 +17,7 @@ The website for **ASCEND by Sahmi El**: the home page, sign-up and sign-in, memb
 | `/coach/login`, `/coach/verify` | Coach sign-in by password and emailed code. No public page links to it |
 | `/coach`, `/coach/clients/[id]` | Work waiting for Sahmi, all clients, submitted assessments, decisions on holds, and each client's training and meal plan |
 
-Plans are saved as drafts while Sahmi writes them, and publishing one approves the client's assessment. Clients have no page that shows the plan yet. The exercises and foods Sahmi can pick from are in `src/features/ascend/coach/planLibrary.ts`.
+Plans are saved as drafts while Sahmi writes them, and publishing one approves the client's assessment. The client then sees it at `/client`, which is made for phones: a computer shows a message instead. Sahmi's notes are never shown to clients. The exercises and foods Sahmi can pick from are in `src/features/ascend/coach/planLibrary.ts`.
 
 The assessment questions and safety rules are in `src/features/ascend/public-apply/assessment/assessmentData.ts`.
 

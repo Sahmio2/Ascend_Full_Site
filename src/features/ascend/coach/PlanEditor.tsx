@@ -458,7 +458,7 @@ function PublishDialog({ name, plan, replaces, onClose, onPublish }: {
         <>
           <h2 id="publish-title">Publish {name}’s plan?</h2>
           <p>{count(exercises, "exercise")} over {count(days.length, "day")}, and {count(foods, "food")}.{replaces ? " This replaces the published plan." : ""}</p>
-          <p>{name}’s account will say you have approved the plan. Clients can’t open the plan in ASCEND yet, so send it to {name} yourself for now.</p>
+          <p>{name} will be able to open this plan in ASCEND on a phone straight away. Your notes stay private.</p>
           <div>
             {["I checked the exercises, rest and swaps", "I checked the meals and gram portions", "I read the health answers again"].map((label, index) => (
               <label key={label} className={styles.check}>

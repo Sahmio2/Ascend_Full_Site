@@ -226,7 +226,7 @@ const STATUS_DEFINITIONS: Record<
   },
   active: {
     title: 'Your coaching is active',
-    desc: 'Sahmi has approved your plan.',
+    desc: 'Your plan is ready. Open it on your phone.',
     action: 'View account',
     path: '/account',
     badge: 'Active coaching',

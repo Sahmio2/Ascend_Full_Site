@@ -1,0 +1,129 @@
+/* The client portal, from the "ASCEND workout screens" design. Colours come from design/ascend-color-tokens.css. */
+.ac-portal {
+  --ac-shadow: inset 0 1px 0 #fff, 0 10px 26px rgba(11, 11, 10, .14);
+  min-height: 100dvh;
+  background: var(--ascend-canvas);
+  color: var(--ascend-text);
+  font: 400 1rem/1.48 var(--font-sans), system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+html[data-theme="dark"] .ac-portal { --ac-shadow: inset 0 1px 0 rgba(244, 239, 227, .22), 0 12px 30px rgba(0, 0, 0, .5); }
+.ac-portal svg { flex: none; width: 1.3rem; height: 1.3rem; }
+.ac-portal a { color: inherit; text-decoration: none; }
+.ac-portal a:focus-visible, .ac-desktop a:focus-visible { outline: 2px solid var(--ascend-focus); outline-offset: 3px; }
+.ac-portal :is(h1, h2) { color: inherit; letter-spacing: normal; }
+.ac-portal :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
+.ac-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ac-content { max-width: 30rem; margin-inline: auto; padding: max(1.6rem, env(safe-area-inset-top)) .75rem calc(6.5rem + env(safe-area-inset-bottom)); }
+.ac-glass {
+  border: 1px solid var(--ascend-divider); background: color-mix(in srgb, var(--ascend-surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: var(--ac-shadow);
+}
+.ac-round { display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; font-weight: 700; }
+.ac-portal .ac-round, .ac-portal .ac-textlink { color: var(--ascend-link); }
+.ac-textlink { display: inline-flex; align-items: center; min-height: 2.75rem; margin-inline: .5rem; font-weight: 700; }
+.ac-muted { margin: 0 .5rem .5rem; color: var(--ascend-text-muted); }
+
+/* Titles */
+.ac-title { margin: 0 .5rem 1rem; }
+.ac-title p { margin: 0; color: var(--ascend-text-muted); font-size: .875rem; }
+.ac-title h1 { margin: 0; font: 700 2.5rem/1.1 var(--font-display); }
+.ac-today-title { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.ac-today-title h1 { font-size: 2.375rem; }
+
+/* Today */
+.ac-portal .ac-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .375rem; margin: 0 .5rem 1.25rem; }
+.ac-days li {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 4.125rem;
+  border: 1px solid var(--ascend-divider); border-radius: 999px; background: var(--ascend-surface);
+}
+.ac-days li > span { color: var(--ascend-text-muted); font-size: .75rem; line-height: 1.3; }
+.ac-days b { line-height: 1.3; }
+.ac-days i { display: flex; align-items: center; height: .5rem; color: var(--ascend-link); }
+.ac-days i > span { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.ac-days [aria-current] { border-color: var(--ascend-action); background: var(--ascend-action); color: var(--ascend-action-text); }
+.ac-days [aria-current] :is(span, i) { color: inherit; }
+.ac-stack { display: grid; gap: .75rem; }
+
+/* Photo cards stay dark in both themes. */
+.ac-hero {
+  display: flex; flex-direction: column; justify-content: flex-end; min-height: 24.25rem; padding: 1.25rem; border-radius: 30px; color: #F4EFE3;
+  background: linear-gradient(180deg, transparent 28%, rgba(11, 11, 10, .72) 62%, rgba(11, 11, 10, .97)), url("/brand/workout-training.webp") 64% 30% / cover #0B0B0A;
+}
+.ac-hero[data-photo="weights"] {
+  position: relative; min-height: 18.75rem; padding-right: 6rem;
+  background: linear-gradient(180deg, transparent 30%, rgba(11, 11, 10, .94)), url("/brand/portal-workout.webp") 72% 50% / cover #0B0B0A;
+}
+.ac-hero h2 { margin: .4rem 0; font: 700 2.875rem/.95 var(--font-display); }
+.ac-hero p { margin: 0; font-size: .875rem; }
+.ac-hero .ac-hero-label { color: #C7A45B; font-weight: 700; }
+.ac-primary { display: grid; place-items: center; min-height: 3.5rem; margin-top: 1rem; border-radius: 999px; background: var(--ascend-action); font-weight: 700; }
+.ac-portal :is(.ac-primary, .ac-open) { color: var(--ascend-action-text); }
+.ac-open { position: absolute; right: 1.25rem; bottom: 1.125rem; display: grid; place-items: center; width: 3.625rem; height: 3.625rem; border-radius: 50%; background: var(--ascend-action); }
+:is(.ac-primary, .ac-open):active { background: var(--ascend-action-pressed); }
+.ac-meal-card {
+  display: grid; align-content: center; gap: .25rem; min-height: 7.75rem; padding: 1.1rem 1.25rem; border-radius: 26px;
+  background: radial-gradient(circle at 88% 50%, rgba(199, 164, 91, .34), rgba(18, 18, 16, 0) 60%), #121210;
+}
+.ac-portal .ac-meal-card { color: #F4EFE3; }
+.ac-meal-card span { color: #C7A45B; font-size: .875rem; font-weight: 700; }
+.ac-meal-card strong { font: 700 1.625rem/1.1 var(--font-display); }
+
+/* Plan */
+.ac-views { display: grid; grid-template-columns: 1fr 1fr; margin: 0 .5rem 1.25rem; padding: 3px; border: 1px solid var(--ascend-divider); border-radius: 999px; background: var(--ascend-surface); }
+.ac-views a { display: grid; place-items: center; min-height: 2.75rem; border-radius: 999px; font-size: .875rem; font-weight: 700; }
+.ac-portal .ac-views a { color: var(--ascend-text-muted); }
+.ac-portal .ac-views a[aria-current] { background: var(--ascend-action); color: var(--ascend-action-text); }
+.ac-stack h2:not(.ac-hero h2) { margin: .75rem .5rem .6rem; font-size: 1rem; font-weight: 700; }
+.ac-rows { display: grid; gap: .5rem; }
+.ac-row { display: flex; align-items: center; gap: .875rem; min-height: 5rem; padding: .6rem 1rem; border: 1px solid var(--ascend-divider); border-radius: 24px; background: var(--ascend-surface); }
+.ac-row > span:nth-child(2) { flex: 1; min-width: 0; }
+.ac-row :is(strong, small) { display: block; }
+.ac-row strong { line-height: 1.35; }
+.ac-row small { color: var(--ascend-text-muted); font-size: .8125rem; }
+.ac-tile { display: grid; flex: none; place-content: center; justify-items: center; width: 3.25rem; height: 3.5rem; border-radius: 18px; background: color-mix(in srgb, var(--ascend-action) 13%, transparent); color: var(--ascend-link); }
+.ac-tile span { font-size: .75rem; line-height: 1.3; }
+.ac-tile b { font-size: 1.125rem; line-height: 1.3; }
+
+/* One workout */
+.ac-photo { height: 15.25rem; margin: calc(-1 * max(1.6rem, env(safe-area-inset-top))) -.75rem .9rem; border-radius: 0 0 30px 30px; background: url("/brand/workout-training.webp") 62% 30% / cover #0B0B0A; }
+.ac-back { position: absolute; background: var(--ascend-surface); top: max(1.5rem, env(safe-area-inset-top)); margin-left: 1.25rem; }
+.ac-detail-title h1 { font-size: 2.875rem; line-height: 1; }
+.ac-detail-title h1 + p { margin-top: .35rem; }
+.ac-exercises, .ac-foods { padding-inline: .5rem !important; }
+.ac-exercises li { display: flex; gap: .875rem; padding: .875rem 0; border-bottom: 1px solid var(--ascend-divider); }
+.ac-exercises li > span { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border: 1px solid color-mix(in srgb, var(--ascend-action) 55%, transparent); border-radius: 50%; color: var(--ascend-link); font: 700 1.1875rem/1 var(--font-display); font-variant-numeric: lining-nums; }
+:is(.ac-exercises, .ac-foods) li:last-child { border-bottom: 0; }
+:is(.ac-exercises, .ac-foods) :is(strong, small) { display: block; }
+:is(.ac-exercises, .ac-foods) small { color: var(--ascend-text-muted); font-size: .875rem; }
+
+/* Meals */
+.ac-meal { display: flex; min-height: 6.25rem; overflow: hidden; border: 1px solid var(--ascend-divider); border-radius: 24px; background: var(--ascend-surface); }
+.ac-meal > span { flex: 1; align-self: center; min-width: 0; padding: .875rem 1rem; }
+.ac-meal small { display: block; color: var(--ascend-text-muted); font-size: .8125rem; }
+.ac-meal strong { display: block; font: 700 1.3125rem/1.15 var(--font-display); }
+.ac-meal i { display: grid; flex: none; place-items: center; width: 5rem; background: color-mix(in srgb, var(--ascend-action) 14%, transparent); color: var(--ascend-link); }
+.ac-portal .ac-meal svg { width: 1.875rem; height: 1.875rem; }
+.ac-meal-top { display: grid; place-items: end center; height: 9.375rem; margin: calc(-1 * max(1.6rem, env(safe-area-inset-top))) -.75rem .9rem; padding-bottom: 1.5rem; border-radius: 0 0 30px 30px; background: color-mix(in srgb, var(--ascend-action) 14%, transparent); color: var(--ascend-link); }
+.ac-meal-top .ac-back { justify-self: start; }
+.ac-portal .ac-meal-top > svg { width: 2.75rem; height: 2.75rem; }
+.ac-meal-top + .ac-detail-title h1 { font-size: 2rem; line-height: 1.08; }
+.ac-foods li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--ascend-divider); }
+.ac-foods li > span { flex: none; max-width: 50%; color: var(--ascend-text-muted); text-align: right; }
+
+/* Navigation */
+.ac-nav { position: fixed; z-index: 2; right: .75rem; bottom: max(1rem, env(safe-area-inset-bottom)); left: .75rem; display: grid; grid-template-columns: 1fr 1fr; max-width: 28.5rem; margin-inline: auto; padding: 4px; border-radius: 999px; }
+.ac-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 3.25rem; border-radius: 999px; font-size: .75rem; font-weight: 700; line-height: 1.3; }
+.ac-portal .ac-nav a { color: var(--ascend-text-muted); }
+.ac-portal .ac-nav a[aria-current] { background: color-mix(in srgb, var(--ascend-action) 22%, transparent); color: var(--ascend-link); }
+
+/* A computer gets a message instead. Phones and tablets keep the portal, whatever their width. */
+.ac-desktop { display: none; }
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+  .ac-portal { display: none; }
+  .ac-desktop { display: grid; place-items: center; min-height: 100dvh; padding: 2rem; background: var(--ascend-canvas); color: var(--ascend-text); font: 400 1rem/1.5 var(--font-sans), system-ui, sans-serif; }
+  .ac-desktop > div { max-width: 34rem; padding: 2.75rem; border: 1px solid var(--ascend-divider); background: var(--ascend-surface); }
+  .ac-desktop h1 { margin: 0 0 1rem; color: inherit; font: 500 2.5rem/1.1 var(--font-display); letter-spacing: normal; }
+  .ac-desktop p { margin: 0 0 1rem; color: var(--ascend-text-muted); }
+  .ac-desktop a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ascend-link); font-weight: 700; }
+}
