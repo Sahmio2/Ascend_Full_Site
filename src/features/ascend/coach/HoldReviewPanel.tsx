@@ -110,7 +110,7 @@ function HoldForm({ clientId, hold }: { clientId: string; hold: OpenHold }) {
   }
 
   return (
-    <section className={styles.card} data-hold={hold.kind}>
+    <section className={`${styles.card} ${styles.ink}`} data-hold={hold.kind}>
       <h2>{hold.label} from {hold.source === "REGISTRATION" ? "registration" : "the assessment"}</h2>
       <ul className={styles.reasons}>{reasonsOf(hold.reasons).map(reason => <li key={reason}>{reason}</li>)}</ul>
 

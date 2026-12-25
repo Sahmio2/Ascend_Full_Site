@@ -1,57 +1,73 @@
-import Link from "next/link";
 import CoachShell from "@/features/ascend/coach/CoachShell";
-import { formatDate } from "@/features/ascend/coach/format";
+import ClientTable, { type ClientRow } from "@/features/ascend/coach/ClientTable";
+import Desk, { type Job } from "@/features/ascend/coach/Desk";
+import { formatDay, formatToday } from "@/features/ascend/coach/format";
+import { flagLabel } from "@/features/ascend/public-apply/assessment/assessmentData";
 import styles from "@/features/ascend/coach/Coach.module.css";
 import { coachPage, listClients } from "@/server/coach";
 
-export const metadata = { title: "ASCEND · Clients" };
+export const metadata = { title: "ASCEND · Coach" };
 export const dynamic = "force-dynamic";
 
-const groups = [
-  { key: "decision", title: "Needs your decision", empty: "No holds are waiting for you." },
-  { key: "submitted", title: "Submitted assessments", empty: "No submitted assessments without a hold." },
-  { key: "waiting", title: "Waiting on the client", empty: "Nobody here." },
-] as const;
+type Client = Awaited<ReturnType<typeof listClients>>[number];
+
+const NUMBERS = ["Nothing needs", "One thing needs", "Two things need", "Three things need", "Four things need", "Five things need", "Six things need", "Seven things need", "Eight things need", "Nine things need"];
+
+function toJob(client: Client): Job {
+  const { registration } = client;
+  const held = client.group === "decision";
+  const again = client.published;
+  const facts: [string, string | null | undefined][] = [
+    ...(held ? [["Why", client.holds.flatMap(hold => hold.reasons).map(flagLabel).join(". ")] as [string, string]] : []),
+    ["Goal", client.goal],
+    ["Experience", registration?.experience],
+    ["Trains at", registration && `${registration.location}, ${registration.days}`],
+  ];
+  return {
+    id: client.id,
+    name: client.name,
+    held,
+    due: held ? client.holds.find(hold => hold.canResolve)!.label : client.dueAt && !again ? `Due ${formatDay(client.dueAt)}` : "Plan paused",
+    title: held ? "Decide on the hold" : again ? "Check and publish the plan again" : client.draftStarted ? "Finish the first plan" : "Write the first plan",
+    headline: held ? "On hold" : client.dueAt && !again ? formatDay(client.dueAt) : "Paused",
+    facts: facts.filter((fact): fact is [string, string] => Boolean(fact[1])),
+    action: held ? "Review the hold" : client.draftStarted ? "Finish the plan" : "Open the plan",
+    href: `/coach/clients/${client.id}${held ? "" : "?tab=training"}`,
+  };
+}
+
+function toRow(client: Client): ClientRow {
+  const [hold] = client.holds;
+  const [status, tone]: [string, ClientRow["tone"]] = hold
+    ? [hold.label, hold.kind === "safety" || hold.kind === "age" ? "danger" : "warning"]
+    : client.group === "active" ? [client.draftStarted ? "Plan published, new draft started" : "Plan published", "success"]
+    : client.group === "submitted" ? [client.published ? "Plan paused" : client.draftStarted ? "Plan in draft" : "Plan to write", "warning"]
+    : [client.started ? "Assessment started" : "Assessment not started", "muted"];
+  return {
+    id: client.id,
+    name: client.name,
+    email: client.email,
+    goal: client.goal ?? "Not registered",
+    status,
+    tone,
+    submitted: client.submittedAt ? formatDay(client.submittedAt) : "Not yet",
+    due: client.group === "active" ? "Done" : client.dueAt ? formatDay(client.dueAt) : "Not set",
+  };
+}
 
 export default async function CoachClientsPage() {
   await coachPage();
   const clients = await listClients();
+  const jobs = clients.filter(client => client.group === "decision" || client.group === "submitted").map(toJob);
 
   return (
     <CoachShell>
-      <h1>Clients</h1>
-      {groups.map(({ key, title, empty }) => {
-        const members = clients.filter(client => client.group === key);
-        return (
-          <section key={key} className={styles.group}>
-            <h2>{title} <span>{members.length}</span></h2>
-            {members.length === 0 ? <p className={styles.muted}>{empty}</p> : (
-              <ul className={styles.clients}>
-                {members.map(client => (
-                  <li key={client.id}>
-                    <Link href={`/coach/clients/${client.id}`}>
-                      <span className={styles.who}>
-                        <strong>{client.name}</strong>
-                        <small>{client.goal ?? client.email}</small>
-                      </span>
-                      <span className={styles.state}>
-                        {client.holds.map(hold => (
-                          <span key={`${hold.source}-${hold.hold}`} className={styles.tag} data-kind={hold.kind}>{hold.label}</span>
-                        ))}
-                        <small>
-                          {client.submittedAt
-                            ? `Submitted ${formatDate(client.submittedAt)}${client.dueAt ? ` · plan due ${formatDate(client.dueAt)}` : ""}`
-                            : client.started ? "Assessment started" : "Assessment not started"}
-                        </small>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        );
-      })}
+      <div className={styles.opening}>
+        <h1>{NUMBERS[jobs.length] ?? `${jobs.length} things need`} you</h1>
+        <p className={styles.muted}>{formatToday()}</p>
+      </div>
+      <Desk jobs={jobs} />
+      <ClientTable clients={clients.map(toRow)} />
     </CoachShell>
   );
 }
