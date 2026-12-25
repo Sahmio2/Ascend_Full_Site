@@ -250,14 +250,17 @@ html[data-theme="dark"] .ac-latest { background: #111817; }
 
 .ac-meal-page { max-width: 43rem; }
 .ac-meal-page > p { margin: 0; }
-.ac-meal-page > .ac-round { margin-bottom: .75rem; }
-.ac-meal-page h1 { margin: 0 0 1rem; font: 700 2.375rem/1.05 var(--font-display); letter-spacing: normal; }
-.ac-foods-card { margin: 0 -.5rem .75rem; padding: 1rem 1.125rem .375rem; }
-.ac-foods-card h2 { margin: 0 0 .25rem; font-size: .9375rem; font-weight: 700; }
+.ac-meal-top {
+  display: grid; justify-items: center; margin: calc(-1 * max(1.6rem, env(safe-area-inset-top))) calc(-1 * var(--ac-gutter)) 1rem; padding: max(1.25rem, env(safe-area-inset-top)) var(--ac-gutter) 1.5rem;
+  border-radius: 0 0 28px 28px; background: color-mix(in srgb, var(--ascend-action) 20%, transparent); color: var(--ascend-link);
+}
+.ac-meal-top a { justify-self: start; }
+.ac-portal .ac-meal-top > svg { width: 2.75rem; height: 2.75rem; }
+.ac-meal-page h1 { margin: 0; font: 700 2.125rem/1.08 var(--font-display); letter-spacing: normal; }
+.ac-meal-page h2 { margin: 1.25rem 0 0; font-size: 1rem; font-weight: 700; }
 .ac-food-rows { margin: 0; padding: 0; list-style: none; }
-.ac-food-rows li { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; }
-.ac-food-rows li + li { border-top: 1px solid var(--ascend-divider); }
-.ac-food-rows span { flex: none; color: var(--ascend-text-muted); font-variant-numeric: tabular-nums; }
+.ac-food-rows li { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--ascend-divider); }
+.ac-food-rows span { flex: none; color: var(--ascend-text-muted); }
 
 /* The main action stays in reach at the bottom, in place of the navigation. */
 .ac-portal .ac-bar {
@@ -348,7 +351,7 @@ body:has(.ac-portal) > aside[aria-label="Development Screen Navigator"] { bottom
   .ac-detail { margin-inline: 0; }
   .ac-portal .ac-bar { position: static; margin-top: 1.5rem; padding: 0; background: none; }
   .ac-portal:has(.ac-bar) .ac-dock { display: flex; }
-  .ac-foods-card { margin-inline: 0; }
+  .ac-meal-top { margin: 0 0 1rem; border-radius: 28px; }
   .ac-views.ac-days-filter { justify-content: start; }
 }
 @media (prefers-reduced-transparency: reduce) {

@@ -103,12 +103,16 @@ function FoodRows({ foods }: { foods: { name: string; amount: ReactNode }[] }) {
 function MealDetail({ data, meal }: { data: MealDay; meal: Meal }) {
   const back = mealHref(data, "/client/nutrition");
   return <div className="ac-meal-page">
-    <Link className="ac-round ac-glass" href={back} aria-label="Back to meals" prefetch={false}><PortalIcon name="back" /></Link>
+    <div className="ac-meal-top">
+      <Link className="ac-round ac-glass" href={back} aria-label="Back to meals" prefetch={false}><PortalIcon name="back" /></Link>
+      <PortalIcon name="meal" />
+    </div>
     <p className="ac-muted">{[!data.isToday && weekday.format(noon(data.day)), mealWhen(meal, data.day)].filter(Boolean).join(" · ")}</p>
     <h1>{meal.food || meal.name}</h1>
-    {meal.eaten.length > 0 && <section className="ac-card ac-foods-card"><h2>What you ate</h2>
-      <FoodRows foods={meal.eaten.map(food => ({ name: [food.name, food.state].filter(Boolean).join(", "), amount: `${food.grams} g` }))} /></section>}
-    <section className="ac-card ac-foods-card"><h2>On your plan</h2><FoodRows foods={meal.foods} /></section>
+    {meal.eaten.length > 0 && <><h2>What you ate</h2>
+      <FoodRows foods={meal.eaten.map(food => ({ name: [food.name, food.state].filter(Boolean).join(", "), amount: `${food.grams} g` }))} /></>}
+    <h2>On your plan</h2>
+    <FoodRows foods={meal.foods} />
     {!meal.kind ? <p className="ac-bar ac-muted">This meal can’t be recorded yet. Tell Sahmi at your next check-in.</p>
       : data.isFuture ? <p className="ac-bar ac-muted">You can record this meal on the day.</p>
         : <MealActions date={data.day} name={meal.name} type={meal.kind} status={meal.status} back={back}
