@@ -22,6 +22,7 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Contact details:</strong> your first name, email address and WhatsApp number.</li>
           <li><strong>Coaching details:</strong> your age group, goals, height, weight, training, food, budget, sleep and daily routine.</li>
+          <li><strong>What you record while coaching:</strong> workouts, meals, bodyweight, notes, pain reports and messages to Sahmi.</li>
           <li><strong>Health details you choose to share:</strong> such as pain, injuries, medical restrictions, medication, allergies or pregnancy. You can ask to discuss these privately instead of writing them down.</li>
           <li><strong>Payment records:</strong> the amount, date, reference and status of each payment, and your membership status. Paystack handles your card, and we never see the full card number.</li>
         </ul>

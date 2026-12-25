@@ -1,13 +1,16 @@
 import { redirect } from "next/navigation";
-import { WorkoutPage } from "@/features/ascend/portal/PortalPages";
-import { findDay } from "@/features/ascend/portal/view";
-import { getPortalClient } from "@/server/client-plan";
+import WorkoutPortal from "@/features/ascend/portal/WorkoutPortal";
+import { findDay, prescription } from "@/features/ascend/portal/view";
+import { workoutFrom } from "@/features/ascend/portal/workout";
+import { getPlanClient } from "@/server/client-plan";
+import { getWorkoutData } from "@/server/workouts";
 
 export const metadata = { title: "ASCEND · Workout" };
 
 export default async function Page({ params }: { params: Promise<{ day: string }> }) {
-  const { plan } = await getPortalClient();
-  // Sahmi may have changed the plan since this link was opened.
-  const day = plan && findDay(plan.training, (await params).day);
-  return day ? <WorkoutPage day={day} /> : redirect("/client/plan");
+  const { plan, programmeId, userId } = await getPlanClient();
+  const day = findDay(plan.training, (await params).day);
+  if (!day) redirect("/client/plan");
+  return <WorkoutPortal key={`${programmeId}:${day.day}`} workout={workoutFrom(day)} programmeId={programmeId} day={day.day}
+    details={day.exercises.map(prescription)} initial={await getWorkoutData(userId)} />;
 }

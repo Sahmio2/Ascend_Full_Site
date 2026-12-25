@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ActivityPanel from "@/features/ascend/coach/ActivityPanel";
 import ClientWorkspace, { type Tab } from "@/features/ascend/coach/ClientWorkspace";
 import CoachShell from "@/features/ascend/coach/CoachShell";
 import HoldReviewPanel from "@/features/ascend/coach/HoldReviewPanel";
 import { formatDate } from "@/features/ascend/coach/format";
 import styles from "@/features/ascend/coach/Coach.module.css";
+import { getActivity } from "@/server/activity";
 import { coachPage, getClient } from "@/server/coach";
 
 export const metadata = { title: "ASCEND · Client review" };
@@ -18,7 +20,7 @@ export default async function CoachClientPage({ params, searchParams }: {
   const client = await getClient((await params).id);
   if (!client) notFound();
   const { tab } = await searchParams;
-  const initialTab: Tab = tab === "training" || tab === "meals" ? tab : "assessment";
+  const initialTab: Tab = tab === "training" || tab === "meals" || tab === "activity" ? tab : "assessment";
   const locked = client.canPlan ? null : client.holds.length
     ? { title: "Plan on hold", text: `${client.name} has an open hold. You can write a plan once it is cleared.` }
     : { title: "No plan yet", text: `${client.name} needs to submit the assessment first.` };
@@ -43,6 +45,7 @@ export default async function CoachClientPage({ params, searchParams }: {
         locked={locked}
         plans={client.plans}
         told={client.told}
+        activity={<ActivityPanel clientId={client.id} name={client.name} activity={await getActivity(client.id)} />}
         heading={(
           <div>
             <Link href="/coach" className={styles.back}>Back to all clients</Link>

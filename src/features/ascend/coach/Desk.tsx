@@ -21,7 +21,7 @@ export interface Job {
 export default function Desk({ jobs }: { jobs: Job[] }) {
   const [chosen, setChosen] = useState(jobs[0]?.id);
   const open = jobs.find(job => job.id === chosen) ?? jobs[0];
-  if (!open) return <section className={styles.panel}><p className={styles.muted}>Submitted assessments and holds will appear here.</p></section>;
+  if (!open) return <section className={styles.panel}><p className={styles.muted}>Submitted assessments, holds, pain reports and messages will appear here.</p></section>;
 
   return (
     <section className={styles.desk} aria-label="Work that needs you">

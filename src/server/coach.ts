@@ -31,6 +31,11 @@ export async function listClients() {
       screening: true,
       assessment: true,
       programmes: { select: { isPublished: true, publishedAt: true } },
+      priorityMessages: { where: { repliedAt: null }, select: { body: true }, orderBy: { createdAt: 'desc' } },
+      workoutSessions: {
+        where: { reports: { some: { kind: 'PAIN', reviewedAt: null } } },
+        select: { reports: { where: { kind: 'PAIN', reviewedAt: null }, select: { exerciseName: true, body: true } } },
+      },
     },
     orderBy: { createdAt: 'desc' },
   });
@@ -60,6 +65,8 @@ export async function listClients() {
       dueAt: user.assessment?.deliveryDueAt ?? null,
       started: Boolean(user.assessment),
       group,
+      pain: user.workoutSessions.flatMap(session => session.reports),
+      messages: user.priorityMessages.map(message => message.body),
     };
   });
   // The plan that is due first comes first, then the newest registrations.

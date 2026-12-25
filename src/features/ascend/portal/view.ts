@@ -1,8 +1,15 @@
+import type { MealStatus } from "@/generated/prisma/enums";
 import { DAYS, MEALS, type PlanDay, type PlanExercise, type PlanFood, type PlanMeal } from "../coach/plan";
 
 const timeZone = "Africa/Lagos";
 const dayInLagos = new Intl.DateTimeFormat("en-CA", { timeZone });
 const hourInLagos = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone });
+
+/** The calendar day in Lagos, as YYYY-MM-DD. */
+export const dayKey = (date: Date) => dayInLagos.format(date);
+/** Noon in Lagos, so the day stays the same in every time zone used here. */
+export const dayDate = (day: string) => new Date(`${day}T12:00:00+01:00`);
+export const dayStart = (day: string) => new Date(`${day}T00:00:00+01:00`);
 
 /** Monday to Sunday of the week that `now` falls in, as Lagos calendar days. */
 export function weekOf(now: Date) {
@@ -11,6 +18,13 @@ export function weekOf(now: Date) {
   const dates = DAYS.map((_, index) => new Date(today.getTime() + (index - todayIndex) * 86_400_000));
   return { today, todayIndex, dates };
 }
+
+const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { ...options, timeZone });
+export const fullDate = format({ weekday: "long", day: "numeric", month: "long" });
+export const shortDate = format({ weekday: "short", day: "numeric", month: "short" });
+export const dayMonth = format({ day: "numeric", month: "short" });
+
+export const mealStates: Record<MealStatus, string> = { NOT_RECORDED: "", PLANNED: "Eaten", CHANGED: "Changed", SKIPPED: "Skipped" };
 
 export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 export const slug = (name: string) => name.toLowerCase();
@@ -24,11 +38,14 @@ export function muscles(day: PlanDay) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Today's workout, or the next one in the week. The plan repeats, so Sunday can lead to Monday. */
-export function nextWorkout(training: PlanDay[], todayIndex: number) {
-  for (let step = 0; step < DAYS.length; step += 1) {
+/** Today's workout, or the next one still to do. The plan repeats, so Sunday can lead to Monday. */
+export function nextWorkout(training: PlanDay[], todayIndex: number, doneThisWeek: string[] = []) {
+  for (let step = 0; step <= DAYS.length; step += 1) {
     const index = (todayIndex + step) % DAYS.length;
-    if (training[index].exercises.length) return { index, day: training[index], isToday: step === 0 };
+    const thisWeek = todayIndex + step < DAYS.length;
+    if (training[index].exercises.length && !(thisWeek && doneThisWeek.includes(slug(training[index].day)))) {
+      return { index, day: training[index], isToday: step === 0 };
+    }
   }
   return null;
 }

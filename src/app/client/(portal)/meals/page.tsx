@@ -1,9 +1,14 @@
-import { MealsPage, OlderPlan } from "@/features/ascend/portal/PortalPages";
-import { getPortalClient } from "@/server/client-plan";
+import { MealsPage } from "@/features/ascend/portal/MealPages";
+import { getPlanClient } from "@/server/client-plan";
+import { getMealDay } from "@/server/meals";
 
 export const metadata = { title: "ASCEND · Your meals" };
 
-export default async function Page() {
-  const { plan } = await getPortalClient();
-  return plan ? <MealsPage plan={plan} /> : <OlderPlan />;
+type Search = Promise<{ day?: string | string[]; view?: string | string[] }>;
+
+export default async function Page({ searchParams }: { searchParams: Search }) {
+  const client = await getPlanClient();
+  const { day, view } = await searchParams;
+  const now = new Date();
+  return <MealsPage data={await getMealDay(client, String(day), now)} week={view === "week"} now={now} />;
 }

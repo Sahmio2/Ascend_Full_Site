@@ -1,0 +1,186 @@
+/* The approved workout design, in light and dark. Colours come from design/ascend-color-tokens.css. */
+.wk {
+  --wk-raised: color-mix(in srgb, var(--ascend-surface) 72%, transparent);
+  --wk-shadow: inset 0 1px 0 #fff, 0 10px 26px rgba(11, 11, 10, .14);
+  position: relative; display: flex; flex-direction: column;
+  box-sizing: border-box; width: min(100%, 30rem); min-height: 100dvh; margin-inline: auto; padding: 0 1.25rem;
+  color: var(--ascend-text); font: 400 .875rem/1.45 var(--font-sans), system-ui, sans-serif; overflow-wrap: anywhere;
+}
+/* The site sets overflow-x: hidden on body, which stops sticky buttons from working. */
+body:has(.wk) { overflow-x: clip; }
+main:has(> .wk) { min-height: 100dvh; background: var(--ascend-canvas); }
+html[data-theme="dark"] .wk { --wk-shadow: inset 0 1px 0 rgba(244, 239, 227, .22), 0 12px 30px rgba(0, 0, 0, .5); }
+.wk *, .wk *::before { box-sizing: border-box; }
+.wk :is(h1, h2, p, ul, ol) { margin: 0; padding: 0; list-style: none; }
+.wk h1, .wk-sheet h2 { color: inherit; font-family: var(--font-display); font-weight: 700; line-height: 1.05; letter-spacing: normal; }
+.wk p, .wk small { color: var(--ascend-text-muted); }
+.wk small { font-size: .8125rem; }
+.wk :is(button, input, textarea, select) { font: inherit; color: inherit; }
+.wk button { border: 0; background: none; cursor: pointer; }
+.wk button:disabled { opacity: 1; cursor: default; }
+.wk svg { flex: none; width: 1.375rem; height: 1.375rem; }
+.wk :is(a, button, input, textarea, select, summary):focus-visible { outline: 2px solid var(--ascend-focus); outline-offset: 2px; }
+.wk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wk .wk-danger:is(span) { color: var(--ascend-danger); font-weight: 700; }
+.wk .wk-hint { font-size: .8125rem; }
+
+.wk-glass {
+  border: 1px solid var(--ascend-divider) !important; background: var(--wk-raised) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: var(--wk-shadow);
+}
+.wk-round { display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; color: var(--ascend-text); }
+.wk-pill { display: flex; align-items: center; gap: .5rem; height: 2.75rem; padding: 0 1.125rem; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.wk button.wk-pill { font-weight: 700; font-size: 1rem; }
+.wk .wk-pill svg { width: 1.125rem; height: 1.125rem; }
+.wk-primary, .wk-secondary, .wk-stop, .wk-close {
+  display: flex; align-items: center; justify-content: center; gap: .625rem; width: 100%; min-height: 3.5rem;
+  padding: .5rem 1.25rem; border-radius: 999px; text-align: center; text-decoration: none;
+}
+.wk .wk-primary { background: var(--ascend-action); color: var(--ascend-action-text); font-weight: 700; font-size: 1rem; }
+.wk .wk-primary:hover { background: var(--ascend-action-hover); }
+.wk .wk-primary:active { background: var(--ascend-action-pressed); }
+.wk .wk-primary:disabled { opacity: .6; }
+.wk .wk-primary svg { width: 1.25rem; height: 1.25rem; stroke-width: 2.2; }
+.wk .wk-primary-danger, .wk .wk-primary-danger:hover { background: var(--ascend-danger); color: var(--ascend-canvas); }
+.wk .wk-secondary { border: 1px solid var(--ascend-divider); background: var(--ascend-surface); font-weight: 700; }
+.wk .wk-stop { border: 1px solid var(--ascend-danger); color: var(--ascend-danger); font-weight: 700; }
+.wk .wk-close { min-height: 3.25rem; margin-top: 1rem; background: var(--ascend-divider); font-weight: 700; }
+.wk .wk-link {
+  display: flex; align-items: center; justify-content: center; align-self: center; min-height: 2.75rem; padding: 0 1rem;
+  color: var(--ascend-link); font-weight: 700; text-decoration: none;
+}
+.wk-pair { display: flex; gap: .625rem; }
+.wk-pair > * { min-height: 3rem; }
+.wk-actions {
+  position: sticky; bottom: 0; z-index: 2; display: grid; gap: .75rem; margin: auto -1.25rem 0;
+  padding: 1rem 1.25rem max(1.25rem, env(safe-area-inset-bottom)); background: var(--ascend-canvas);
+}
+.wk .wk-alert { padding: .7rem 1rem; border: 1px solid var(--ascend-danger); border-radius: 1rem; background: var(--ascend-surface); color: var(--ascend-danger); font-weight: 700; }
+.wk .wk-toast { position: fixed; z-index: 5; left: 50%; bottom: 9.5rem; width: max-content; max-width: min(22rem, calc(100vw - 2.5rem)); padding: .7rem 1.1rem; border-radius: 1.2rem; background: var(--ascend-text); color: var(--ascend-canvas); text-align: center; transform: translateX(-50%); }
+.wk .wk-toast:empty { display: none; }
+
+/* Photo and title */
+.wk-photo {
+  position: relative; display: flex; flex: none; align-items: start; justify-content: space-between; height: 15.25rem;
+  margin: 0 -1.25rem; padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem 0; border-radius: 0 0 30px 30px;
+  background: url("/brand/workout-training.webp") 62% 30% / cover;
+}
+/* Shorter on small screens, so both numbers and Log set stay in view together. */
+.wk-photo[data-photo="focus"] { height: clamp(6.25rem, calc(100dvh - 34rem), 16.5rem); background: url("/brand/portal-workout.webp") 74% 50% / cover; }
+html[data-theme="dark"] .wk-photo { border-radius: 0; }
+html[data-theme="dark"] .wk-photo::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(11, 11, 10, .35), transparent 35%, transparent 55%, var(--ascend-canvas));
+}
+.wk-photo > * { position: relative; }
+.wk-heading { padding-top: 1.1rem; }
+.wk-heading h1 { font-size: 2.625rem; }
+.wk-heading p { margin-top: .15rem; }
+.wk .wk-heading small { color: var(--ascend-link); font-weight: 700; }
+.wk-details .wk-heading h1 { font-size: 2.875rem; line-height: 1; }
+
+/* Workout details */
+.wk-chips { display: flex; flex-wrap: wrap; gap: .5rem; padding-top: 1rem; }
+.wk .wk-chips button { min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--ascend-divider); border-radius: 999px; background: var(--ascend-surface); font-weight: 700; }
+.wk .wk-chips button[aria-pressed="true"] { border-color: var(--ascend-action); background: var(--ascend-action); color: var(--ascend-action-text); }
+.wk-plan { padding: .75rem 0 !important; }
+.wk-plan li { display: flex; align-items: center; gap: .875rem; min-height: 4.25rem; padding: .5rem 0; border-bottom: 1px solid var(--ascend-divider); }
+.wk-plan li:last-child { border-bottom: 0; }
+.wk-plan li > div { flex: 1; min-width: 0; }
+.wk-plan small { display: block; }
+.wk-plan strong, .wk-options strong { display: block; font-size: 1rem; line-height: 1.3; }
+.wk-plan li > span:last-child:not(.wk-danger) { color: var(--ascend-text-muted); font-size: .8125rem; }
+.wk-number { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border: 1px solid color-mix(in srgb, var(--ascend-action) 55%, transparent); border-radius: 50%; color: var(--ascend-link); font: 700 1.1875rem/1 var(--font-display); }
+
+/* Focus */
+.wk-dots { display: flex; gap: .375rem; margin-top: 1.25rem; }
+.wk-dots span { flex: 1; height: 5px; border-radius: 9px; background: var(--ascend-divider); }
+.wk-dots [data-state="done"] { background: var(--ascend-action); }
+.wk-dots [data-state="now"] { background: var(--ascend-control-border); }
+.wk .wk-set { margin-top: .6rem; font-size: .8125rem; }
+.wk-steppers { display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; margin: .9rem -.5rem .5rem; }
+.wk-stepper { padding: 1rem .875rem; border: 1px solid var(--ascend-divider); border-radius: 28px; background: var(--ascend-surface); text-align: center; }
+.wk-stepper > span { color: var(--ascend-text-muted); font-size: .8125rem; }
+.wk .wk-stepper input { width: 100%; padding: 0; border: 0; background: none; font-size: clamp(2.5rem, 15vw, 4rem); font-weight: 700; line-height: 1.15; letter-spacing: -.03em; text-align: center; }
+.wk-stepper > div { display: flex; justify-content: space-between; margin-top: .5rem; }
+.wk .wk-stepper button { display: grid; place-items: center; width: 2.875rem; height: 2.875rem; border-radius: 50%; background: var(--ascend-canvas); }
+.wk-held { margin-top: 1.25rem; padding: 1rem 1.25rem; border: 1px solid var(--ascend-danger); border-radius: 24px; background: var(--ascend-surface); }
+.wk-held strong { color: var(--ascend-danger); font-size: 1rem; }
+
+/* Rest */
+.wk-rest { align-items: center; padding-top: max(1.5rem, env(safe-area-inset-top)); }
+.wk-rest > .wk-round { align-self: flex-start; }
+.wk-rest-title { margin-top: -.75rem; text-align: center; }
+.wk .wk-rest-title p { color: var(--ascend-link); font-weight: 700; }
+.wk-rest h1 { font-size: 2.625rem; }
+.wk-ring { display: grid; flex: none; place-items: center; width: min(17.5rem, 40dvh); aspect-ratio: 1; margin: 1.75rem 0; border-radius: 50%; background: conic-gradient(var(--ascend-action) 0 var(--left), var(--ascend-divider) 0 100%); }
+.wk-ring > div { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 84.3%; aspect-ratio: 1; border-radius: 50%; background: var(--ascend-canvas); }
+.wk-ring strong { font-size: clamp(3rem, 9dvh, 4.5rem); line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.wk-next { display: grid; width: 100%; margin-bottom: 1rem; padding: .875rem 1.25rem; border-radius: 26px; }
+.wk-next strong { font-size: 1.1875rem; line-height: 1.35; }
+.wk-rest .wk-actions { width: calc(100% + 2.5rem); }
+
+/* All sets */
+.wk-table { gap: .625rem; }
+.wk-bar { display: flex; align-items: center; justify-content: space-between; padding-top: max(1.5rem, env(safe-area-inset-top)); }
+.wk-table > h1 { margin: .5rem 0 .3rem; font-size: 2.5rem; line-height: 1.1; }
+.wk-card { margin: 0 -.5rem; padding: 1rem; border: 1px solid var(--ascend-divider); border-radius: 28px; background: var(--ascend-surface); }
+.wk-card > header { position: relative; display: flex; align-items: center; gap: .25rem; }
+.wk-card h2 { flex: 1; min-width: 0; margin: 0; font: inherit; }
+.wk .wk-card h2 button { padding: .3rem 0; font-weight: 700; font-size: 1.0625rem; line-height: 1.3; text-align: left; }
+.wk-card header > span:not(.wk-danger) { color: var(--ascend-text-muted); font-size: .8125rem; }
+.wk .wk-more { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-right: -.6rem; }
+.wk .wk-more svg { stroke-width: 2.6; }
+.wk-card table { width: 100%; margin-top: .35rem; border-spacing: 0 .5rem; border-collapse: separate; table-layout: fixed; }
+.wk-card :is(th, td) { padding: 0 .25rem; color: var(--ascend-text-muted); font-weight: 400; text-align: center; }
+.wk-card thead th { font-size: .75rem; }
+.wk-card tbody th { font-size: 1rem; }
+.wk-card :is(th, td):is(:first-child, :last-child) { width: 3.1rem; padding: 0; }
+.wk .wk-card input { width: 100%; height: 2.75rem; border: 1px solid transparent; border-radius: 14px; background: var(--ascend-canvas); color: var(--ascend-text); font-size: 1.0625rem; font-weight: 700; text-align: center; }
+.wk .wk-card input:disabled { opacity: .55; }
+.wk .wk-tick { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-left: auto; border-radius: 50%; background: var(--ascend-canvas); color: var(--ascend-text-muted); }
+.wk .wk-tick svg { width: 1.25rem; stroke-width: 2.6; }
+.wk .wk-tick[aria-pressed="true"] { background: var(--ascend-action); color: var(--ascend-action-text); }
+.wk .wk-tick[aria-busy="true"] { opacity: .5; }
+.wk-card > .wk-link { margin-inline: auto; }
+.wk-menu { position: absolute; z-index: 3; top: 2.9rem; right: 0; width: min(14.75rem, 100%); padding: .375rem; border: 1px solid var(--ascend-divider); border-radius: 24px; background: var(--ascend-surface); box-shadow: 0 14px 36px rgba(11, 11, 10, .26); scroll-margin-block: 1rem 6.5rem; }
+.wk .wk-menu button { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 3rem; padding: 0 .75rem; border-radius: 18px; font-size: .9375rem; text-align: left; }
+.wk .wk-menu button:is(:hover, :focus-visible) { background: var(--ascend-canvas); }
+.wk-menu button > span { flex: 1; }
+.wk .wk-menu svg { width: 1.25rem; height: 1.25rem; }
+.wk [data-danger="true"], .wk [data-danger="true"] strong { color: var(--ascend-danger); }
+
+/* Sheets */
+.wk-sheet {
+  position: fixed; inset: auto 0 0; width: min(calc(100% - 1rem), 29rem); max-width: none; max-height: calc(100dvh - 3rem);
+  margin: 0 auto .5rem; padding: 0; overflow: auto; border: 1px solid var(--ascend-divider); border-radius: 36px;
+  background: var(--ascend-surface); color: var(--ascend-text);
+}
+.wk-sheet::backdrop { background: rgba(11, 11, 10, .42); }
+.wk-sheet-body { padding: .7rem 1.25rem 1.25rem; }
+.wk-sheet-body::before { content: ""; display: block; width: 40px; height: 5px; margin: 0 auto 1rem; border-radius: 9px; background: var(--ascend-control-border); }
+.wk-sheet h2 { margin-bottom: .4rem; font-size: 2rem; }
+.wk-sheet p + p { margin-top: .6rem; }
+.wk-options li { border-bottom: 1px solid var(--ascend-divider); }
+.wk .wk-options button { display: flex; align-items: center; gap: .875rem; width: 100%; min-height: 4.25rem; padding: .5rem 0; text-align: left; }
+.wk-options button > span:nth-child(2) { flex: 1; min-width: 0; }
+.wk .wk-options button:disabled { opacity: .55; }
+.wk-options svg:last-child { width: 1rem; }
+.wk-option-icon { display: grid; flex: none; place-items: center; width: 2.625rem; height: 2.625rem; border-radius: 50%; background: var(--ascend-canvas); }
+.wk .wk-option-icon svg { width: 1.25rem; height: 1.25rem; }
+.wk-field { display: grid; gap: .4rem; margin: 1rem 0; font-weight: 700; }
+.wk-field :is(textarea, select) { width: 100%; min-height: 2.75rem; padding: .7rem .9rem; border: 1px solid var(--ascend-control-border); border-radius: 16px; background: var(--ascend-canvas); font-size: 1rem; font-weight: 400; }
+.wk-notes li { margin-top: .5rem; padding: .6rem .9rem; border-radius: 14px; background: var(--ascend-canvas); white-space: pre-wrap; }
+.wk-sheet form .wk-primary { margin-top: 1rem; }
+.wk-sheet form .wk-link { width: 100%; }
+
+/* Loading, finish and recovery */
+.wk-message { justify-content: center; gap: 1rem; padding-block: 2rem; text-align: center; }
+.wk-message h1 { font-size: 2.75rem; }
+.wk-message p { margin-top: .5rem; font-size: 1rem; }
+.wk-saved { text-align: left; }
+.wk-saved summary { min-height: 2.75rem; font-weight: 700; cursor: pointer; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .wk-glass { background: var(--ascend-surface) !important; backdrop-filter: none; }
+}

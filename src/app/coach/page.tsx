@@ -36,6 +36,28 @@ function toJob(client: Client): Job {
   };
 }
 
+/** Pain reports and messages, for any client, beside whatever their plan needs. */
+function toAnswer(client: Client): Job[] {
+  const { pain, messages } = client;
+  if (!pain.length && !messages.length) return [];
+  const hurt = pain.length > 0;
+  const kind = hurt ? "Pain report" : "Message";
+  return [{
+    id: `${client.id}-answer`,
+    name: client.name,
+    held: hurt,
+    due: kind,
+    title: hurt ? "Review the pain report" : "Answer the message",
+    headline: kind,
+    facts: [
+      ...pain.map(({ exerciseName, body }): [string, string] => [exerciseName, body || "No details given"]),
+      ...messages.map((body): [string, string] => ["Message", body]),
+    ],
+    action: "Open activity",
+    href: `/coach/clients/${client.id}?tab=activity`,
+  }];
+}
+
 function toRow(client: Client): ClientRow {
   const [hold] = client.holds;
   const [status, tone]: [string, ClientRow["tone"]] = hold
@@ -59,6 +81,10 @@ export default async function CoachClientsPage() {
   await coachPage();
   const clients = await listClients();
   const jobs = clients.filter(client => client.group === "decision" || client.group === "submitted").map(toJob);
+  const answers = clients.flatMap(toAnswer);
+  // Pain comes first, because that exercise stays on hold until it is reviewed.
+  jobs.unshift(...answers.filter(job => job.held));
+  jobs.push(...answers.filter(job => !job.held));
 
   return (
     <CoachShell>
