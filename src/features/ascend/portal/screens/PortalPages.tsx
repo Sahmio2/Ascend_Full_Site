@@ -7,20 +7,20 @@ import { featuredWorkout, getTrainingWeek, type TrainingWeek } from "@/server/po
 import PortalIcon from "./PortalIcon";
 import MealActions from "./MealActions";
 
-type Client = Awaited<ReturnType<typeof getPortalClient>>;
+export type Client = Awaited<ReturnType<typeof getPortalClient>>;
 const fullDate = new Intl.DateTimeFormat("en-NG", { weekday: "long", month: "long", day: "numeric", timeZone: portalTimeZone });
-const shortDate = new Intl.DateTimeFormat("en-NG", { weekday: "short", month: "short", day: "numeric", timeZone: portalTimeZone });
+export const shortDate = new Intl.DateTimeFormat("en-NG", { weekday: "short", month: "short", day: "numeric", timeZone: portalTimeZone });
 const clock = new Intl.DateTimeFormat("en-NG", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: portalTimeZone });
 const weekday = new Intl.DateTimeFormat("en-NG", { weekday: "short", timeZone: portalTimeZone });
 
-function Title({ children, subtitle, back }: { children: ReactNode; subtitle?: string; back?: { href: string; label: string } }) {
+export function Title({ children, subtitle, back }: { children: ReactNode; subtitle?: string; back?: { href: string; label: string } }) {
   return <div className="ac-title">
     {back && <Link className="ac-round ac-glass" href={back.href} aria-label={back.label} prefetch={false}><PortalIcon name="back" /></Link>}
     <h1>{children}</h1>{subtitle && <p>{subtitle}</p>}
   </div>;
 }
 
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 function weekSummary({ scheduled, completed }: TrainingWeek) {
   return scheduled.length >= completed && scheduled.length > 0
@@ -112,10 +112,11 @@ export async function TodayPage({ client }: { client: Client }) {
   );
 }
 
-function PlanViews({ current }: { current: "workouts" | "nutrition" }) {
-  return <nav className="ac-views" aria-label="Plan view">
-    <Link href="/client/plan" aria-current={current === "workouts" ? "page" : undefined} prefetch={false}>Workouts</Link>
-    <Link href="/client/nutrition" aria-current={current === "nutrition" ? "page" : undefined} prefetch={false}>Nutrition</Link>
+const planViews = [{ href: "/client/plan", label: "Workouts" }, { href: "/client/nutrition", label: "Nutrition" }];
+
+export function Views({ label, items, current }: { label: string; items: { href: string; label: string }[]; current: string }) {
+  return <nav className="ac-views" aria-label={label}>{items.map(item =>
+    <Link key={item.href} href={item.href} aria-current={item.href === current ? "page" : undefined} prefetch={false}>{item.label}</Link>)}
   </nav>;
 }
 
@@ -125,7 +126,7 @@ export async function PlanPage({ client }: { client: Client }) {
   return (
     <>
       <Title subtitle={weekSummary(week)}>Plan</Title>
-      <PlanViews current="workouts" />
+      <Views label="Plan view" items={planViews} current="/client/plan" />
       {hasSchedule && <div className="ac-week-bar" aria-hidden="true">
         {week.scheduled.map((item, index) => <span key={item.id} data-done={index < week.completed} />)}
       </div>}
@@ -177,7 +178,7 @@ export async function NutritionPage({ client }: { client: Client }) {
   return (
     <>
       <Title subtitle={meals.length ? `${logs.filter(log => log.status !== "NOT_RECORDED").length} of ${plural(meals.length, "meal")} recorded today` : undefined}>Plan</Title>
-      <PlanViews current="nutrition" />
+      <Views label="Plan view" items={planViews} current="/client/nutrition" />
       <div className="ac-detail">
         {meals.length ? meals.map(meal => (
           <section key={meal.key} id={meal.key} className="ac-card ac-detail-card">
@@ -204,58 +205,6 @@ export function GroceriesPage({ client }: { client: Client }) {
           <label className="ac-grocery"><input type="checkbox" /><span>{item.name}</span>{item.amount && <span className="ac-muted">{item.amount}</span>}</label>
         </li>)}</ul> : <p className="ac-muted">A grocery list will appear when your coach adds ingredients to your meal plan.</p>}
       </DetailCard></div>
-    </>
-  );
-}
-
-export async function ProgressPage({ client }: { client: Client }) {
-  const { userId } = client;
-  const prisma = db();
-  const [workouts, weighIn, awards, nextCheckIn, checkIns] = await Promise.all([
-    prisma.clientWorkoutSession.findMany({
-      where: { userId, status: "COMPLETED", completedAt: { not: null } },
-      orderBy: { completedAt: "desc" }, take: 10, select: { id: true, workoutName: true, completedAt: true },
-    }),
-    prisma.observation.findFirst({
-      where: { userId, metric: "BODYWEIGHT_KG", voidedAt: null },
-      orderBy: { measuredAt: "desc" }, select: { value: true, measuredAt: true },
-    }),
-    prisma.achievementAward.findMany({
-      where: { userId }, orderBy: { awardedAt: "desc" }, take: 6,
-      select: { id: true, awardedAt: true, definition: { select: { name: true } } },
-    }),
-    getCheckIn(userId),
-    prisma.coachingCheckIn.findMany({
-      where: { clientUserId: userId, status: { in: ["SUBMITTED", "REVIEWED"] } },
-      orderBy: { scheduledDate: "desc" }, take: 4,
-      select: { id: true, scheduledDate: true, status: true, coachDecision: true, coachFeedback: true },
-    }),
-  ]);
-  return (
-    <>
-      <Title>Progress</Title>
-      <div className="ac-detail">
-        <DetailCard title="Most recent weigh-in">
-          {weighIn ? <p>{weighIn.value.toString()} kg · {shortDate.format(weighIn.measuredAt)}</p> : <p className="ac-muted">No weigh-ins recorded yet.</p>}
-        </DetailCard>
-        <DetailCard title="Recent workouts">
-          {workouts.length ? <ul className="ac-list">{workouts.map(item => <li key={item.id}>
-            <strong>{item.workoutName}</strong>{item.completedAt && <p>{shortDate.format(item.completedAt)}</p>}
-          </li>)}</ul> : <p className="ac-muted">No completed workouts recorded yet.</p>}
-        </DetailCard>
-        <DetailCard title="Check-in results">
-          {nextCheckIn && <p className="ac-muted">Next scheduled check-in · {shortDate.format(nextCheckIn.scheduledDate)}</p>}
-          {checkIns.length ? <ul className="ac-list">{checkIns.map(item => <li key={item.id}>
-            <strong>{shortDate.format(item.scheduledDate)} · {item.status === "REVIEWED" ? "Reviewed" : "Submitted"}</strong>
-            <p>{item.coachFeedback || item.coachDecision || (item.status === "REVIEWED" ? "Coach review recorded" : "Awaiting coach review")}</p>
-          </li>)}</ul> : <p className="ac-muted">No check-in results recorded yet.</p>}
-          <Link className="ac-inline-link" href="/client/check-ins" prefetch={false}>View check-ins</Link>
-        </DetailCard>
-        <DetailCard title="Milestones">
-          {awards.length ? <ul className="ac-list">{awards.map(award => <li key={award.id}><strong>{award.definition.name}</strong>
-            <p>{shortDate.format(award.awardedAt)}</p></li>)}</ul> : <p className="ac-muted">No milestones earned yet.</p>}
-        </DetailCard>
-      </div>
     </>
   );
 }

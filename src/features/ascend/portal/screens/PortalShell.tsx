@@ -20,7 +20,7 @@ export default function PortalShell({ children, messages, remaining }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const active = pathname === "/client/dashboard"
     ? "/client/dashboard"
-    : pathname === "/client/progress" || pathname?.startsWith("/client/check-ins")
+    : ["/client/progress", "/client/achievements", "/client/check-ins"].includes(pathname ?? "")
       ? "/client/progress"
       : "/client/plan";
 
