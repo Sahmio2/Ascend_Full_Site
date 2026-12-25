@@ -63,6 +63,7 @@ export async function NutritionPage({ client, search }: Props) {
         if (meal === now && meal.kind) return <li key={meal.key} className="ac-meal-now">
           {summary}
           <FoodRows foods={meal.foods} />
+          {meal.steps.length > 0 && <Link className="ac-prepare" href={`${href}#prepare`} prefetch={false}>How to prepare it <PortalIcon name="chevron" /></Link>}
           <MealActions date={data.day} name={meal.name} type={meal.kind} changeHref={mealHref(data, "/client/add-food", { meal: meal.key })} />
         </li>;
         const canTick = meal.kind && !data.isFuture && (!meal.status || meal.status === "PLANNED");
@@ -113,6 +114,8 @@ function MealDetail({ data, meal }: { data: MealDay; meal: Meal }) {
       <FoodRows foods={meal.eaten.map(food => ({ name: [food.name, food.state].filter(Boolean).join(", "), amount: `${food.grams} g` }))} /></>}
     <h2>On your plan</h2>
     <FoodRows foods={meal.foods} />
+    {meal.steps.length > 0 && <><h2 id="prepare">How to prepare it</h2>
+      <ol className="ac-steps">{meal.steps.map((step, index) => <li key={index}>{step}</li>)}</ol></>}
     {!meal.kind ? <p className="ac-bar ac-muted">This meal can’t be recorded yet. Tell Sahmi at your next check-in.</p>
       : data.isFuture ? <p className="ac-bar ac-muted">You can record this meal on the day.</p>
         : <MealActions date={data.day} name={meal.name} type={meal.kind} status={meal.status} back={back}

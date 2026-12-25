@@ -33,7 +33,11 @@ const food = (name: string, more = {}) => ({ requestId: crypto.randomUUID(), nam
 
 beforeEach(async () => {
   await clean();
-  const [user, other, coach] = await Promise.all(EMAILS.map((email, index) => db().user.create({ data: { email, role: index === 2 ? 'COACH' : 'CLIENT' } })));
+  // One at a time, so the setup does not deadlock with test files running beside it.
+  const create = (email: string, role: 'CLIENT' | 'COACH') => db().user.create({ data: { email, role } });
+  const user = await create(EMAILS[0], 'CLIENT');
+  const other = await create(EMAILS[1], 'CLIENT');
+  const coach = await create(EMAILS[2], 'COACH');
   client.userId = user.id;
   otherId = other.id;
   [cookie, otherCookie, coachCookie] = (await Promise.all([user, other, coach].map(item => issueUserSession(item.id)))).map(item => item.cookieHeader);
@@ -57,6 +61,12 @@ test('Meals follow the clock when every one has a time, and keep the plan’s or
   assert.deepEqual(mealsFrom([...plan, { meal: 'Lunch' }]).map(item => item.name), ['Dinner', 'Snack', 'Lunch']);
   const at = (time: string) => mealToRecord(mealsFrom(plan), today, new Date(`${today}T${time}:00+01:00`))?.name;
   assert.deepEqual([at('08:00'), at('17:00'), at('20:00')], ['Snack', 'Snack', 'Dinner']);
+});
+
+test('Preparation steps are read one per line, without typed numbers', () => {
+  const steps = (value: unknown) => mealsFrom([{ meal: 'Lunch', steps: value }])[0].steps;
+  assert.deepEqual(steps('1. Boil the beans.\n\n 2) Add 200 g rice.\n3 cups of water go in last.'), ['Boil the beans.', 'Add 200 g rice.', '3 cups of water go in last.']);
+  assert.deepEqual([steps(undefined), steps({}), steps(' ')], [[], [], []]);
 });
 
 test('The week marks a day as complete only when every planned meal is recorded', async () => {

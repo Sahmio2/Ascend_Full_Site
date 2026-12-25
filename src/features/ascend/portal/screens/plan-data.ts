@@ -45,6 +45,8 @@ export function mealsFrom(value: unknown) {
       /** The dish's ingredients, or the foods Sahmi listed for this meal. */
       foods: ingredients.length ? ingredients
         : [...(food ? [{ name: food, amount: field(row, "amount") }] : []), ...(other ? [plannedFood(other)] : [])],
+      /** Sahmi writes one step on each line. Typed numbers are dropped because the list numbers itself. */
+      steps: field(row, "steps").split("\n").map(step => step.trim().replace(/^\d{1,2}[.)]\s+/, "")).filter(Boolean),
     }];
   });
   // A day reads in the order it is eaten. Without a time for every meal, Sahmi's order stands.

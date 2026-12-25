@@ -133,6 +133,8 @@ export interface NutritionItem {
   food: string;
   amount: string;
   other: string;
+  /** How to prepare the meal, one step on each line. */
+  steps?: string;
 }
 
 const INITIAL_CLIENTS: ClientRecord[] = [
@@ -1619,7 +1621,7 @@ export default function CoachStudio({
                               <div className="editor-label">{item.food}</div>
                               <input
                                 className="small-field"
-                                value={item.amount}
+                                value={item.amount ?? ""}
                                 disabled={!isEditable}
                                 onChange={(e) => {
                                   const updated = [...nutrition];
@@ -1629,6 +1631,23 @@ export default function CoachStudio({
                                 }}
                               />
                               <div className="editor-label" style={{ fontWeight: 500 }}>{item.other}</div>
+                              {(isEditable || item.steps) && <label className="input-label" style={{ gridColumn: "1 / -1", margin: 0 }}>
+                                How to prepare it
+                                <textarea
+                                  className="text-field"
+                                  style={{ marginTop: "6px" }}
+                                  aria-label={`${item.meal}: how to prepare it`}
+                                  placeholder="Write one step on each line. The client sees them numbered, below the foods."
+                                  maxLength={3000}
+                                  value={item.steps ?? ""}
+                                  disabled={!isEditable}
+                                  onChange={(e) => {
+                                    const steps = e.target.value;
+                                    setNutrition(nutrition.map((entry, i) => i === idx ? { ...entry, steps } : entry));
+                                    setPlanDraftDirty(true);
+                                  }}
+                                />
+                              </label>}
                             </div>
                           );
                         })}

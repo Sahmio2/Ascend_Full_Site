@@ -262,6 +262,15 @@ html[data-theme="dark"] .ac-latest { background: #111817; }
 .ac-food-rows li { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--ascend-divider); }
 .ac-food-rows span { flex: none; color: var(--ascend-text-muted); }
 
+.ac-meal-page h2 { scroll-margin-top: 1.25rem; }
+.ac-steps { display: grid; gap: .875rem; margin: .75rem 0 0; padding: 0; list-style: none; counter-reset: step; }
+.ac-steps li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: .5rem; counter-increment: step; }
+.ac-steps li::before { content: counter(step); color: var(--ascend-link); font: 700 1.5rem/1 var(--font-display); font-variant-numeric: lining-nums; }
+.ac-prepare { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.75rem; font-size: .9375rem; font-weight: 700; }
+.ac-portal .ac-prepare { color: var(--ascend-link); }
+.ac-portal .ac-prepare svg { width: 1rem; height: 1rem; }
+.ac-prepare + .ac-now-actions { margin-top: .25rem; }
+
 /* The main action stays in reach at the bottom, in place of the navigation. */
 .ac-portal .ac-bar {
   position: fixed; z-index: 10; inset: auto 0 0; display: grid; gap: .625rem; padding: 1rem var(--ac-gutter) var(--ac-safe-bottom);
