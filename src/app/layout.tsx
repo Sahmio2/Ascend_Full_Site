@@ -6,7 +6,7 @@ import "@/styles/ascend-fonts.css";
 export const metadata: Metadata = {
   title: "ASCEND — Personalised Online Physique Coaching",
   description:
-    "Personalised online coaching for gym beginners. Structured workouts, practical Nigerian nutrition, progress tracking and twice-monthly reviews with Sahmi El.",
+    "Personalised online coaching for gym beginners. Structured workouts, practical Nigerian nutrition and twice-monthly reviews with Sahmi El.",
   icons: {
     icon: "/favicon.svg",
   },

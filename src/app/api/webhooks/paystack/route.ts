@@ -3,6 +3,7 @@ import { db } from '@/server/db';
 import { json } from '@/server/http';
 import { ASCEND_CURRENCY, verifyPaystackWebhookSignature } from '@/server/paystack';
 import { fulfillMembershipPayment } from '@/server/fulfill-payment';
+import { saveSubscription } from '@/server/subscription';
 import type { Prisma } from '@/generated/prisma/client';
 
 export async function POST(request: Request) {
@@ -91,6 +92,8 @@ export async function POST(request: Request) {
           });
         }
       }
+    } else if (event === 'subscription.create') {
+      await saveSubscription(data);
     } else if (event === 'subscription.disable') {
       const subCode = (data.subscription_code || data.code) as string | undefined;
       if (subCode) {

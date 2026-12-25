@@ -8,6 +8,7 @@ The website for **ASCEND by Sahmi El**: the home page, sign-up and sign-in, memb
 |---|---|
 | `/` | Home page |
 | `/register` | Sign-up |
+| `/privacy` | Privacy notice. Set the contact email at the top of the file |
 | `/login`, `/verify-email`, `/auth/recover` | Sign-in by emailed code, and account recovery |
 | `/account`, `/account/membership` | Account status, payment and cancellation |
 | `/client/billing/callback` | Where Paystack returns after a payment |

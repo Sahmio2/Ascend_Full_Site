@@ -16,20 +16,24 @@ export const POST = handler(async (request: Request) => {
     throw new ApiError(404, 'MEMBERSHIP_NOT_FOUND');
   }
 
-  if (membership.status !== 'ACTIVE_RENEWING') {
+  // A client whose last payment failed must also be able to stop the next attempt.
+  if (membership.status !== 'ACTIVE_RENEWING' && membership.status !== 'PAYMENT_ACTION_REQUIRED') {
     throw new ApiError(400, 'MEMBERSHIP_NOT_ACTIVE_RENEWING');
   }
 
-  // Attempt to disable renewal on Paystack if subscription code is mapped
-  if (membership.paystackSubscriptionCode) {
-    try {
-      await disablePaystackSubscription(
-        membership.paystackSubscriptionCode,
-        membership.paystackEmailToken || undefined
-      );
-    } catch {
-      // Continue locally even if provider call errors so client renewal state is marked
-    }
+  // Never record a cancellation that Paystack has not confirmed: the client could still be charged.
+  if (!membership.paystackSubscriptionCode) {
+    console.error(`[BILLING] No Paystack subscription is saved for membership ${membership.id}, so it cannot be cancelled here.`);
+    throw new ApiError(409, 'SUBSCRIPTION_NOT_LINKED');
+  }
+  try {
+    await disablePaystackSubscription(
+      membership.paystackSubscriptionCode,
+      membership.paystackEmailToken || undefined
+    );
+  } catch {
+    console.error(`[BILLING] Paystack did not confirm cancellation for membership ${membership.id}.`);
+    throw new ApiError(502, 'CANCELLATION_NOT_CONFIRMED');
   }
 
   const updated = await prisma.membership.update({

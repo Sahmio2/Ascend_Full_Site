@@ -122,6 +122,7 @@ export default function AccessShell({
         <div className="access-linkrow">
           {!accountOverview && <Link href="/login">Login</Link>}
           <Link href="/auth/recover">Help accessing account</Link>
+          <Link href="/privacy">Privacy notice</Link>
         </div>
       </footer>
     </div>

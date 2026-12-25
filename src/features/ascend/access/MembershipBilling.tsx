@@ -4,7 +4,25 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AccessShell from "./AccessShell";
+import { formatNaira, MONTHLY_PRICE } from "@/features/ascend/price";
 import type { AccountSnapshot } from "@/server/auth";
+
+interface PaymentRecord {
+  reference: string;
+  amountKobo: number;
+  status: "SUCCESS" | "REFUNDED";
+  paidAt: string | null;
+}
+
+const paymentDate = new Intl.DateTimeFormat("en-NG", { dateStyle: "long", timeZone: "Africa/Lagos" });
+
+const cancelUnknown = "We couldn’t check whether your membership was cancelled. Refresh this page to see its status.";
+const cancelErrors: Record<string, string> = {
+  CANCELLATION_NOT_CONFIRMED:
+    "Not cancelled yet. Paystack hasn’t confirmed it, so you could still be charged. Please try again in a few minutes.",
+  SUBSCRIPTION_NOT_LINKED:
+    "Not cancelled. We can’t find your Paystack subscription, so you could still be charged. Please contact Sahmi before your next payment date.",
+};
 
 export default function MembershipBilling() {
   const router = useRouter();
@@ -14,6 +32,10 @@ export default function MembershipBilling() {
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelAck, setCancelAck] = useState(false);
   const [paying, setPaying] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const [openingCard, setOpeningCard] = useState(false);
+  const [canUpdateCard, setCanUpdateCard] = useState(false);
+  const [payments, setPayments] = useState<PaymentRecord[] | null>(null);
   const [msg, setMsg] = useState<{ text: string; good?: boolean } | null>(null);
 
   const handleCheckout = async () => {
@@ -40,6 +62,21 @@ export default function MembershipBilling() {
     }
   };
 
+  const handleUpdateCard = async () => {
+    setOpeningCard(true);
+    setMsg(null);
+    try {
+      const res = await fetch("/api/billing/payment-method", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok || !data.url) throw new Error();
+      window.location.assign(data.url);
+    } catch {
+      setMsg({ text: "We couldn’t open Paystack’s card page. Please try again." });
+      window.scrollTo({ top: 0 });
+      setOpeningCard(false);
+    }
+  };
+
   const loadData = async () => {
     try {
       const res = await fetch("/api/account/snapshot");
@@ -52,6 +89,12 @@ export default function MembershipBilling() {
       }
       const data = await res.json();
       setSnapshot(data.snapshot);
+
+      const billing = await fetch("/api/billing/membership");
+      if (!billing.ok) throw new Error("Failed to load payments.");
+      const { membership, payments: records } = await billing.json();
+      setCanUpdateCard(Boolean(membership?.canUpdateCard));
+      setPayments(records);
     } catch {
       setMsg({ text: "Failed to load membership details." });
     } finally {
@@ -70,6 +113,7 @@ export default function MembershipBilling() {
     }
 
     setCancelling(true);
+    setCancelError(null);
     setMsg(null);
 
     try {
@@ -81,9 +125,10 @@ export default function MembershipBilling() {
         },
       });
 
-      const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "Failed to cancel renewal.");
+        const data = await res.json();
+        setCancelError(cancelErrors[data.error] ?? cancelUnknown);
+        return;
       }
 
       setShowCancelModal(false);
@@ -92,8 +137,9 @@ export default function MembershipBilling() {
         good: true,
       });
       await loadData();
-    } catch (err: any) {
-      setMsg({ text: err.message || "Failed to cancel renewal." });
+      window.scrollTo({ top: 0 });
+    } catch {
+      setCancelError(cancelUnknown);
     } finally {
       setCancelling(false);
     }
@@ -150,11 +196,11 @@ export default function MembershipBilling() {
         <div className="access-account-grid">
           <section>
             <div className="access-account-intro">
-              <div className="access-art-kicker" style={{ color: "var(--access-gold)" }}>
+              <div className="access-art-kicker" style={{ color: "var(--access-gold-text)" }}>
                 ASCEND COACHING
               </div>
               <h2>
-                ₦40,000{" "}
+                {MONTHLY_PRICE}{" "}
                 <span style={{ fontWeight: 400, color: "var(--access-muted)", fontSize: "16px" }}>
                   / billing month
                 </span>
@@ -172,7 +218,7 @@ export default function MembershipBilling() {
             </div>
 
             <div className="access-action-card">
-              <div className="access-art-kicker" style={{ color: "var(--access-gold)" }}>
+              <div className="access-art-kicker" style={{ color: "var(--access-gold-text)" }}>
                 SUBSCRIPTION MANAGEMENT
               </div>
               <h3 id="membership-renewal">{isCancelled ? "Your cancellation is recorded" : "Control your renewal"}</h3>
@@ -196,27 +242,28 @@ export default function MembershipBilling() {
                     {paying ? "Redirecting to checkout…" : snapshot.status === "expired" ? "Rejoin membership" : "Pay membership"}
                   </button>
                 )}
-                {isPaidPeriod && !isCancelled && (
+                {(isPaidPeriod || canUpdateCard) && !isCancelled && (
                   <button
                     type="button"
                     className="access-btn-secondary"
-                    onClick={() => setShowCancelModal(true)}
+                    onClick={() => {
+                      setCancelError(null);
+                      setShowCancelModal(true);
+                    }}
                   >
                     Cancel future renewal
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="access-btn-secondary"
-                  onClick={() =>
-                    setMsg({
-                      text: "Payment method changes are routed through the secure payment provider.",
-                      good: true,
-                    })
-                  }
-                >
-                  Update payment method
-                </button>
+                {canUpdateCard && (
+                  <button
+                    type="button"
+                    className="access-btn-secondary"
+                    onClick={handleUpdateCard}
+                    disabled={openingCard}
+                  >
+                    {openingCard ? "Opening Paystack…" : "Update card"}
+                  </button>
+                )}
               </div>
 
               <p className="access-fine-print" style={{ marginTop: "16px" }}>
@@ -228,13 +275,13 @@ export default function MembershipBilling() {
 
           <aside>
             <div className="access-action-card">
-              <div className="access-art-kicker" style={{ color: "var(--access-gold)" }}>
+              <div className="access-art-kicker" style={{ color: "var(--access-gold-text)" }}>
                 BILLING RECORD
               </div>
               <h3>Account summary</h3>
               <div className="access-muted-row">
                 <span>Amount</span>
-                <strong>₦40,000</strong>
+                <strong>{MONTHLY_PRICE}</strong>
               </div>
               <div className="access-muted-row">
                 <span>Billing cadence</span>
@@ -257,14 +304,29 @@ export default function MembershipBilling() {
             </div>
 
             <div className="access-action-card">
-              <div className="access-art-kicker" style={{ color: "var(--access-gold)" }}>
-                PAYMENT RECEIPTS
+              <div className="access-art-kicker" style={{ color: "var(--access-gold-text)" }}>
+                PAYMENTS
               </div>
-              <h3>Receipts and transactions</h3>
-              <p>
-                Verified payment transaction history and provider receipts remain permanently
-                accessible in your account.
-              </p>
+              <h3>Payment history</h3>
+              {payments === null ? (
+                <p>{loading ? "Loading your payments…" : "We couldn’t load your payments. Refresh the page to try again."}</p>
+              ) : payments.length === 0 ? (
+                <p>No payments yet. Each payment will be listed here with its date and reference.</p>
+              ) : (
+                <ul className="access-payments">
+                  {payments.map((payment) => (
+                    <li key={payment.reference}>
+                      <div>
+                        <span>{payment.paidAt ? paymentDate.format(new Date(payment.paidAt)) : "Date not recorded"}</span>
+                        <strong>{formatNaira(payment.amountKobo)}</strong>
+                      </div>
+                      <small>
+                        {payment.status === "REFUNDED" ? "Refunded" : "Paid"} · Reference {payment.reference}
+                      </small>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </aside>
         </div>
@@ -283,6 +345,10 @@ export default function MembershipBilling() {
                 Cancellation takes effect at the end of your currently paid period ({formattedDate || "cycle end"}).
                 You keep full coaching access until then.
               </p>
+
+              {cancelError && (
+                <div className="access-alert err" role="alert">{cancelError}</div>
+              )}
 
               <label className="access-cancel-check">
                 <input
@@ -311,7 +377,7 @@ export default function MembershipBilling() {
                   onClick={handleConfirmCancel}
                   disabled={cancelling || !cancelAck}
                 >
-                  {cancelling ? "Processing..." : "Confirm cancellation"}
+                  {cancelling ? "Checking with Paystack…" : "Confirm cancellation"}
                 </button>
               </div>
             </div>

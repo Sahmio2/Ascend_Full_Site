@@ -2,12 +2,13 @@ import { db } from '@/server/db';
 import { requireUser } from '@/server/auth';
 import { handler, json } from '@/server/http';
 import { getCapacityStatus } from '@/server/capacity';
+import { canUpdateCard } from '@/server/subscription';
 
 export const GET = handler(async (request: Request) => {
   const userId = await requireUser(request);
   const prisma = db();
 
-  const [membership, user, capacity] = await Promise.all([
+  const [membership, user, capacity, payments] = await Promise.all([
     prisma.membership.findUnique({
       where: { userId },
     }),
@@ -16,6 +17,11 @@ export const GET = handler(async (request: Request) => {
       select: { email: true, createdAt: true, role: true },
     }),
     getCapacityStatus(),
+    prisma.payment.findMany({
+      where: { userId, status: { in: ['SUCCESS', 'REFUNDED'] } },
+      orderBy: { paidAt: 'desc' },
+      select: { reference: true, amountKobo: true, status: true, paidAt: true },
+    }),
   ]);
 
   const now = new Date();
@@ -36,8 +42,10 @@ export const GET = handler(async (request: Request) => {
           priorityMessagesRemaining: membership.priorityMessagesRemaining,
           priceKobo: membership.priceKobo,
           isActive,
+          canUpdateCard: canUpdateCard(membership),
         }
       : null,
+    payments,
     capacity: {
       remainingSeats: capacity.remainingSeats,
       remainingWeeklyOnboardings: capacity.remainingWeeklyOnboardings,

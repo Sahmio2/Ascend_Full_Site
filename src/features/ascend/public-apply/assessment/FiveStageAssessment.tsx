@@ -85,6 +85,11 @@ function Control({ question, value, invalid, onChange }: {
           );
         })}
       </div>
+      {question.id === 'CF01' && (
+        <p className={styles.noticeLink}>
+          <Link href="/privacy" target="_blank">Read the privacy notice (opens in a new tab)</Link>
+        </p>
+      )}
       {question.freeText && (
         <label className={styles.ownWords}>
           In your own words

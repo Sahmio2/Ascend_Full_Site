@@ -428,6 +428,18 @@
 .twoColumns .multiLimitHint {
   grid-column: 1 / -1;
 }
+.noticeLink {
+  margin: 16px 0 0;
+}
+
+.noticeLink a {
+  display: inline-block;
+  padding: 10px 0;
+  color: var(--ascend-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .ownWords {
   display: grid;
   gap: 6px;

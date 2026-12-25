@@ -65,7 +65,7 @@ html:has(.ascend-homepage-v2) {
 }
 
 .ascend-homepage-v2 .light-kicker {
-  color: var(--ascend-link);
+  color: #C7A45B;
 }
 
 /* Buttons */
@@ -306,136 +306,78 @@ html[data-theme="dark"] .ascend-homepage-v2 .theme-moon {
   line-height: 1.65;
 }
 
-/* Portal Mockup */
-.ascend-homepage-v2 .portal-preview {
+/* Price */
+.ascend-homepage-v2 .hero-price {
+  margin: 14px 0 0 !important;
+  font-size: 17px;
+  color: var(--ascend-text);
+}
+
+.ascend-homepage-v2 .price-card {
   background: #151513;
   border: 1px solid #66563C;
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: 0 24px 75px rgba(0, 0, 0, 0.6);
+  padding: 36px 32px;
   max-width: 490px;
   width: 100%;
   margin: auto;
 }
 
-.ascend-homepage-v2 .device-top {
-  display: flex;
-  justify-content: space-between;
-  color: #FCF6EA;
-  font-size: 18px;
+.ascend-homepage-v2 .price-card h3 {
+  margin: 0;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.03em;
+  color: #C7A45B;
 }
 
-.ascend-homepage-v2 .device-sub {
-  color: #C4B9A4;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  margin-top: 2px;
+.ascend-homepage-v2 .price-amount {
+  margin: 10px 0 0;
+  font-size: clamp(40px, 5vw, 50px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
-.ascend-homepage-v2 .mock-rule {
-  height: 1px;
-  background: #403D35;
-  margin: 18px 0;
+.ascend-homepage-v2 .price-amount span {
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #CFC8B8;
 }
 
-.ascend-homepage-v2 .mock-day,
-.ascend-homepage-v2 .mock-kicker {
-  font-size: 10px;
-  color: #C0B59F;
-  letter-spacing: 0.09em;
+.ascend-homepage-v2 .price-card ul {
+  list-style: none;
+  margin: 22px 0 28px;
+  padding: 0;
 }
 
-.ascend-homepage-v2 .mock-card {
-  border: 1px solid #3F3A31;
-  border-radius: 12px;
-  padding: 16px;
-  margin: 15px 0;
+.ascend-homepage-v2 .price-card li {
+  padding: 13px 0;
+  border-top: 1px solid #35312A;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #CFC8B8;
 }
 
-.ascend-homepage-v2 .mock-title {
-  font-size: 23px;
-  font-weight: 600;
-  margin: 3px 0;
-}
-
-.ascend-homepage-v2 .mock-detail {
-  color: #C3B7A4;
-  font-size: 12px;
-}
-
-.ascend-homepage-v2 .mock-button {
-  background: #DEC18A;
-  color: #1C1915;
-  border-radius: 7px;
-  padding: 12px 13px;
+.ascend-homepage-v2 .price-button {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  margin-top: 15px;
-  font-size: 13px;
+  min-height: 52px;
+  padding: 0 20px;
+  background: #C7A45B;
+  color: #0B0B0A;
+  font-size: 15px;
   font-weight: 700;
 }
 
-.ascend-homepage-v2 .mock-direction {
-  border-bottom: 1px solid #35312A;
-  padding: 12px 0 14px;
+.ascend-homepage-v2 .price-button:hover {
+  background: #D3B370;
 }
 
-.ascend-homepage-v2 .mock-direction strong {
-  font-size: 14px;
-}
-
-.ascend-homepage-v2 .mock-direction p {
-  font-size: 12px;
-  color: #BDB4A6;
-  line-height: 1.6;
-  margin: 7px 0 0;
-}
-
-.ascend-homepage-v2 .mock-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-  margin-top: 15px;
-}
-
-.ascend-homepage-v2 .mock-stats > div {
-  border: 1px solid #3F3A31;
-  border-radius: 9px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.ascend-homepage-v2 .mock-stats span {
-  color: #DCD1BF;
-  font-size: 12px;
-}
-
-.ascend-homepage-v2 .mock-stats strong {
-  font-size: 20px;
-}
-
-.ascend-homepage-v2 .mock-stats small {
-  font-size: 10px;
-  color: #AFA595;
-}
-
-.ascend-homepage-v2 .mock-footer {
-  text-align: center;
-  font-size: 10px;
-  color: #ABA08F;
-  margin-top: 20px;
-  word-spacing: 5px;
-}
-
-.ascend-homepage-v2 .mock-caption {
-  text-align: center;
-  font-size: 9px;
-  color: #777063;
-  margin-top: 11px;
+.ascend-homepage-v2 .footer-link {
+  padding: 12px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Nutrition Section */
@@ -593,7 +535,7 @@ html[data-theme="dark"] .ascend-homepage-v2 .theme-moon {
 
 /* =========================================================================
    DARK THEME OVERRIDES
-   Matching prototype's opt-in dark mode and inverted portal band
+   Matching prototype's opt-in dark mode and inverted band
    ========================================================================= */
 
 html[data-theme="dark"] .ascend-homepage-v2 {
@@ -645,16 +587,16 @@ html[data-theme="dark"] .ascend-homepage-v2 .method-lockup {
   color: var(--ascend-link) !important;
 }
 
-html[data-theme="dark"] .ascend-homepage-v2 section:not(#portal) .kicker {
+html[data-theme="dark"] .ascend-homepage-v2 section:not(#included) .kicker {
   color: var(--ascend-link) !important;
 }
 
-html[data-theme="dark"] .ascend-homepage-v2 section:not(#portal) .step-index {
+html[data-theme="dark"] .ascend-homepage-v2 section:not(#included) .step-index {
   color: var(--ascend-link) !important;
 }
 
-html[data-theme="dark"] .ascend-homepage-v2 section:not(#portal) .step p,
-html[data-theme="dark"] .ascend-homepage-v2 section:not(#portal) .evidence-grid p {
+html[data-theme="dark"] .ascend-homepage-v2 section:not(#included) .step p,
+html[data-theme="dark"] .ascend-homepage-v2 section:not(#included) .evidence-grid p {
   color: var(--ascend-text-muted) !important;
 }
 
@@ -715,7 +657,7 @@ html[data-theme="dark"] .ascend-homepage-v2 .footer > div:first-child {
    ========================================================================= */
 
 @media (max-width: 1000px) {
-  .ascend-homepage-v2 .portal-grid {
+  .ascend-homepage-v2 .included-grid {
     gap: 35px !important;
   }
   .ascend-homepage-v2 .steps-grid {
@@ -783,7 +725,7 @@ html[data-theme="dark"] .ascend-homepage-v2 .footer > div:first-child {
     font-size: 10px !important;
   }
   .ascend-homepage-v2 .intro-grid,
-  .ascend-homepage-v2 .portal-grid,
+  .ascend-homepage-v2 .included-grid,
   .ascend-homepage-v2 .nutrition-grid,
   .ascend-homepage-v2 .coach-grid,
   .ascend-homepage-v2 .final-cta {
@@ -808,9 +750,6 @@ html[data-theme="dark"] .ascend-homepage-v2 .footer > div:first-child {
   .ascend-homepage-v2 .phase {
     padding-top: 15px !important;
   }
-  .ascend-homepage-v2 .portal-preview {
-    max-width: 490px;
-  }
   .ascend-homepage-v2 .coach-visual {
     min-height: 300px;
   }
@@ -826,7 +765,7 @@ html[data-theme="dark"] .ascend-homepage-v2 .footer > div:first-child {
   .ascend-homepage-v2 .section-title {
     font-size: clamp(43px, 10vw, 59px);
   }
-  .ascend-homepage-v2 section:not(.hero-wrap):not(#portal) {
+  .ascend-homepage-v2 section:not(.hero-wrap):not(#included) {
     padding-left: 22px !important;
     padding-right: 22px !important;
   }
@@ -839,10 +778,10 @@ html[data-theme="dark"] .ascend-homepage-v2 .footer > div:first-child {
   .ascend-homepage-v2 #register {
     padding-top: 85px !important;
   }
-  .ascend-homepage-v2 #portal {
+  .ascend-homepage-v2 #included {
     margin-top: 85px !important;
   }
-  .ascend-homepage-v2 .portal-grid {
+  .ascend-homepage-v2 .included-grid {
     padding: 70px 22px !important;
   }
   .ascend-homepage-v2 .footer {
@@ -881,12 +820,6 @@ html[data-theme="dark"] .ascend-homepage-v2 .footer > div:first-child {
   .ascend-homepage-v2 .steps-grid {
     grid-template-columns: 1fr !important;
     gap: 5px !important;
-  }
-  .ascend-homepage-v2 .portal-preview {
-    padding: 15px;
-  }
-  .ascend-homepage-v2 .mock-stats strong {
-    font-size: 18px;
   }
   .ascend-homepage-v2 .coach-visual-meta {
     font-size: 9px;

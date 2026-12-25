@@ -3,6 +3,7 @@ import crypto, { createHash, randomBytes } from 'node:crypto';
 import { db } from './db';
 import { ApiError } from './http';
 import { getCapacityStatus } from './capacity';
+import { MONTHLY_PRICE, MONTHLY_PRICE_KOBO } from '../features/ascend/price';
 import type { User, Role, Membership, RegistrantScreening, AssessmentStatus } from '../generated/prisma/client';
 
 export const tokenHash = (token: string) => createHash('sha256').update(token).digest('hex');
@@ -389,8 +390,8 @@ export async function getAccountSnapshot(userId: string): Promise<AccountSnapsho
       status: membership?.status ?? null,
       paidThrough: membership?.paidThrough ? membership.paidThrough.toISOString() : null,
       cancelAtPeriodEnd: membership?.cancelAtPeriodEnd ?? false,
-      priceKobo: membership?.priceKobo ?? 4000000,
-      priceFormatted: '₦40,000',
+      priceKobo: membership?.priceKobo ?? MONTHLY_PRICE_KOBO,
+      priceFormatted: MONTHLY_PRICE,
     },
     capacity: {
       isAvailable: capacity.isAvailable,

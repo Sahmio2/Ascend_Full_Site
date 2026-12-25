@@ -337,6 +337,11 @@ export default function RegisterForm() {
           </button>
         </div>
 
+        <p className="access-privacy-link">
+          Your answers are private. Read our{" "}
+          <Link href="/privacy" target="_blank">privacy notice (opens in a new tab)</Link>.
+        </p>
+
         <div className="access-rule" style={{ marginTop: "24px" }}>Already registered?</div>
 
         <Link href="/login" className="access-btn-secondary" style={{ width: "100%" }}>

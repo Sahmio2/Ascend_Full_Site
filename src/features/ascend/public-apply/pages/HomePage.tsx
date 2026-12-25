@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { MONTHLY_PRICE } from "@/features/ascend/price";
 import { ThemeToggle } from "../components/ThemeToggle";
 import "@/styles/ascend-homepage-v2.css";
 
@@ -60,7 +61,7 @@ export default function Home() {
           aria-label="Primary"
         >
           <a href="#method">The Method</a>
-          <a href="#portal">The Portal</a>
+          <a href="#included">What You Get</a>
           <a href="#how">How It Works</a>
           <a href="#coach">Your Coach</a>
           <Link href="/login" style={{ color: "var(--ascend-link)", fontWeight: 600 }}>
@@ -139,7 +140,10 @@ export default function Home() {
               EXPLORE THE METHOD <span aria-hidden="true">↓</span>
             </a>
           </div>
-          <p className="hero-cap" style={{ margin: "21px 0 0", fontSize: "12px", letterSpacing: ".045em", color: "var(--ascend-text-muted)" }}>
+          <p className="hero-price">
+            <strong>{MONTHLY_PRICE} a month.</strong> Cancel renewal whenever you like.
+          </p>
+          <p className="hero-cap" style={{ margin: 0, fontSize: "12px", letterSpacing: ".045em", color: "var(--ascend-text-muted)" }}>
             Founding coaching capacity: 10 active clients. Availability is checked during registration.
           </p>
           <div className="method-lockup" style={{ marginTop: "21px", fontFamily: "'Cinzel', serif", fontSize: "11px", letterSpacing: ".19em", color: "var(--ascend-link)" }}>
@@ -162,10 +166,10 @@ export default function Home() {
               Build a visibly stronger, better-shaped physique with a personalised training and nutrition system you can consistently follow.
             </p>
             <p style={{ margin: 0, color: "var(--ascend-text-muted)" }}>
-              ASCEND gives complete gym beginners and inconsistent early-stage lifters a personalised system for building a stronger, better-shaped physique. Structured training, practical Nigerian nutrition and progress tracking replace guesswork with a clear direction.
+              ASCEND gives complete gym beginners and inconsistent early-stage lifters a personalised system for building a stronger, better-shaped physique. Structured training, practical Nigerian nutrition and regular personal reviews replace guesswork with a clear direction.
             </p>
             <p style={{ margin: 0, color: "var(--ascend-text-muted)", fontSize: "14px" }}>
-              Personalised online physique coaching with structured training, practical Nigerian nutrition, progress tracking and two personal reviews each billing month.
+              Personalised online physique coaching with structured training, practical Nigerian nutrition and two personal reviews each billing month.
             </p>
           </div>
         </div>
@@ -213,10 +217,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* PORTAL (Inverted contrast band) */}
-      <section id="portal" style={{ marginTop: "126px", background: "#0B0B0A", color: "#F4EFE3" }}>
+      {/* WHAT YOU GET (Inverted contrast band) */}
+      <section id="included" style={{ marginTop: "126px", background: "#0B0B0A", color: "#F4EFE3" }}>
         <div
-          className="portal-grid"
+          className="included-grid"
           style={{
             maxWidth: "1200px",
             margin: "0 auto",
@@ -228,78 +232,58 @@ export default function Home() {
           }}
         >
           <div>
-            <div className="kicker light-kicker">02 / INSIDE ASCEND</div>
+            <div className="kicker light-kicker">02 / WHAT YOU GET</div>
             <h2 className="section-title section-title-light" style={{ marginTop: "18px" }}>
-              Your next action.<br /><em>Always clear.</em>
+              One plan.<br /><em>Built for you.</em>
             </h2>
             <p style={{ maxWidth: "510px", margin: "0 0 25px", color: "#CFC8B8", lineHeight: 1.75 }}>
-              One private mobile-friendly coaching portal. Your current training plan, Nigerian meal guidance, progress and messages with Sahmi stay together—without competing documents.
+              Sahmi reads your answers, writes your plan and reviews your progress personally.
             </p>
             <div className="feature-list">
               <div className="feature">
                 <span className="feature-num">01</span>
                 <div>
-                  <strong>Today</strong>
-                  <span>Your one most useful action, your coach-approved direction and a calm daily snapshot.</span>
+                  <strong>A private assessment</strong>
+                  <span>Five short stages about your body, health, training, food and routine. Your answers save as you go.</span>
                 </div>
               </div>
               <div className="feature">
                 <span className="feature-num">02</span>
                 <div>
-                  <strong>Workouts</strong>
-                  <span>Exercise animations, set logging, previous performance, automatic rest and approved swaps.</span>
+                  <strong>Your training plan</strong>
+                  <span>Built around the days you can train, the equipment you have and your experience.</span>
                 </div>
               </div>
               <div className="feature">
                 <span className="feature-num">03</span>
                 <div>
-                  <strong>Nutrition</strong>
-                  <span>Nigerian meals and approved swaps in grams, with logging detail suited to your programme.</span>
+                  <strong>Your nutrition plan</strong>
+                  <span>Nigerian meals and approved swaps, with portions in grams and your budget in mind.</span>
                 </div>
               </div>
               <div className="feature">
                 <span className="feature-num">04</span>
                 <div>
-                  <strong>Progress</strong>
-                  <span>See the evidence and understand what changes at your scheduled coaching reviews.</span>
+                  <strong>Two personal reviews a month</strong>
+                  <span>Sahmi looks at how you are getting on and adjusts your plan when it needs it.</span>
                 </div>
               </div>
             </div>
           </div>
-          <div className="portal-preview" aria-label="Illustrative private portal preview">
-            <div className="device-top">
-              <span>ASCEND</span>
-              <span>◌ &nbsp; ◯</span>
-            </div>
-            <div className="device-sub">YOUR DAILY DIRECTION</div>
-            <div className="mock-rule"></div>
-            <div className="mock-day">MONDAY · EXAMPLE TRAINING DAY</div>
-            <div className="mock-card">
-              <div className="mock-kicker">YOUR NEXT ACTION</div>
-              <div className="mock-title">Full Body A</div>
-              <div className="mock-detail">55 min &nbsp;·&nbsp; Gym</div>
-              <div className="mock-button">
-                Start Workout <span aria-hidden="true">↗</span>
-              </div>
-            </div>
-            <div className="mock-direction">
-              <strong>Today&apos;s direction</strong>
-              <p>Keep your repetitions controlled. Focus on consistent technique.</p>
-            </div>
-            <div className="mock-stats">
-              <div>
-                <span>Training</span>
-                <strong>1 / 3</strong>
-                <small>Sessions recorded this week</small>
-              </div>
-              <div>
-                <span>Nutrition</span>
-                <strong>1 / 3</strong>
-                <small>Meal updates recorded today</small>
-              </div>
-            </div>
-            <div className="mock-footer">Today &nbsp; &nbsp; Workouts &nbsp; &nbsp; Nutrition &nbsp; &nbsp; Progress</div>
-            <div className="mock-caption">Illustrative client information · not a live account</div>
+          <div className="price-card">
+            <h3>Founding membership</h3>
+            <p className="price-amount">
+              {MONTHLY_PRICE} <span>a month</span>
+            </p>
+            <ul>
+              <li>Your plan within five business days of finishing the assessment</li>
+              <li>Renews monthly. Cancel renewal in your account and keep the time you have paid for</li>
+              <li>Secure payment through Paystack</li>
+              <li>You pay only after registering, if a place is open</li>
+            </ul>
+            <Link href="/register" className="price-button">
+              Register for coaching <span aria-hidden="true">↗</span>
+            </Link>
           </div>
         </div>
       </section>
@@ -348,7 +332,7 @@ export default function Home() {
           <div className="step">
             <span className="step-index">02</span>
             <h3>Choose your membership</h3>
-            <p>If the practical safety, readiness and capacity checks allow it, you&apos;ll see the recurring offer and payment details.</p>
+            <p>If the practical safety, readiness and capacity checks allow it, you can join for {MONTHLY_PRICE} a month and pay securely through Paystack.</p>
           </div>
           <div className="step">
             <span className="step-index">03</span>
@@ -357,8 +341,8 @@ export default function Home() {
           </div>
           <div className="step">
             <span className="step-index">04</span>
-            <h3>Follow. Log. Review.</h3>
-            <p>Use the portal day by day. Sahmi personally reviews your progress twice per billing month and adjusts the plan when needed.</p>
+            <h3>Follow. Share. Review.</h3>
+            <p>Follow your plan and note how it goes. Sahmi personally reviews your progress twice per billing month and adjusts the plan when needed.</p>
           </div>
         </div>
         <div className="how-note">
@@ -393,7 +377,7 @@ export default function Home() {
             One coach. A deliberately small client group. A programme built around your actual life.
           </p>
           <p style={{ margin: 0, color: "var(--ascend-text-muted)", lineHeight: 1.8 }}>
-            Sahmi reviews your assessment, personally approves your training and nutrition programme, and uses the evidence you log to decide what to maintain, adjust or progress. AI may help organise information, but it does not independently approve your plan.
+            Sahmi reviews your assessment, personally approves your training and nutrition programme, and uses the progress you share to decide what to maintain, adjust or progress. AI may help organise information, but it does not independently approve your plan.
           </p>
           <div className="coach-meta">
             <span>2 personal reviews / billing month</span>
@@ -409,23 +393,23 @@ export default function Home() {
           Progress you can see.<br /><em>Decisions you can understand.</em>
         </h2>
         <p style={{ maxWidth: "640px", color: "var(--ascend-text-muted)", margin: "0 0 38px" }}>
-          We won&apos;t fill this space with made-up transformations or anonymous testimonials. ASCEND is designed to make progress traceable—from completed training to coaching decisions based on your real records.
+          We won&apos;t fill this space with made-up transformations or anonymous testimonials. Your progress is judged on what you actually did, and every change to your plan comes with a reason.
         </p>
         <div className="evidence-grid">
           <div>
             <span>01 / TRAINING</span>
-            <strong>Log what happened</strong>
+            <strong>Share what happened</strong>
             <p>Weights, repetitions, completed sessions and your own notes.</p>
           </div>
           <div>
             <span>02 / NUTRITION</span>
-            <strong>Record your reality</strong>
-            <p>What you actually ate, including changes and meals you didn&apos;t log.</p>
+            <strong>Share your reality</strong>
+            <p>What you actually ate, including changes and missed meals.</p>
           </div>
           <div>
             <span>03 / REVIEWS</span>
             <strong>See what changes</strong>
-            <p>Sahmi&apos;s dated decisions—and the reasons behind them.</p>
+            <p>What Sahmi adjusts in your plan, and the reasons behind it.</p>
           </div>
         </div>
       </section>
@@ -450,7 +434,7 @@ export default function Home() {
               Ready to build<br /><em>with direction?</em>
             </h2>
             <p style={{ margin: 0, maxWidth: "630px", color: "var(--ascend-text-muted)" }}>
-              Register for coaching with a short, one-time questionnaire. Eligible adults can review membership details immediately afterwards; if a place isn&apos;t available, you can choose whether to join the waitlist.
+              Register for coaching with a short, one-time questionnaire. Membership is {MONTHLY_PRICE} a month, and eligible adults can join immediately afterwards; if a place isn&apos;t available, you can choose whether to join the waitlist.
             </p>
           </div>
           <div className="final-cta-action">
@@ -488,6 +472,7 @@ export default function Home() {
         </div>
         <div>Personalised online physique coaching · Nigeria-first</div>
         <div>Training guidance is not medical care.</div>
+        <Link href="/privacy" className="footer-link">Privacy notice</Link>
       </footer>
     </div>
   );

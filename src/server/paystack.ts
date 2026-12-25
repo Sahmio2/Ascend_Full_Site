@@ -1,7 +1,8 @@
 import crypto from 'node:crypto';
+import { MONTHLY_PRICE_KOBO } from '../features/ascend/price';
 
 export const ASCEND_MONTHLY_PLAN_CODE = process.env.PAYSTACK_PLAN_CODE || 'PLN_ascend_monthly';
-export const ASCEND_MONTHLY_PRICE_KOBO = 4000000; // ₦40,000 in kobo
+export const ASCEND_MONTHLY_PRICE_KOBO = MONTHLY_PRICE_KOBO;
 export const ASCEND_CURRENCY = 'NGN';
 
 export interface PaystackInitParams {
@@ -166,27 +167,51 @@ export async function verifyPaystackTransaction(reference: string): Promise<Pays
   return data;
 }
 
-/**
- * Disables renewal for an active recurring subscription.
- */
-export async function disablePaystackSubscription(subscriptionCode: string, emailToken?: string) {
+/** Creates the Paystack page where a client changes the card on their own subscription. */
+export async function createCardUpdateLink(subscriptionCode: string): Promise<string> {
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
-  if (!secretKey || secretKey.startsWith('mock_') || process.env.NODE_ENV === 'test') {
-    return { status: true, message: 'Subscription disabled (Simulated)' };
+  if (!secretKey || secretKey.startsWith('mock_')) throw new Error('Paystack is not configured.');
+
+  const response = await fetch(
+    `https://api.paystack.co/subscription/${encodeURIComponent(subscriptionCode)}/manage/link`,
+    { headers: { Authorization: `Bearer ${secretKey}` } },
+  );
+  const data = await response.json();
+  if (!response.ok || !data.status || typeof data.data?.link !== 'string') {
+    throw new Error(data.message || 'Paystack did not return a link');
+  }
+  return data.data.link;
+}
+
+const STOPPED_STATUSES = ['non-renewing', 'cancelled', 'completed'];
+const CANCEL_TIMEOUT_MS = 10_000;
+
+/** Stops renewal at Paystack. Throws unless Paystack confirms that the subscription will not renew. */
+export async function disablePaystackSubscription(subscriptionCode: string, emailToken?: string) {
+  const secretKey = checkoutSecret();
+  if (!secretKey || secretKey.startsWith('mock_') || process.env.NODE_ENV === 'test') return;
+
+  const headers = { Authorization: `Bearer ${secretKey}`, 'Content-Type': 'application/json' };
+  try {
+    const response = await fetch('https://api.paystack.co/subscription/disable', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ code: subscriptionCode, token: emailToken }),
+      signal: AbortSignal.timeout(CANCEL_TIMEOUT_MS),
+    });
+    const data = await response.json();
+    if (response.ok && data.status === true) return;
+  } catch {
+    // The request may still have reached Paystack, so ask for the subscription's status below.
   }
 
-  const response = await fetch('https://api.paystack.co/subscription/disable', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${secretKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      code: subscriptionCode,
-      token: emailToken,
-    }),
+  // Paystack refuses to disable a subscription twice, so one that has already stopped also counts.
+  const response = await fetch(`https://api.paystack.co/subscription/${encodeURIComponent(subscriptionCode)}`, {
+    headers,
+    signal: AbortSignal.timeout(CANCEL_TIMEOUT_MS),
   });
-
   const data = await response.json();
-  return data;
+  if (!response.ok || data.status !== true || !STOPPED_STATUSES.includes(data.data?.status)) {
+    throw new Error('Paystack did not confirm the cancellation');
+  }
 }
