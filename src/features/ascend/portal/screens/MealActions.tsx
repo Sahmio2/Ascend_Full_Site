@@ -1,67 +1,44 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import type { MealStatus, MealType } from "@/generated/prisma/enums";
+import { recordMeal } from "../data/mealApi";
+import PortalIcon from "./PortalIcon";
+import { mealStates } from "./plan-data";
 
-const descriptions: Record<MealStatus, string> = {
-  NOT_RECORDED: "Not recorded",
-  PLANNED: "Ate as planned",
-  CHANGED: "Changed",
-  SKIPPED: "Didn’t eat",
-};
-
-export default function MealActions({ date, name, type, status }: {
-  date: string; name: string; type: MealType; status: MealStatus;
+/** Records one planned meal as eaten, changed or skipped, or takes that back. */
+export default function MealActions({ date, name, type, status, changeHref, back }: {
+  date: string; name: string; type: MealType; status?: MealStatus; changeHref: string; back: string;
 }) {
   const router = useRouter();
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [pending, setPending] = useState<MealStatus | null>(null);
+  const [failed, setFailed] = useState(false);
 
-  async function save(next: MealStatus, customFoods?: { name: string; grams: number; state?: string }[]) {
-    if (pending) return;
-    setPending(true);
-    setError(false);
+  async function save(next: MealStatus) {
+    setPending(next);
+    setFailed(false);
     try {
-      const response = await fetch("/api/client/meals", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ date, mealType: type, mealName: name, status: next, customFoods }),
-      });
-      if (!response.ok) throw new Error("Save failed");
-      setEditing(false);
+      await recordMeal({ date, mealType: type, mealName: name, status: next });
+      if (next !== "NOT_RECORDED") router.push(back);
       router.refresh();
     } catch {
-      setError(true);
-    } finally {
-      setPending(false);
+      setFailed(true);
     }
+    setPending(null);
   }
 
-  function recordChange(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const values = new FormData(event.currentTarget);
-    void save("CHANGED", [{ name: String(values.get("food")).trim(), grams: Number(values.get("grams")),
-      state: String(values.get("state")).trim() || undefined }]);
-  }
+  const button = (next: MealStatus, label: string, className?: string) => <button type="button" className={className}
+    disabled={pending !== null} aria-busy={pending === next} onClick={() => void save(next)}>{pending === next ? "Saving…" : label}</button>;
 
-  return (
-    <div className="ac-meal-actions">
-      <p aria-live="polite" className="ac-muted">{pending ? "Saving…" : descriptions[status]}</p>
-      <div className="ac-meal-buttons">
-        <button type="button" aria-busy={pending} disabled={pending} onClick={() => void save("PLANNED")}>Ate as planned</button>
-        <button type="button" aria-busy={pending} disabled={pending} aria-expanded={editing} onClick={() => setEditing(value => !value)}>Changed</button>
-        <button type="button" aria-busy={pending} disabled={pending} onClick={() => void save("SKIPPED")}>Didn’t eat</button>
-        {status !== "NOT_RECORDED" && <button type="button" aria-busy={pending} disabled={pending} onClick={() => void save("NOT_RECORDED")}>Undo entry</button>}
-      </div>
-      {editing && <form onSubmit={recordChange} className="ac-meal-form">
-        <label>Food eaten<input required name="food" maxLength={100} /></label>
-        <label>Grams<input required name="grams" type="number" min="1" step="0.1" /></label>
-        <label>Preparation<input name="state" placeholder="For example, cooked" maxLength={60} /></label>
-        <button type="submit" aria-busy={pending} disabled={pending}>Save change</button>
-      </form>}
-      {error && <p role="alert">This meal update couldn’t be saved. Try again.</p>}
-    </div>
-  );
+  return <div className="ac-bar">
+    {failed && <p role="alert">That couldn’t be saved. Check your connection and try again.</p>}
+    {status && status !== "NOT_RECORDED" ? <div className="ac-bar-done">
+      <strong><PortalIcon name="check" /> {mealStates[status]}</strong>{button("NOT_RECORDED", "Undo")}
+    </div> : <>
+      {button("PLANNED", "Eaten", "ac-primary")}
+      <div className="ac-bar-pair"><Link href={changeHref} prefetch={false}>Changed</Link>{button("SKIPPED", "Skipped")}</div>
+    </>}
+  </div>;
 }

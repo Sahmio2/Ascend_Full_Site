@@ -19,6 +19,8 @@ const paths = {
   minus: "M6 12h12",
   swap: "M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4",
   note: "M4 20l4-1L19 8l-3-3L5 16z",
+  camera: "M4 8h3l1.500-2.500h7L17 8h3v11H4zM12 16.500a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400z",
+  barcode: "M4 7V4h3m10 0h3v3m0 10v3h-3M7 20H4v-3M8 8v8m3-8v8m3-8v8m2.500-8v8",
   alert: "M12 4 2.5 20h19zM12 10v4m0 3h.01",
 } as const;
 

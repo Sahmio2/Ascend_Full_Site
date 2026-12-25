@@ -3,19 +3,10 @@ import { canReadPublishedProgramme, requireUser } from '@/server/auth';
 import { handler, json, body, ApiError, assertOrigin } from '@/server/http';
 import { z } from 'zod';
 import { MealType, MealStatus } from '@/generated/prisma/enums';
+import { Prisma } from '@/generated/prisma/client';
+import { calendarDay, isCalendarDate } from '@/server/calendar';
 
 export const runtime = 'nodejs';
-
-function isValidCalendarDate(dateStr: string): boolean {
-  const match = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match) return false;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
-  const d = new Date(Date.UTC(year, month - 1, day));
-  return d.getUTCFullYear() === year && d.getUTCMonth() === month - 1 && d.getUTCDate() === day;
-}
 
 const CustomFoodSchema = z.object({
   name: z.string().min(1),
@@ -28,17 +19,12 @@ const CustomFoodSchema = z.object({
   isEstimated: z.boolean().optional(),
 });
 
-function getLagosDateString(d = new Date()): string {
-  // Lagos is Africa/Lagos (UTC+1, no DST)
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos' }).format(d);
-}
-
 export const GET = handler(async (request: Request) => {
   const userId = await requireUser(request);
   const prisma = db();
 
   const url = new URL(request.url);
-  const date = url.searchParams.get('date') || getLagosDateString();
+  const date = url.searchParams.get('date') || calendarDay(new Date());
 
   const [assessment, activeProgramme, user, loggedMeals] = await Promise.all([
     prisma.clientAssessment.findUnique({ where: { userId } }),
@@ -112,7 +98,7 @@ export const POST = handler(async (request: Request) => {
   }
 
   const schema = z.object({
-    date: z.string().refine(isValidCalendarDate, { message: 'INVALID_CALENDAR_DATE' }).default(() => getLagosDateString()),
+    date: z.string().refine(isCalendarDate, { message: 'INVALID_CALENDAR_DATE' }).default(() => calendarDay(new Date())),
     mealType: z.enum(['BREAKFAST', 'LUNCH', 'DINNER', 'SNACK']),
     mealName: z.string().min(1),
     status: z.enum(['PLANNED', 'CHANGED', 'SKIPPED', 'NOT_RECORDED']),
@@ -121,6 +107,7 @@ export const POST = handler(async (request: Request) => {
   });
 
   const parsed = schema.parse(raw);
+  if (parsed.date > calendarDay(new Date())) throw new ApiError(400, 'DAY_NOT_STARTED');
 
   // If status is NOT_RECORDED, remove record if present and record audit event
   if (parsed.status === 'NOT_RECORDED') {
@@ -187,7 +174,8 @@ export const POST = handler(async (request: Request) => {
         data: {
           mealName: parsed.mealName,
           status: mealStatusEnum,
-          customFoods: parsed.customFoods ?? undefined,
+          // Foods belong to a changed meal, so they go when it becomes eaten or skipped.
+          customFoods: parsed.status === 'CHANGED' ? parsed.customFoods : parsed.customFoods ?? Prisma.DbNull,
           notes: parsed.notes ?? undefined,
           // Retain original programmeDraftId & programmeVersion
           recordedAt: now,

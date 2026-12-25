@@ -37,7 +37,7 @@ export const GET = dynamicHandler(async (request: Request, context: { params: Pr
 
   const activeProgramme = client.programmes[0] || null;
 
-  const [sessions, mealLogs, reports] = await Promise.all([
+  const [sessions, mealLogs, extraFoods, reports] = await Promise.all([
     prisma.clientWorkoutSession.findMany({
       where: { userId: clientId },
       include: {
@@ -52,6 +52,12 @@ export const GET = dynamicHandler(async (request: Request, context: { params: Pr
       where: { userId: clientId },
       orderBy: { date: 'desc' },
       take: 60,
+    }),
+    prisma.extraFood.findMany({
+      where: { userId: clientId, removedAt: null },
+      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+      take: 60,
+      select: { id: true, date: true, name: true, grams: true, state: true },
     }),
     clientReports(clientId),
   ]);
@@ -101,6 +107,7 @@ export const GET = dynamicHandler(async (request: Request, context: { params: Pr
       programmeDraftId: m.programmeDraftId,
       recordedAt: m.recordedAt,
     })),
+    extraFoods: extraFoods.map((food) => ({ ...food, grams: Number(food.grams) })),
     signals: {
       totalSessionsCompleted,
       totalSessionsPartial,

@@ -73,6 +73,7 @@ export const ModelName = {
   ClientAssessment: 'ClientAssessment',
   AssessmentStageData: 'AssessmentStageData',
   DailyMealLog: 'DailyMealLog',
+  ExtraFood: 'ExtraFood',
   MealAuditLog: 'MealAuditLog',
   NutritionTarget: 'NutritionTarget',
   ExerciseSwap: 'ExerciseSwap',
@@ -405,6 +406,21 @@ export const DailyMealLogScalarFieldEnum = {
 } as const
 
 export type DailyMealLogScalarFieldEnum = (typeof DailyMealLogScalarFieldEnum)[keyof typeof DailyMealLogScalarFieldEnum]
+
+
+export const ExtraFoodScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  date: 'date',
+  name: 'name',
+  grams: 'grams',
+  state: 'state',
+  requestId: 'requestId',
+  createdAt: 'createdAt',
+  removedAt: 'removedAt'
+} as const
+
+export type ExtraFoodScalarFieldEnum = (typeof ExtraFoodScalarFieldEnum)[keyof typeof ExtraFoodScalarFieldEnum]
 
 
 export const MealAuditLogScalarFieldEnum = {
@@ -817,6 +833,18 @@ export const DailyMealLogOrderByRelevanceFieldEnum = {
 } as const
 
 export type DailyMealLogOrderByRelevanceFieldEnum = (typeof DailyMealLogOrderByRelevanceFieldEnum)[keyof typeof DailyMealLogOrderByRelevanceFieldEnum]
+
+
+export const ExtraFoodOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  date: 'date',
+  name: 'name',
+  state: 'state',
+  requestId: 'requestId'
+} as const
+
+export type ExtraFoodOrderByRelevanceFieldEnum = (typeof ExtraFoodOrderByRelevanceFieldEnum)[keyof typeof ExtraFoodOrderByRelevanceFieldEnum]
 
 
 export const MealAuditLogOrderByRelevanceFieldEnum = {

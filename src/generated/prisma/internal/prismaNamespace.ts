@@ -419,6 +419,7 @@ export const ModelName = {
   ClientAssessment: 'ClientAssessment',
   AssessmentStageData: 'AssessmentStageData',
   DailyMealLog: 'DailyMealLog',
+  ExtraFood: 'ExtraFood',
   MealAuditLog: 'MealAuditLog',
   NutritionTarget: 'NutritionTarget',
   ExerciseSwap: 'ExerciseSwap',
@@ -443,7 +444,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "authChallenge" | "pendingRegistration" | "observation" | "exercise" | "workout" | "workoutSet" | "achievementGroup" | "achievementDefinition" | "achievementAward" | "capacityPolicy" | "capacityReservation" | "membership" | "payment" | "providerEventInbox" | "waitlistEntry" | "registrantScreening" | "holdReview" | "clientAssessment" | "assessmentStageData" | "dailyMealLog" | "mealAuditLog" | "nutritionTarget" | "exerciseSwap" | "clientWorkoutSession" | "clientWorkoutSetLog" | "workoutReport" | "programmeDraft" | "coachingCheckIn" | "priorityMessage"
+    modelProps: "user" | "session" | "authChallenge" | "pendingRegistration" | "observation" | "exercise" | "workout" | "workoutSet" | "achievementGroup" | "achievementDefinition" | "achievementAward" | "capacityPolicy" | "capacityReservation" | "membership" | "payment" | "providerEventInbox" | "waitlistEntry" | "registrantScreening" | "holdReview" | "clientAssessment" | "assessmentStageData" | "dailyMealLog" | "extraFood" | "mealAuditLog" | "nutritionTarget" | "exerciseSwap" | "clientWorkoutSession" | "clientWorkoutSetLog" | "workoutReport" | "programmeDraft" | "coachingCheckIn" | "priorityMessage"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1899,6 +1900,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ExtraFood: {
+      payload: Prisma.$ExtraFoodPayload<ExtArgs>
+      fields: Prisma.ExtraFoodFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExtraFoodFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExtraFoodFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload>
+        }
+        findFirst: {
+          args: Prisma.ExtraFoodFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExtraFoodFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload>
+        }
+        findMany: {
+          args: Prisma.ExtraFoodFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload>[]
+        }
+        create: {
+          args: Prisma.ExtraFoodCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload>
+        }
+        createMany: {
+          args: Prisma.ExtraFoodCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ExtraFoodDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload>
+        }
+        update: {
+          args: Prisma.ExtraFoodUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload>
+        }
+        deleteMany: {
+          args: Prisma.ExtraFoodDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExtraFoodUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ExtraFoodUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload>
+        }
+        aggregate: {
+          args: Prisma.ExtraFoodAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExtraFood>
+        }
+        groupBy: {
+          args: Prisma.ExtraFoodGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExtraFoodGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExtraFoodCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExtraFoodCountAggregateOutputType> | number
+        }
+      }
+    }
     MealAuditLog: {
       payload: Prisma.$MealAuditLogPayload<ExtArgs>
       fields: Prisma.MealAuditLogFieldRefs
@@ -2839,6 +2906,21 @@ export const DailyMealLogScalarFieldEnum = {
 export type DailyMealLogScalarFieldEnum = (typeof DailyMealLogScalarFieldEnum)[keyof typeof DailyMealLogScalarFieldEnum]
 
 
+export const ExtraFoodScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  date: 'date',
+  name: 'name',
+  grams: 'grams',
+  state: 'state',
+  requestId: 'requestId',
+  createdAt: 'createdAt',
+  removedAt: 'removedAt'
+} as const
+
+export type ExtraFoodScalarFieldEnum = (typeof ExtraFoodScalarFieldEnum)[keyof typeof ExtraFoodScalarFieldEnum]
+
+
 export const MealAuditLogScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -3249,6 +3331,18 @@ export const DailyMealLogOrderByRelevanceFieldEnum = {
 } as const
 
 export type DailyMealLogOrderByRelevanceFieldEnum = (typeof DailyMealLogOrderByRelevanceFieldEnum)[keyof typeof DailyMealLogOrderByRelevanceFieldEnum]
+
+
+export const ExtraFoodOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  date: 'date',
+  name: 'name',
+  state: 'state',
+  requestId: 'requestId'
+} as const
+
+export type ExtraFoodOrderByRelevanceFieldEnum = (typeof ExtraFoodOrderByRelevanceFieldEnum)[keyof typeof ExtraFoodOrderByRelevanceFieldEnum]
 
 
 export const MealAuditLogOrderByRelevanceFieldEnum = {
@@ -3694,6 +3788,7 @@ export type GlobalOmitConfig = {
   clientAssessment?: Prisma.ClientAssessmentOmit
   assessmentStageData?: Prisma.AssessmentStageDataOmit
   dailyMealLog?: Prisma.DailyMealLogOmit
+  extraFood?: Prisma.ExtraFoodOmit
   mealAuditLog?: Prisma.MealAuditLogOmit
   nutritionTarget?: Prisma.NutritionTargetOmit
   exerciseSwap?: Prisma.ExerciseSwapOmit

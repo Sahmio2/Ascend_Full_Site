@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getPortalClient } from "@/server/client-portal";
-import { CheckInsPage, GroceriesPage, NutritionPage, PlanPage, TodayPage } from "@/features/ascend/portal/screens/PortalPages";
+import { AddFoodPage, NutritionPage, ShoppingPage } from "@/features/ascend/portal/screens/MealPages";
+import { CheckInsPage, PlanPage, TodayPage } from "@/features/ascend/portal/screens/PortalPages";
 import { AchievementsPage, ProgressPage } from "@/features/ascend/portal/screens/ProgressPages";
 
 const routes = {
   dashboard: { title: "Today", Screen: TodayPage },
   plan: { title: "Plan", Screen: PlanPage },
   nutrition: { title: "Today’s meals", Screen: NutritionPage },
-  groceries: { title: "Grocery list", Screen: GroceriesPage },
+  "add-food": { title: "Add food", Screen: AddFoodPage },
+  groceries: { title: "Shopping list", Screen: ShoppingPage },
   progress: { title: "Progress", Screen: ProgressPage },
   achievements: { title: "Achievements", Screen: AchievementsPage },
   "check-ins": { title: "Check-ins", Screen: CheckInsPage },

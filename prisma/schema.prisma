@@ -36,6 +36,7 @@ model User {
   holdReviews          HoldReview[]
   assessment           ClientAssessment?
   mealLogs             DailyMealLog[]
+  extraFoods           ExtraFood[]
   nutritionTarget      NutritionTarget?
   workoutSessions      ClientWorkoutSession[]
   programmes           ProgrammeDraft[]       @relation("ClientProgrammes")
@@ -411,6 +412,23 @@ model DailyMealLog {
   @@unique([userId, date, mealType])
   @@index([userId, date])
   @@index([programmeDraftId])
+}
+
+/// Food a client ate that was not on the plan. The plan itself never changes.
+model ExtraFood {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      String    @db.VarChar(10)
+  name      String    @db.VarChar(100)
+  grams     Decimal   @db.Decimal(7, 1)
+  state     String?   @db.VarChar(60)
+  requestId String    @db.Char(36)
+  createdAt DateTime  @default(now())
+  removedAt DateTime?
+
+  @@unique([userId, requestId])
+  @@index([userId, date])
 }
 
 model MealAuditLog {

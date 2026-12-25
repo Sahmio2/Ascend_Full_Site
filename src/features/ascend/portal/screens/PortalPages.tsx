@@ -5,13 +5,12 @@ import { calendarDay, getCalendar, getCheckIn, getPortalClient, portalTimeZone }
 import { mealDate, mealsFrom } from "./plan-data";
 import { featuredWorkout, getTrainingWeek, type TrainingWeek } from "@/server/portal-week";
 import PortalIcon from "./PortalIcon";
-import MealActions from "./MealActions";
 
 export type Client = Awaited<ReturnType<typeof getPortalClient>>;
-const fullDate = new Intl.DateTimeFormat("en-NG", { weekday: "long", month: "long", day: "numeric", timeZone: portalTimeZone });
+export const fullDate = new Intl.DateTimeFormat("en-NG", { weekday: "long", month: "long", day: "numeric", timeZone: portalTimeZone });
 export const shortDate = new Intl.DateTimeFormat("en-NG", { weekday: "short", month: "short", day: "numeric", timeZone: portalTimeZone });
-const clock = new Intl.DateTimeFormat("en-NG", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: portalTimeZone });
-const weekday = new Intl.DateTimeFormat("en-NG", { weekday: "short", timeZone: portalTimeZone });
+export const clock = new Intl.DateTimeFormat("en-NG", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: portalTimeZone });
+export const weekday = new Intl.DateTimeFormat("en-NG", { weekday: "short", timeZone: portalTimeZone });
 
 export function Title({ children, subtitle, back }: { children: ReactNode; subtitle?: string; back?: { href: string; label: string } }) {
   return <div className="ac-title">
@@ -102,7 +101,7 @@ export async function TodayPage({ client }: { client: Client }) {
           {checkIn && checkIn.scheduledDate < week.end && <Link className="ac-meal-card" href="/client/check-ins" prefetch={false}>
             <span>Check-in due · {shortDate.format(checkIn.scheduledDate)}</span><strong>Your coaching review</strong>
           </Link>}
-          {meals.length > 0 && <Link className="ac-meal-card" href={nextMeal ? `/client/nutrition#${nextMeal.key}` : "/client/nutrition"} prefetch={false}>
+          {meals.length > 0 && <Link className="ac-meal-card" href={nextMeal ? `/client/nutrition?meal=${nextMeal.key}` : "/client/nutrition"} prefetch={false}>
             <span>{nextMeal ? ["Next meal", nextMeal.food && nextMeal.name, mealTime && clock.format(mealTime)].filter(Boolean).join(" · ") : "Today’s meals"}</span>
             <strong>{nextMeal ? nextMeal.food || nextMeal.name : "All meals recorded"}</strong>
           </Link>}
@@ -112,7 +111,7 @@ export async function TodayPage({ client }: { client: Client }) {
   );
 }
 
-const planViews = [{ href: "/client/plan", label: "Workouts" }, { href: "/client/nutrition", label: "Nutrition" }];
+export const planViews = [{ href: "/client/plan", label: "Workouts" }, { href: "/client/nutrition", label: "Nutrition" }];
 
 export function Views({ label, items, current }: { label: string; items: { href: string; label: string }[]; current: string }) {
   return <nav className="ac-views" aria-label={label}>{items.map(item =>
@@ -165,48 +164,6 @@ function PlanRow({ href, tile, name, detail }: { href?: string; tile: ReactNode;
 
 function DetailCard({ title, children }: { title: string; children: ReactNode }) {
   return <section className="ac-card ac-detail-card"><h2>{title}</h2>{children}</section>;
-}
-
-export async function NutritionPage({ client }: { client: Client }) {
-  const { day } = getCalendar();
-  const meals = mealsFrom(client.programme.nutritionJson);
-  const logs = await db().dailyMealLog.findMany({
-    where: { userId: client.userId, date: day },
-    select: { mealType: true, status: true },
-  });
-  const status = new Map(logs.map(log => [log.mealType, log.status]));
-  return (
-    <>
-      <Title subtitle={meals.length ? `${logs.filter(log => log.status !== "NOT_RECORDED").length} of ${plural(meals.length, "meal")} recorded today` : undefined}>Plan</Title>
-      <Views label="Plan view" items={planViews} current="/client/nutrition" />
-      <div className="ac-detail">
-        {meals.length ? meals.map(meal => (
-          <section key={meal.key} id={meal.key} className="ac-card ac-detail-card">
-            <h2>{meal.name}{meal.time && <small> · {meal.time}</small>}</h2>
-            <p>{[meal.food, meal.amount].filter(Boolean).join(" · ")}</p>
-            {meal.other && <p className="ac-muted">{meal.other}</p>}
-            {meal.kind && <MealActions date={day} name={meal.name} type={meal.kind} status={status.get(meal.kind) ?? "NOT_RECORDED"} />}
-          </section>
-        )) : <DetailCard title="Meal plan"><p className="ac-muted">Your coach hasn’t added any meals yet.</p></DetailCard>}
-        {meals.some(meal => meal.ingredients.length) && <Link className="ac-inline-link" href="/client/groceries" prefetch={false}>Grocery list</Link>}
-      </div>
-    </>
-  );
-}
-
-export function GroceriesPage({ client }: { client: Client }) {
-  const ingredients = [...new Map(mealsFrom(client.programme.nutritionJson).flatMap(meal =>
-    meal.ingredients.map(item => [`${item.name.toLowerCase()}|${item.amount}`, item] as const))).values()];
-  return (
-    <>
-      <Title back={{ href: "/client/nutrition", label: "Back to meals" }}>Grocery list</Title>
-      <div className="ac-detail"><DetailCard title="Meal plan ingredients">
-        {ingredients.length ? <ul className="ac-list">{ingredients.map(item => <li key={`${item.name}|${item.amount}`}>
-          <label className="ac-grocery"><input type="checkbox" /><span>{item.name}</span>{item.amount && <span className="ac-muted">{item.amount}</span>}</label>
-        </li>)}</ul> : <p className="ac-muted">A grocery list will appear when your coach adds ingredients to your meal plan.</p>}
-      </DetailCard></div>
-    </>
-  );
 }
 
 export async function CheckInsPage({ client }: { client: Client }) {

@@ -128,6 +128,11 @@ export type AssessmentStageData = Prisma.AssessmentStageDataModel
  */
 export type DailyMealLog = Prisma.DailyMealLogModel
 /**
+ * Model ExtraFood
+ * Food a client ate that was not on the plan. The plan itself never changes.
+ */
+export type ExtraFood = Prisma.ExtraFoodModel
+/**
  * Model MealAuditLog
  * 
  */

@@ -2,15 +2,12 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { canReadPublishedProgramme, requireUser } from "./auth";
 import { db } from "./db";
+import { calendarDay, portalTimeZone } from "./calendar";
 import { ApiError } from "./http";
 
-export const portalTimeZone = "Africa/Lagos";
-const dayLength = 86_400_000;
-const dateKey = new Intl.DateTimeFormat("en-CA", { timeZone: portalTimeZone });
+export { calendarDay, portalTimeZone };
 
-export function calendarDay(date: Date) {
-  return dateKey.format(date);
-}
+const dayLength = 86_400_000;
 
 export const getPortalClient = cache(async () => {
   let userId: string;

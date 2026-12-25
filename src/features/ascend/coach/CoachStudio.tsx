@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import ClearableSearchInput from "@/components/ClearableSearchInput";
 import HoldReviewPanel, { type CoachHold } from "./HoldReviewPanel";
+import MealLogsPanel from "./MealLogsPanel";
 import WorkoutReportsPanel from "./WorkoutReportsPanel";
 import "@/styles/ascend-coach-studio.css";
 
@@ -1025,7 +1026,7 @@ export default function CoachStudio({
                       </tr>
                     </thead>
                     <tbody>
-                      {INITIAL_CLIENTS.filter((c) => {
+                      {clients.filter((c) => {
                         const matchesFilter =
                           clientFilter === "All clients" ||
                           (clientFilter === "Active" && c.status === "Active") ||
@@ -2296,20 +2297,7 @@ export default function CoachStudio({
                   </>
                 )}
 
-                {activity?.mealLogs && activity.mealLogs.length > 0 && (
-                  <>
-                    <div className="rule" />
-                    <div className="section-title">Recent Meal Logs ({activity.mealLogs.length})</div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "8px" }}>
-                      {activity.mealLogs.slice(0, 5).map((m: any) => (
-                        <div key={m.id} style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", padding: "6px 0", borderBottom: "1px solid var(--line)" }}>
-                          <span>{m.date} · {m.mealName}</span>
-                          <span className={`tag ${m.status === "PLANNED" ? "green" : m.status === "CHANGED" ? "gold" : "amber"}`}>{m.status}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                )}
+                {activity && <MealLogsPanel meals={activity.mealLogs ?? []} extras={activity.extraFoods ?? []} />}
 
                 <div className="rule" />
 
@@ -2532,13 +2520,13 @@ export default function CoachStudio({
               ariaLabel="Search clients, programmes or reviews"
             />
             <div className="search-results" id="search-results">
-              {INITIAL_CLIENTS.filter((c) => {
+              {clients.filter((c) => {
                 const q = searchQuery.trim().toLowerCase();
                 return !q || `${c.name} ${c.goal} ${c.status}`.toLowerCase().includes(q);
               }).length === 0 ? (
                 <div className="empty">No matching client.</div>
               ) : (
-                INITIAL_CLIENTS.filter((c) => {
+                clients.filter((c) => {
                   const q = searchQuery.trim().toLowerCase();
                   return !q || `${c.name} ${c.goal} ${c.status}`.toLowerCase().includes(q);
                 }).map((c) => (
