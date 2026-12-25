@@ -202,3 +202,13 @@ export function safetyFlags(answers: Answers): string[] {
   if (DISCLOSURE.test(written)) flags.push('POSSIBLE_SAFETY_DISCLOSURE_REVIEW');
   return flags;
 }
+
+const FLAG_LABELS: Record<string, string> = {
+  HEALTH_REVIEW: 'Said there is something health-related to consider, or was unsure, or asked to discuss it privately',
+  QUALIFIED_ASSESSMENT_REQUIRED: 'Reported, or was unsure about, a warning sign such as locking, giving way, swelling or loss of feeling',
+  PAIN_CLARIFICATION: 'Named pain as an obstacle to consistency',
+  POSSIBLE_SAFETY_DISCLOSURE_REVIEW: 'Mentioned a possible health concern in a written answer',
+};
+
+/** A stored safety flag in words. Reasons that are already sentences are returned unchanged. */
+export const flagLabel = (flag: string) => FLAG_LABELS[flag] ?? flag.replace(/^HEALTH_CATEGORY:/, 'Health topic: ');

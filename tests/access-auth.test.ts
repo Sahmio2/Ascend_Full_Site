@@ -5,6 +5,9 @@ import { db } from '../src/server/db';
 import { POST as clientStartPost } from '../src/app/api/auth/client/start/route';
 import { POST as clientVerifyPost } from '../src/app/api/auth/client/verify/route';
 import { POST as recoverPost } from '../src/app/api/auth/recover/route';
+import { POST as coachStartPost } from '../src/app/api/auth/coach/start/route';
+import { POST as coachVerifyPost } from '../src/app/api/auth/coach/verify/route';
+import { hashPassword } from '../src/server/passwords';
 import { GET as snapshotGet } from '../src/app/api/account/snapshot/route';
 import { POST as logoutPost } from '../src/app/api/auth/logout/route';
 import { POST as assessmentPost } from '../src/app/api/assessment/route';
@@ -162,7 +165,74 @@ test('Access 4: Account recovery preserves anti-enumeration on unknown emails', 
   assert.equal(data.nextPath, '/verify-email');
 });
 
-test('Access 5: GET /api/account/snapshot returns server-authoritative state and logout clears session', async () => {
+test('Access 5: Coach login rejects non-coach users, requires password + MFA before session issuance', async () => {
+  const prisma = db();
+  const coachEmail = 'coach_test@test.internal';
+  const clientEmail = 'imposter@test.internal';
+  const password = 'CorrectCoachPassword123!';
+  const pHash = await hashPassword(password);
+
+  // Upsert coach user
+  await prisma.user.upsert({
+    where: { email: coachEmail },
+    update: { passwordHash: pHash, role: 'COACH' },
+    create: { email: coachEmail, passwordHash: pHash, role: 'COACH' },
+  });
+
+  // Upsert client user with same password
+  await prisma.user.upsert({
+    where: { email: clientEmail },
+    update: { passwordHash: pHash, role: 'CLIENT' },
+    create: { email: clientEmail, passwordHash: pHash, role: 'CLIENT' },
+  });
+
+  // 1. Client attempts coach login -> Rejected with 401
+  const imposterReq = new Request(`${ORIGIN}/api/auth/coach/start`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: ORIGIN },
+    body: JSON.stringify({ email: clientEmail, password }),
+  });
+  const imposterRes = await coachStartPost(imposterReq);
+  assert.equal(imposterRes.status, 401, 'Non-coach role must be rejected on coach start');
+
+  // 2. Coach with wrong password -> Rejected with 401
+  const wrongPassReq = new Request(`${ORIGIN}/api/auth/coach/start`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: ORIGIN },
+    body: JSON.stringify({ email: coachEmail, password: 'WrongPassword' }),
+  });
+  const wrongPassRes = await coachStartPost(wrongPassReq);
+  assert.equal(wrongPassRes.status, 401, 'Wrong password must be rejected');
+
+  // 3. Coach with correct password -> Receives MFA challenge
+  await prisma.authChallenge.deleteMany({ where: { identifier: coachEmail } });
+  const startReq = new Request(`${ORIGIN}/api/auth/coach/start`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: ORIGIN },
+    body: JSON.stringify({ email: coachEmail, password }),
+  });
+  const startRes = await coachStartPost(startReq);
+  assert.equal(startRes.status, 200);
+  const startData = await startRes.json();
+  assert.equal(startData.nextPath, '/coach/verify');
+  const mfaCode = startData.devCode;
+  assert.ok(mfaCode, 'devCode for coach MFA must be generated');
+
+  // 4. Coach completes MFA verification
+  const verifyReq = new Request(`${ORIGIN}/api/auth/coach/verify`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: ORIGIN },
+    body: JSON.stringify({ email: coachEmail, code: mfaCode }),
+  });
+  const verifyRes = await coachVerifyPost(verifyReq);
+  assert.equal(verifyRes.status, 200);
+  const verifyData = await verifyRes.json();
+  assert.equal(verifyData.role, 'COACH');
+  assert.equal(verifyData.nextPath, '/coach');
+  assert.ok(verifyRes.headers.get('Set-Cookie')?.includes('ascend_session='));
+});
+
+test('Access 6: GET /api/account/snapshot returns server-authoritative state and logout clears session', async () => {
   const prisma = db();
   const email = 'access_client@test.internal';
 

@@ -147,6 +147,8 @@ test('A coach account cannot open a client session', async () => {
     assert.equal((await response.json()).devCode, undefined);
   }
   assert.equal((await post(register, { ...answers, email: COACH })).status, 200);
+  // A coach code can only be resent after the password step, so asking for one here must fail.
+  assert.equal((await post(resend, { email: COACH, type: 'COACH_MFA' })).status, 400);
   assert.equal((await post(resend, { email: COACH })).status, 200);
   assert.equal(await db().authChallenge.count({ where: { identifier: COACH } }), 0);
 });

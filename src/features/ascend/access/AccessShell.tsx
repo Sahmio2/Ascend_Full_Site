@@ -10,6 +10,7 @@ interface AccessShellProps {
   description: string;
   crumb?: string;
   hideSideArt?: boolean;
+  hideSteps?: boolean;
   accountOverview?: boolean;
 }
 
@@ -19,6 +20,7 @@ export default function AccessShell({
   description,
   crumb = "ACCOUNT ACCESS",
   hideSideArt = false,
+  hideSteps = false,
   accountOverview = false,
 }: AccessShellProps) {
   const [theme, setTheme] = useState<"light" | "dark">(accountOverview ? "dark" : "light");
@@ -92,23 +94,25 @@ export default function AccessShell({
               {children}
             </div>
 
-            <div className="access-art-bottom">
-              <strong>How ASCEND works</strong>
-              <div className="access-art-steps">
-                <div className="access-art-step">
-                  <b>01</b>
-                  <span>Register</span>
-                </div>
-                <div className="access-art-step">
-                  <b>02</b>
-                  <span>Get your plan</span>
-                </div>
-                <div className="access-art-step">
-                  <b>03</b>
-                  <span>Progress</span>
+            {!hideSteps && (
+              <div className="access-art-bottom">
+                <strong>How ASCEND works</strong>
+                <div className="access-art-steps">
+                  <div className="access-art-step">
+                    <b>01</b>
+                    <span>Register</span>
+                  </div>
+                  <div className="access-art-step">
+                    <b>02</b>
+                    <span>Get your plan</span>
+                  </div>
+                  <div className="access-art-step">
+                    <b>03</b>
+                    <span>Progress</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </main>
       )}

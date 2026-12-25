@@ -1,6 +1,6 @@
 # ASCEND
 
-The website for **ASCEND by Sahmi El**: the home page, sign-up and sign-in, membership payment, and the private five-stage assessment. Built with Next.js, React, TypeScript, Prisma and MySQL.
+The website for **ASCEND by Sahmi El**: the home page, sign-up and sign-in, membership payment, the private five-stage assessment, and Sahmi's page for reviewing it. Built with Next.js, React, TypeScript, Prisma and MySQL.
 
 ## Pages
 
@@ -13,8 +13,10 @@ The website for **ASCEND by Sahmi El**: the home page, sign-up and sign-in, memb
 | `/client/billing/callback` | Where Paystack returns after a payment |
 | `/waitlist` | Shown when coaching places are full |
 | `/assessment` | Five-stage assessment, open once the membership is paid and no hold applies |
+| `/coach/login`, `/coach/verify` | Coach sign-in by password and emailed code. No public page links to it |
+| `/coach`, `/coach/clients/[id]` | Clients, submitted assessments, and decisions on holds |
 
-The assessment questions, screens and safety rules are in `src/features/ascend/public-apply/assessment/assessmentData.ts`.
+The assessment questions and safety rules are in `src/features/ascend/public-apply/assessment/assessmentData.ts`.
 
 ## Run it
 
@@ -27,6 +29,8 @@ npm run db:setup              # shows the database changes
 npm run db:setup -- --apply   # makes them
 npm run dev                   # http://localhost:3000
 ```
+
+Create the coach account, or change its password, with `npm run coach:set -- coach@example.com`. It must be a different email address from any client account.
 
 Settings go in `.env`:
 
@@ -46,4 +50,4 @@ npm test          # needs the database
 npm run build
 ```
 
-The database still has tables for the client portal and Coach Studio, which were removed from the code. No page reads or writes them.
+The database still has tables for the client portal and the old Coach Studio, such as plans, meals and workouts, which were removed from the code.
