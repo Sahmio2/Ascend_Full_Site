@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ExampleWeek } from "../components/ExampleWeek";
 import { ThemeToggle } from "../components/ThemeToggle";
 import "@/styles/ascend-homepage-v2.css";
 
@@ -40,28 +41,29 @@ export default function Home() {
           <span
             style={{
               display: "block",
-              letterSpacing: ".16em",
+              letterSpacing: ".04em",
               fontFamily: "'DM Sans', sans-serif",
-              fontSize: "8px",
+              fontSize: "10px",
               fontWeight: 500,
               color: "var(--ascend-text-muted)",
               textAlign: "center",
             }}
           >
-            BY SAHMI EL
+            by Sahmi El
           </span>
         </Link>
         <nav id="primary-nav" className={menuOpen ? "nav-items is-open" : "nav-items"} aria-label="Primary">
-          <a href="#method" onClick={closeMenu}>The Method</a>
-          <a href="#included" onClick={closeMenu}>What You Get</a>
-          <a href="#coach" onClick={closeMenu}>Your Coach</a>
-          <a href="#how" onClick={closeMenu}>How It Works</a>
-          <Link className="nav-login" href="/login">Client Login</Link>
+          <a href="#week" onClick={closeMenu}>Example week</a>
+          <a href="#method" onClick={closeMenu}>The method</a>
+          <a href="#coach" onClick={closeMenu}>Your coach</a>
+          <a href="#included" onClick={closeMenu}>What you get</a>
+          <a href="#how" onClick={closeMenu}>How it works</a>
+          <Link className="nav-login" href="/login">Client login</Link>
           <ThemeToggle />
         </nav>
         <div className="nav-actions">
-          <Link href="/register" className="nav-cta" aria-label="Register for Coaching">
-            <span>Register<span className="nav-cta-long"> for Coaching</span></span> <span aria-hidden="true">↗</span>
+          <Link href="/register" className="nav-cta" aria-label="Register for coaching">
+            <span>Register<span className="nav-cta-long"> for coaching</span></span>
           </Link>
           <button
             type="button"
@@ -131,14 +133,14 @@ export default function Home() {
               href="/register"
               className="btn btn-dark"
             >
-              REGISTER FOR COACHING <span aria-hidden="true">↗</span>
+              Register for coaching
             </Link>
-            <a className="btn btn-outline" href="#method">
-              EXPLORE THE METHOD <span aria-hidden="true">↓</span>
+            <a className="btn btn-outline" href="#week">
+              See an example week
             </a>
           </div>
-          <p className="hero-cap" style={{ margin: "21px 0 0", fontSize: "12px", letterSpacing: ".045em", color: "var(--ascend-text-muted)" }}>
-            Founding coaching capacity: 10 active clients. Availability is checked during registration.
+          <p className="hero-cap" style={{ margin: "21px 0 0", fontSize: "14px", color: "var(--ascend-text-muted)" }}>
+            Sahmi coaches up to 10 clients at a time. We check for an open place when you register.
           </p>
         </div>
       </section>
@@ -147,12 +149,11 @@ export default function Home() {
       <section id="why" style={{ maxWidth: "1200px", margin: "0 auto", padding: "115px 32px 0" }}>
         <div className="intro-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "48px", alignItems: "start" }}>
           <div>
-            <div className="kicker">THE ASCEND SYSTEM</div>
             <h2 className="section-title" style={{ maxWidth: "630px" }}>
               Structure turns effort<br /><em>into form.</em>
             </h2>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "18px", paddingTop: "29px" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "18px", paddingTop: "22px" }}>
             <p style={{ margin: 0, fontSize: "20px", lineHeight: 1.55, color: "var(--ascend-text)" }}>
               Build a visibly stronger, better-shaped physique with a personalised training and nutrition system you can consistently follow.
             </p>
@@ -163,53 +164,64 @@ export default function Home() {
         </div>
       </section>
 
+      {/* EXAMPLE WEEK */}
+      <section id="week" style={{ maxWidth: "1200px", margin: "0 auto", padding: "115px 32px 0" }}>
+        <h2 className="section-title">Your week, your food, one plan.</h2>
+        <p className="section-lead">
+          Training goes on the days you can make. Meals start with what you already cook. Pick your days, then tap any day to look inside.
+        </p>
+        <ExampleWeek />
+      </section>
+
       {/* METHOD */}
       <section id="method" style={{ maxWidth: "1200px", margin: "0 auto", padding: "124px 32px 0" }}>
-        <div style={{ maxWidth: "680px", display: "flex", flexDirection: "column", gap: "14px" }}>
-          <div className="kicker">01 / THE METHOD</div>
-          <h2 className="section-title">Three phases. One direction.</h2>
-          <div className="method-lockup" style={{ margin: "0 0 4px", fontFamily: "'Cinzel', serif", fontSize: "11px", letterSpacing: ".19em", color: "var(--ascend-link)" }}>
-            TAME THE FLESH <span style={{ color: "var(--ascend-divider)" }}>·</span> FORGE THE FORM <span style={{ color: "var(--ascend-divider)" }}>·</span> ASCEND
-          </div>
-          <p style={{ margin: 0, color: "var(--ascend-text-muted)" }}>
-            Your plan evolves with the evidence—not with an arbitrary 30-day transformation promise. Each phase builds on what came before.
-          </p>
-        </div>
+        <h2 className="section-title">Three phases. One direction.</h2>
+        <p className="method-lockup">Tame the Flesh. Forge the Form. Ascend.</p>
+        <p className="section-lead">
+          Your plan changes with your results. There is no 30-day transformation promise, and each phase builds on the one before.
+        </p>
         <div className="phases-triptych">
           <article className="phase-card">
             <span className="phase-numeral" aria-hidden="true">I</span>
-            <div className="phase-label">PHASE I</div>
             <h3 className="phase-heading">Taming the Flesh</h3>
             <p className="phase-description">
               Build control through consistent habits, not punishment. Learn the movements and find a routine you can repeat.
             </p>
-            <span className="phase-script-watermark" aria-hidden="true">Tame</span>
           </article>
 
           <article className="phase-card">
             <span className="phase-numeral" aria-hidden="true">II</span>
-            <div className="phase-label">PHASE II</div>
             <h3 className="phase-heading">Forging the Form</h3>
             <p className="phase-description">
-              Turn disciplined action into visible structure through purposeful training, practical nutrition and measurable progression.
+              Add weight and reps steadily. Your training and meals start to show in your shape and strength.
             </p>
-            <span className="phase-script-watermark" aria-hidden="true">Forge</span>
           </article>
 
-          <article className="phase-card active">
+          <article className="phase-card">
             <span className="phase-numeral" aria-hidden="true">III</span>
-            <div className="phase-label">PHASE III</div>
             <h3 className="phase-heading">Ascension</h3>
             <p className="phase-description">
-              Refine the details. Train with precision, manage fatigue intelligently and build the autonomy to sustain what you earn.
+              Refine the details. Train with precision, manage fatigue and learn to keep what you have built.
             </p>
-            <span className="phase-script-watermark" aria-hidden="true">Ascend</span>
           </article>
         </div>
       </section>
 
+      {/* COACH */}
+      <section id="coach" className="coach-grid" style={{ maxWidth: "1200px", margin: "0 auto", padding: "124px 32px 115px" }}>
+        <h2 className="coach-name">Sahmi El</h2>
+        <div>
+          <p className="coach-lead">
+            Your coach, working with a deliberately small client group so every programme fits a real life.
+          </p>
+          <p className="coach-copy">
+            Sahmi reads your assessment, personally approves your training and nutrition, and uses your progress to decide what to keep, adjust or push. AI may help organise information, but it never approves your plan.
+          </p>
+        </div>
+      </section>
+
       {/* WHAT YOU GET + WHO IT IS FOR (Inverted contrast band) */}
-      <section id="included" style={{ marginTop: "126px", background: "#0B0B0A", color: "#F4EFE3" }}>
+      <section id="included" style={{ background: "#0B0B0A", color: "#F4EFE3" }}>
         <div
           className="included-grid"
           style={{
@@ -223,34 +235,29 @@ export default function Home() {
           }}
         >
           <div>
-            <div className="kicker light-kicker">02 / WHAT YOU GET</div>
             <h2 className="section-title section-title-light" style={{ marginTop: "18px" }}>
-              One plan.<br /><em>One coach behind it.</em>
+              What you get
             </h2>
             <div className="feature-list">
               <div className="feature">
-                <span className="feature-num">01</span>
                 <div>
                   <strong>A personal training plan</strong>
                   <span>Built around your goal, your week and the equipment you can actually use.</span>
                 </div>
               </div>
               <div className="feature">
-                <span className="feature-num">02</span>
                 <div>
                   <strong>Nigerian meal guidance</strong>
                   <span>Foods you already buy and cook, with portions and swaps in grams.</span>
                 </div>
               </div>
               <div className="feature">
-                <span className="feature-num">03</span>
                 <div>
                   <strong>Two personal reviews a month</strong>
                   <span>Sahmi looks at your progress at the midpoint and at renewal, then adjusts your plan when needed.</span>
                 </div>
               </div>
               <div className="feature">
-                <span className="feature-num">04</span>
                 <div>
                   <strong>A plan reviewed by a person</strong>
                   <span>Sahmi reviews your assessment and delivers your programme within five business days of a complete submission.</span>
@@ -259,8 +266,7 @@ export default function Home() {
             </div>
           </div>
           <div className="fit-card">
-            <div className="kicker light-kicker">WHO IT&apos;S FOR</div>
-            <h3>ASCEND is for you if</h3>
+            <h3>ASCEND is for you if:</h3>
             <ul>
               <li>You&apos;re new to the gym, or you&apos;ve started and stopped before.</li>
               <li>You want a better physique but don&apos;t have a clear plan.</li>
@@ -272,101 +278,35 @@ export default function Home() {
         </div>
       </section>
 
-      {/* NUTRITION */}
-      <section id="nutrition" style={{ maxWidth: "1200px", margin: "0 auto", padding: "124px 32px 0" }}>
-        <div className="nutrition-grid" style={{ display: "grid", gridTemplateColumns: ".95fr 1.05fr", gap: "80px", alignItems: "start" }}>
-          <div>
-            <div className="kicker">03 / BUILT FOR YOUR REAL LIFE</div>
-            <h2 className="section-title">
-              Nigerian food.<br /><em>Actual structure.</em>
-            </h2>
-          </div>
-          <div style={{ paddingTop: "30px" }}>
-            <p style={{ fontSize: "19px", color: "var(--ascend-text)", lineHeight: 1.6, margin: "0 0 17px" }}>
-              Your meal plan should work with the food you eat—not ask you to live on unfamiliar recipes.
-            </p>
-            <p style={{ margin: 0, color: "var(--ascend-text-muted)", lineHeight: 1.8 }}>
-              ASCEND builds practical meal plans around familiar Nigerian foods, availability and realistic budgets. Every prescribed portion and approved swap is specified in grams, with its preparation state clearly labelled.
-            </p>
-            <div className="nutrition-tags">
-              <span>Practical protein sources</span>
-              <span>Approved food swaps</span>
-              <span>Gram-based portions</span>
-              <span>Flexible tracking detail</span>
-            </div>
-            <p className="tiny-note">
-              Simple, Structured and Precision are coaching methods—not paid tiers. Sahmi confirms the appropriate tracking approach for each client.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* COACH */}
-      <section
-        id="coach"
-        className="coach-grid"
-        style={{
-          maxWidth: "1200px",
-          margin: "0 auto",
-          padding: "124px 32px 0",
-          display: "grid",
-          gridTemplateColumns: ".8fr 1.2fr",
-          gap: "70px",
-          alignItems: "center",
-        }}
-      >
-        <div className="coach-visual" aria-label="Sahmi El founder portrait area">
-          <div className="coach-monogram">SE</div>
-          <div className="coach-visual-meta">
-            FOUNDER &amp; COACH <span>·</span> ASCEND BY SAHMI EL
-          </div>
-        </div>
-        <div>
-          <div className="kicker">04 / YOUR COACH</div>
-          <h2 className="section-title">Sahmi El</h2>
-          <p style={{ margin: "0 0 14px", color: "var(--ascend-text)", fontSize: "20px", lineHeight: 1.6 }}>
-            One coach. A deliberately small client group. A programme built around your actual life.
-          </p>
-          <p style={{ margin: 0, color: "var(--ascend-text-muted)", lineHeight: 1.8 }}>
-            Sahmi reviews your assessment, personally approves your training and nutrition programme, and uses your progress to decide what to maintain, adjust or progress. AI may help organise information, but it does not independently approve your plan.
-          </p>
-          <div className="coach-meta">
-            <span>2 personal reviews / billing month</span>
-            <span>10 founding-client capacity</span>
-          </div>
-        </div>
-      </section>
-
       {/* HOW COACHING WORKS */}
       <section id="how" style={{ maxWidth: "1200px", margin: "0 auto", padding: "124px 32px 0" }}>
-        <div className="kicker">05 / HOW IT WORKS</div>
         <h2 className="section-title" style={{ maxWidth: "760px" }}>
-          Start with clarity.<br /><em>Keep moving with support.</em>
+          How it works
         </h2>
         <div className="steps-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: "20px", marginTop: "45px" }}>
           <div className="step">
             <span className="step-index">01</span>
             <h3>Register once</h3>
-            <p>Answer ten short, goal-first questions. Registration is not a separate coaching application.</p>
+            <p>Answer ten short questions about your goal, your week and your health.</p>
           </div>
           <div className="step">
             <span className="step-index">02</span>
             <h3>Choose your membership</h3>
-            <p>If the practical safety, readiness and capacity checks allow it, you&apos;ll see the recurring offer and payment details.</p>
+            <p>If you&apos;re ready to start and there&apos;s a place, you&apos;ll see the monthly price and pay securely.</p>
           </div>
           <div className="step">
             <span className="step-index">03</span>
             <h3>Build your foundation</h3>
-            <p>Complete your private five-stage assessment. Sahmi reviews and delivers your plan within five business days of a complete submission.</p>
+            <p>Complete your private five-stage assessment. Sahmi delivers your plan within five business days of a complete submission.</p>
           </div>
           <div className="step">
             <span className="step-index">04</span>
             <h3>Train. Review. Adjust.</h3>
-            <p>Follow your plan week by week. Sahmi personally reviews your progress twice per billing month and adjusts the plan when needed.</p>
+            <p>Follow your plan week by week. Sahmi reviews your progress twice a month and adjusts the plan when needed.</p>
           </div>
         </div>
         <div className="how-note">
-          Coaching is limited to 10 active founding clients, with up to three new onboardings each week. If capacity is full, a separate opt-in waitlist may be offered. Safety and guardian requirements can delay coaching activation.
+          Up to three new clients start each week. If every place is taken, you can choose to join a waitlist. Health or guardian checks can delay your start.
         </div>
       </section>
 
@@ -385,12 +325,11 @@ export default function Home() {
           }}
         >
           <div>
-            <div className="kicker">06 / BEGIN WITH STRUCTURE</div>
             <h2 className="section-title" style={{ marginBottom: "18px" }}>
-              Ready to build<br /><em>with direction?</em>
+              Ready to start?
             </h2>
             <p style={{ margin: 0, maxWidth: "630px", color: "var(--ascend-text-muted)" }}>
-              Register for coaching with a short, one-time questionnaire. Eligible adults can review membership details immediately afterwards; if a place isn&apos;t available, you can choose whether to join the waitlist.
+              Ten short questions, once. If there&apos;s a place for you, you&apos;ll see the membership details straight after.
             </p>
           </div>
           <div className="final-cta-action">
@@ -398,10 +337,10 @@ export default function Home() {
               href="/register"
               className="btn btn-dark"
             >
-              REGISTER FOR COACHING <span aria-hidden="true">↗</span>
+              Register for coaching
             </Link>
-            <p style={{ margin: "14px 0 0", fontSize: "12px", color: "var(--ascend-text-muted)" }}>
-              Age and safety safeguards apply. No payment is taken during the registration questions.
+            <p style={{ margin: "14px 0 0", fontSize: "14px", color: "var(--ascend-text-muted)" }}>
+              You won&apos;t be asked to pay while answering the questions.
             </p>
           </div>
         </div>
@@ -426,7 +365,7 @@ export default function Home() {
         <div style={{ fontFamily: "'Cinzel', serif", letterSpacing: ".17em", color: "var(--ascend-link)" }}>
           ASCEND BY SAHMI EL
         </div>
-        <div>Personalised online physique coaching · Nigeria-first</div>
+        <div>Online physique coaching, made for Nigeria</div>
         <div>Training guidance is not medical care.</div>
       </footer>
     </div>
