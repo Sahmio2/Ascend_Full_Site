@@ -122,9 +122,9 @@ export async function AddFoodPage({ client, search }: Props) {
       {meal ? "What did you eat?" : "Add food"}</Title>
     <div className="ac-detail">
       <FoodForm date={data.day} known={known} back={back} meal={meal?.kind && { type: meal.kind, name: meal.name }} />
-      <ul className="ac-rows ac-later" aria-label="Not available yet">
-        <li className="ac-row"><span className="ac-tile"><PortalIcon name="camera" /></span><span><strong>Snap meal</strong><small>Not available yet</small></span></li>
-        <li className="ac-row"><span className="ac-tile"><PortalIcon name="barcode" /></span><span><strong>Scan barcode</strong><small>Not available yet</small></span></li>
+      <ul className="ac-rows ac-later" aria-label="Coming soon">
+        <li className="ac-row"><span className="ac-tile"><PortalIcon name="camera" /></span><span><strong>Snap meal</strong><small>Coming soon</small></span></li>
+        <li className="ac-row"><span className="ac-tile"><PortalIcon name="barcode" /></span><span><strong>Scan barcode</strong><small>Coming soon</small></span></li>
       </ul>
     </div>
   </>;
