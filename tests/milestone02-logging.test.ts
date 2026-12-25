@@ -393,6 +393,7 @@ test('M2-T10: Preservation of historical records after Sahmi publishes a new pro
   const prisma = db();
   const coach = await prisma.user.upsert({ where: { email: 'coach_m2_t10@test.internal' }, update: { role: 'COACH' }, create: { email: 'coach_m2_t10@test.internal', role: 'COACH' } });
   const client = await prisma.user.upsert({ where: { email: 'client_m2_t10@test.internal' }, update: { role: 'CLIENT' }, create: { email: 'client_m2_t10@test.internal', role: 'CLIENT' } });
+  await prisma.clientAssessment.upsert({ where: { userId: client.id }, update: { status: 'SUBMITTED' }, create: { userId: client.id, status: 'SUBMITTED' } });
 
   const coachSession = await issueUserSession(coach.id);
   const clientSession = await issueUserSession(client.id);

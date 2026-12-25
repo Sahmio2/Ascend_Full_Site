@@ -5,6 +5,7 @@ import ClearableSearchInput from "@/components/ClearableSearchInput";
 import HoldReviewPanel, { type CoachHold } from "./HoldReviewPanel";
 import MealLogsPanel from "./MealLogsPanel";
 import WorkoutReportsPanel from "./WorkoutReportsPanel";
+import { mealsFrom } from "../portal/screens/plan-data";
 import "@/styles/ascend-coach-studio.css";
 
 // SVG icon library from prototype
@@ -128,6 +129,14 @@ export interface TrainingItem {
   swap: string;
 }
 
+interface PlanVersion {
+  id: string;
+  version: string;
+  isPublished: boolean;
+  publishedAt: string | null;
+  createdAt: string;
+}
+
 export interface NutritionItem {
   meal: string;
   food: string;
@@ -159,6 +168,8 @@ const INITIAL_MESSAGES: MessageRecord[] = [
   { id: "zara", client: "zara", priority: false, subject: "Question about meal timing", when: "Yesterday · 18:10", body: "If my lunch is delayed, should I still record it under lunch?", reply: "", status: "At next review" },
   { id: "femi", client: "femi", priority: false, subject: "Progress photo question", when: "11 Nov · 09:20", body: "Is a progress picture compulsory each month?", reply: "", status: "At next review" },
 ];
+
+const isExample = (id: string) => INITIAL_CLIENTS.some((client) => client.id === id);
 
 const INITIAL_TRAINING: TrainingItem[] = [
   { name: "Leg Press", sets: "3", reps: "8–12", rest: "120 s", swap: "Goblet Squat" },
@@ -258,6 +269,14 @@ export default function CoachStudio({
   const [planDraftDirty, setPlanDraftDirty] = useState(false);
   const [planApproved, setPlanApproved] = useState(false);
   const [planVersion, setPlanVersion] = useState("Draft v1");
+  /** The version the client sees now, which stays live while a draft is edited. */
+  const [activeVersion, setActiveVersion] = useState<string | null>(null);
+  const [draftSaved, setDraftSaved] = useState(false);
+  const [planHistory, setPlanHistory] = useState<PlanVersion[]>([]);
+  /** Whose plan is on screen. Nothing can be edited, saved or published until it matches the chosen client. */
+  const [planClient, setPlanClient] = useState<string | null>("tunde");
+  const [planLoadFailed, setPlanLoadFailed] = useState(false);
+  const [planReload, setPlanReload] = useState(0);
   const [training, setTraining] = useState<TrainingItem[]>(INITIAL_TRAINING);
   const [nutrition, setNutrition] = useState<NutritionItem[]>(INITIAL_NUTRITION);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -340,42 +359,70 @@ export default function CoachStudio({
     };
   }, [assess]);
 
-  // Fetch real programme draft when programme selection changes
+  // Load the chosen client's plan. A saved draft comes first, because that is the work in progress.
   useEffect(() => {
     if (!programme) return;
+    let cancelled = false;
+    setPlanClient(null);
+    setPlanLoadFailed(false);
+    setPlanEdit(false);
+    setPlanDraftDirty(false);
+    if (isExample(programme)) {
+      setPlanApproved(false);
+      setPlanVersion("Draft v1");
+      setActiveVersion(null);
+      setDraftSaved(false);
+      setPlanHistory([]);
+      setTraining(INITIAL_TRAINING);
+      setNutrition(INITIAL_NUTRITION);
+      setPlanClient(programme);
+      return;
+    }
     async function loadProgramme() {
       try {
         const res = await fetch(`/api/coach/programmes/${programme}`);
-        if (!res.ok) return;
         const data = await res.json();
-        if (data.ok) {
-          if (data.publishedPlan) {
-            setPlanApproved(true);
-            setPlanVersion(data.publishedPlan.version);
-            if (Array.isArray(data.publishedPlan.trainingJson) && data.publishedPlan.trainingJson.length > 0) {
-              setTraining(data.publishedPlan.trainingJson);
-            }
-            if (Array.isArray(data.publishedPlan.nutritionJson) && data.publishedPlan.nutritionJson.length > 0) {
-              setNutrition(data.publishedPlan.nutritionJson);
-            }
-          } else {
-            setPlanApproved(false);
-            setPlanVersion(data.draft?.version || "Draft v1");
-            if (Array.isArray(data.draft?.training) && data.draft.training.length > 0) {
-              setTraining(data.draft.training);
-            }
-            if (Array.isArray(data.draft?.nutrition) && data.draft.nutrition.length > 0) {
-              setNutrition(data.draft.nutrition);
-            }
-          }
-          if (data.draft?.coachNotes) {
-            setCoachNotes((prev) => ({ ...prev, [programme]: data.draft.coachNotes }));
-          }
-        }
-      } catch {}
+        if (cancelled) return;
+        if (!res.ok || !data.ok) throw new Error("Plan not loaded");
+        const showActive = Boolean(data.publishedPlan && !data.draft.id);
+        setPlanApproved(showActive);
+        setPlanVersion(showActive ? data.publishedPlan.version : data.draft.version);
+        setActiveVersion(data.publishedPlan?.version ?? null);
+        setDraftSaved(Boolean(data.draft.id));
+        setPlanHistory(data.history);
+        setTraining(showActive ? data.publishedPlan.trainingJson : data.draft.training);
+        setNutrition(showActive ? data.publishedPlan.nutritionJson : data.draft.nutrition);
+        if (data.draft.coachNotes) setCoachNotes((prev) => ({ ...prev, [programme]: data.draft.coachNotes }));
+        setPlanClient(programme);
+      } catch {
+        if (!cancelled) setPlanLoadFailed(true);
+      }
     }
     loadProgramme();
-  }, [programme]);
+    return () => {
+      cancelled = true;
+    };
+  }, [programme, planReload]);
+
+  const planBusy = isSavingDraft || isPublishing;
+  const editTraining = (index: number, values: Partial<TrainingItem>) => {
+    setTraining(training.map((item, i) => i === index ? { ...item, ...values } : item));
+    setPlanDraftDirty(true);
+  };
+  const editNutrition = (index: number, values: Partial<NutritionItem>) => {
+    setNutrition(nutrition.map((item, i) => i === index ? { ...item, ...values } : item));
+    setPlanDraftDirty(true);
+  };
+
+  /** Opens a client's plan, unless that would drop unsaved edits or interrupt a save. */
+  const chooseProgramme = (id: string) => {
+    if (id === programme) return true;
+    if (planBusy) return false;
+    if (planDraftDirty && !window.confirm(`Leave without saving the changes to ${getClient(programme).name}’s plan?`)) return false;
+    setProgramme(id);
+    setProgramTab("training");
+    return true;
+  };
 
   // Fetch real client activity records (workouts, sets, meals, swaps)
   useEffect(() => {
@@ -489,12 +536,6 @@ export default function CoachStudio({
   const handleResetData = () => {
     setCoachNotes({ amara: "", tunde: "" });
     setDocumentRequested(false);
-    setPlanApproved(false);
-    setPlanVersion("Draft v1");
-    setPlanEdit(false);
-    setPlanDraftDirty(false);
-    setTraining(INITIAL_TRAINING);
-    setNutrition(INITIAL_NUTRITION);
     setReviewSaved(false);
     setReviewDraft("");
     setMessages(INITIAL_MESSAGES);
@@ -503,45 +544,39 @@ export default function CoachStudio({
   };
 
   const handleSaveDraft = async () => {
+    if (planClient !== programme || isExample(programme)) return;
     setIsSavingDraft(true);
     try {
       const res = await fetch(`/api/coach/programmes/${programme}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          version: planVersion.startsWith("Draft") ? planVersion.replace(" (demo)", "") : "Draft v1",
+          version: planVersion,
           training,
           nutrition,
           coachNotes: coachNotes[programme] || "",
         }),
       });
-      const data = await res.json();
-      if (res.ok && data.ok) {
-        setPlanDraftDirty(false);
-        setPlanEdit(false);
-        showToast("Draft saved successfully · not visible to client");
-        fetchClients();
-      } else {
-        showToast(data.error || "Failed to save draft");
-      }
-    } catch {
+      if (!res.ok) throw new Error("Draft not saved");
+      setDraftSaved(true);
       setPlanDraftDirty(false);
       setPlanEdit(false);
-      showToast("Draft saved locally in demo");
+      showToast("Draft saved. The client can't see it until you publish.");
+      fetchClients();
+    } catch {
+      showToast("The draft wasn't saved. Your changes are still here, so try again.");
     } finally {
       setIsSavingDraft(false);
     }
   };
 
   const handlePublishPlan = async () => {
+    if (planClient !== programme || isExample(programme)) return;
     setIsPublishing(true);
     try {
       const res = await fetch(`/api/coach/programmes/${programme}/publish`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Origin: typeof window !== "undefined" ? window.location.origin : "",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           checksConfirmed: publishChecks,
           training,
@@ -549,23 +584,23 @@ export default function CoachStudio({
           coachNotes: coachNotes[programme] || "",
         }),
       });
-      const data = await res.json();
-      if (res.ok && data.ok) {
-        setPlanVersion(data.programme.version);
-        setPlanApproved(true);
-        setPlanEdit(false);
-        setModal(null);
-        showToast(`Programme published: ${data.programme.version} is now active for client`);
-        fetchClients();
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.ok) {
+        showToast(`${data.programme.version} is published. ${getClient(programme).name} can see it now.`);
       } else {
-        showToast(data.error || "Failed to publish programme");
+        const code = data?.error;
+        showToast(code === "ASSESSMENT_NOT_SUBMITTED" ? "Not published. This client hasn't submitted their assessment."
+          : code === "SAFETY_HOLD_ACTIVE" || code === "AGE_HOLD_ACTIVE" ? "Not published. This client is on hold."
+          : "Not published. Check the plan and try again.");
       }
-    } catch {
-      setPlanVersion("Active v1 (demo)");
-      setPlanApproved(true);
-      setPlanEdit(false);
       setModal(null);
-      showToast("Publication simulated only · no real plan changed");
+      setPlanReload((count) => count + 1);
+      fetchClients();
+    } catch {
+      // The reply was lost, so the plan may be live. Reloading shows which version is.
+      setModal(null);
+      setPlanReload((count) => count + 1);
+      showToast("The connection dropped. Check the version shown here before you publish again.");
     } finally {
       setIsPublishing(false);
     }
@@ -929,7 +964,7 @@ export default function CoachStudio({
                             className="queue-action"
                             onClick={() => {
                               if (item.target === "reviews") setReview(item.client);
-                              if (item.target === "programmes") setProgramme(item.client);
+                              if (item.target === "programmes" && !chooseProgramme(item.client)) return;
                               setPage(item.target as PageKey);
                             }}
                           >
@@ -1366,7 +1401,7 @@ export default function CoachStudio({
                             showToast("Safety hold remains active");
                             return;
                           }
-                          setProgramme(assess);
+                          if (!chooseProgramme(assess)) return;
                           setPage("programmes");
                         }}
                       >
@@ -1383,6 +1418,11 @@ export default function CoachStudio({
           {page === "programmes" && (() => {
             const currentClient = getClient(programme);
             const isBlocked = currentClient.holds ? currentClient.holds.some((hold) => hold.kind !== "setup") : programme === "amara";
+            const example = isExample(programme);
+            const planReady = planClient === programme;
+            const canEdit = planReady && planEdit && !planApproved && !isBlocked && !planBusy;
+            const submitted = ["SUBMITTED", "APPROVED"].includes(currentClient.assessmentStatus ?? "");
+            const canPublish = planReady && !example && !isBlocked && !planApproved && draftSaved && !planDraftDirty && submitted && !planBusy;
 
             return (
               <>
@@ -1425,9 +1465,7 @@ export default function CoachStudio({
                               key={clientItem.id}
                               className={`mini-row ${programme === clientItem.id ? "selected" : ""}`}
                               onClick={() => {
-                                setProgramme(clientItem.id);
-                                setProgramTab("training");
-                                setPlanEdit(false);
+                                chooseProgramme(clientItem.id);
                               }}
                             >
                               <span className={`avatar ${clientItem.variant}`}>{clientItem.short}</span>
@@ -1477,9 +1515,15 @@ export default function CoachStudio({
                           <div className="panel-sub">
                             {isBlocked
                               ? "No active plan · safety hold"
-                              : programme === "tunde"
-                              ? `${planVersion} · created 12 Nov`
-                              : "Active v2 · prior version preserved"}
+                              : example
+                              ? "Example client"
+                              : !planReady
+                              ? "Plan not loaded"
+                              : !activeVersion
+                              ? "No active plan yet"
+                              : planApproved
+                              ? "The client sees this version"
+                              : `The client still sees ${activeVersion}`}
                           </div>
                         </div>
                       </div>
@@ -1487,14 +1531,12 @@ export default function CoachStudio({
                         className={`tag ${
                           isBlocked
                             ? "red"
-                            : programme === "tunde"
-                            ? planApproved
-                              ? "green"
-                              : "amber"
-                            : "green"
+                            : planReady && planApproved
+                            ? "green"
+                            : "amber"
                         }`}
                       >
-                        {isBlocked ? "Safety hold" : programme === "tunde" ? planVersion : "Active"}
+                        {isBlocked ? currentClient.holds?.find((hold) => hold.kind !== "setup")?.label ?? "Safety hold" : planReady ? planVersion : "Loading"}
                       </span>
                     </div>
 
@@ -1534,12 +1576,19 @@ export default function CoachStudio({
                           Open assessment <SvgIcon name="arrow" />
                         </button>
                       </div>
+                    ) : !planReady ? (
+                      <div className="section" role="status">
+                        {planLoadFailed ? <>
+                          <p>This plan couldn&apos;t be loaded.</p>
+                          <button className="btn" onClick={() => setPlanReload((count) => count + 1)}>Try again</button>
+                        </> : "Loading plan…"}
+                      </div>
                     ) : programTab === "training" ? (
                       <div className="section">
                         <div className="summary-line">
-                          <strong>Full Body A · 3 days/week</strong>
-                          <span className={`tag ${programme === "tunde" ? (planApproved ? "green" : "amber") : "green"}`}>
-                            {programme === "tunde" ? (planApproved ? "Active" : "Draft") : "Active"}
+                          <strong>{example ? "Full Body A · 3 days/week" : "Training"}</strong>
+                          <span className={`tag ${planApproved ? "green" : "amber"}`}>
+                            {planApproved ? "Active" : "Draft"}
                           </span>
                         </div>
                         <div className="editor-row">
@@ -1549,7 +1598,6 @@ export default function CoachStudio({
                           <div className="editor-head">REST</div>
                         </div>
                         {training.map((item, idx) => {
-                          const isEditable = planEdit && !planApproved && !isBlocked;
                           return (
                             <div key={idx} className="editor-row">
                               <div className="editor-label">
@@ -1559,38 +1607,23 @@ export default function CoachStudio({
                               <input
                                 className="small-field"
                                 aria-label={`${item.name} sets`}
-                                value={item.sets}
-                                disabled={!isEditable}
-                                onChange={(e) => {
-                                  const updated = [...training];
-                                  updated[idx].sets = e.target.value;
-                                  setTraining(updated);
-                                  setPlanDraftDirty(true);
-                                }}
+                                value={item.sets ?? ""}
+                                disabled={!canEdit}
+                                onChange={(e) => editTraining(idx, { sets: e.target.value })}
                               />
                               <input
                                 className="small-field"
                                 aria-label={`${item.name} reps`}
-                                value={item.reps}
-                                disabled={!isEditable}
-                                onChange={(e) => {
-                                  const updated = [...training];
-                                  updated[idx].reps = e.target.value;
-                                  setTraining(updated);
-                                  setPlanDraftDirty(true);
-                                }}
+                                value={item.reps ?? ""}
+                                disabled={!canEdit}
+                                onChange={(e) => editTraining(idx, { reps: e.target.value })}
                               />
                               <input
                                 className="small-field"
                                 aria-label={`${item.name} rest`}
-                                value={item.rest}
-                                disabled={!isEditable}
-                                onChange={(e) => {
-                                  const updated = [...training];
-                                  updated[idx].rest = e.target.value;
-                                  setTraining(updated);
-                                  setPlanDraftDirty(true);
-                                }}
+                                value={item.rest ?? ""}
+                                disabled={!canEdit}
+                                onChange={(e) => editTraining(idx, { rest: e.target.value })}
                               />
                             </div>
                           );
@@ -1614,24 +1647,19 @@ export default function CoachStudio({
                           <div className="editor-head">SECOND ITEM</div>
                         </div>
                         {nutrition.map((item, idx) => {
-                          const isEditable = planEdit && !planApproved && !isBlocked;
                           return (
                             <div key={idx} className="editor-row" style={{ gridTemplateColumns: "90px minmax(120px,1fr) 85px minmax(110px,1fr)" }}>
                               <div className="editor-label">{item.meal}</div>
                               <div className="editor-label">{item.food}</div>
                               <input
                                 className="small-field"
+                                aria-label={`${item.meal} amount`}
                                 value={item.amount ?? ""}
-                                disabled={!isEditable}
-                                onChange={(e) => {
-                                  const updated = [...nutrition];
-                                  updated[idx].amount = e.target.value;
-                                  setNutrition(updated);
-                                  setPlanDraftDirty(true);
-                                }}
+                                disabled={!canEdit}
+                                onChange={(e) => editNutrition(idx, { amount: e.target.value })}
                               />
                               <div className="editor-label" style={{ fontWeight: 500 }}>{item.other}</div>
-                              {(isEditable || item.steps) && <label className="input-label" style={{ gridColumn: "1 / -1", margin: 0 }}>
+                              {(canEdit || item.steps) && <label className="input-label" style={{ gridColumn: "1 / -1", margin: 0 }}>
                                 How to prepare it
                                 <textarea
                                   className="text-field"
@@ -1640,33 +1668,33 @@ export default function CoachStudio({
                                   placeholder="Write one step on each line. The client sees them numbered, below the foods."
                                   maxLength={3000}
                                   value={item.steps ?? ""}
-                                  disabled={!isEditable}
-                                  onChange={(e) => {
-                                    const steps = e.target.value;
-                                    setNutrition(nutrition.map((entry, i) => i === idx ? { ...entry, steps } : entry));
-                                    setPlanDraftDirty(true);
-                                  }}
+                                  disabled={!canEdit}
+                                  onChange={(e) => editNutrition(idx, { steps: e.target.value })}
                                 />
                               </label>}
                             </div>
                           );
                         })}
-                        <div className="rule" />
-                        <div className="info-banner warn">
+                        {(example || (!activeVersion && !draftSaved)) && <div className="info-banner warn" style={{ marginTop: "16px" }}>
                           <SvgIcon name="info" />
                           <div>
-                            <strong>Example foods only.</strong> Gram quantities and recipes in this demo have no verified nutritional calculation. Production publishing requires traceable source values, preparation state, recipe yield and approved swaps.
+                            <strong>Starter plan.</strong> These foods and amounts are examples, not worked out for this client. Check every one before you publish.
                           </div>
-                        </div>
+                        </div>}
                       </div>
                     ) : (
                       <div className="section">
                         <div className="timeline">
-                          {[
+                          {(!example ? planHistory.map((item) => [
+                            item.version,
+                            item.isPublished ? "Active. The client sees this version."
+                              : item.publishedAt ? `Replaced. Published ${new Date(item.publishedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.`
+                              : "Draft. The client can't see it.",
+                          ]) : [
                             ["Draft v1", "Training and nutrition draft · not visible to client"],
                             ["Active", "Only one Active training plan and one Active nutrition plan are permitted"],
                             ["Superseded", "Prior plans and connected logs remain unmodified"],
-                          ].map(([a, b], idx) => (
+                          ]).map(([a, b], idx) => (
                             <div key={idx} className="timeline-item">
                               <span className="timeline-dot" />
                               <div>
@@ -1683,24 +1711,33 @@ export default function CoachStudio({
                       <span className="audit-note">
                         {isBlocked
                           ? "Programme activation held · safety review required"
+                          : example
+                          ? "Example client. This plan can't be saved or published."
+                          : !planReady
+                          ? ""
                           : planDraftDirty
-                          ? "Unsaved draft edits"
+                          ? "Save the draft before you publish"
                           : planApproved
-                          ? "Active programme published · client can view"
-                          : "Coach review required before publish"}
+                          ? "Published. The client can see this plan."
+                          : !draftSaved
+                          ? "Edit and save this plan as a draft first"
+                          : !submitted
+                          ? "Publishing opens when the client submits their assessment"
+                          : "Draft saved. Ready for your review."}
                       </span>
 
-                      {!planApproved && !isBlocked && programTab !== "versions" && (
+                      {planReady && !example && !planApproved && !isBlocked && programTab !== "versions" && (
                         <>
                           <button
                             className="btn"
+                            disabled={planBusy}
                             onClick={() => setPlanEdit(!planEdit)}
                           >
                             <SvgIcon name="edit" /> {planEdit ? "Stop editing" : "Edit draft"}
                           </button>
                           <button
                             className="btn"
-                            disabled={isSavingDraft}
+                            disabled={planBusy}
                             onClick={handleSaveDraft}
                           >
                             {isSavingDraft ? "Saving..." : "Save draft"}
@@ -1708,16 +1745,16 @@ export default function CoachStudio({
                         </>
                       )}
 
-                      {planApproved && !isBlocked && (
+                      {planReady && !example && planApproved && !isBlocked && (
                         <button
                           className="btn"
                           onClick={() => {
                             setPlanApproved(false);
-                            const nextV = `Draft v${parseInt(planVersion.replace(/\D/g, "") || "1", 10) + 1}`;
+                            const nextV = `Draft v${planHistory.length + 1}`;
                             setPlanVersion(nextV);
                             setPlanEdit(true);
                             setPlanDraftDirty(true);
-                            showToast(`New revision created: ${nextV}; previous Active version is preserved`);
+                            showToast(`${nextV} started. The client keeps ${planVersion} until you publish.`);
                           }}
                         >
                           New revision draft
@@ -1726,12 +1763,8 @@ export default function CoachStudio({
 
                       <button
                         className="btn primary"
-                        disabled={programme !== "tunde" || planApproved}
+                        disabled={!canPublish}
                         onClick={() => {
-                          if (programme !== "tunde" || planApproved) {
-                            showToast("Cannot publish this programme in the demo");
-                            return;
-                          }
                           setPublishChecks([false, false, false]);
                           setModal("publish");
                         }}
@@ -2339,7 +2372,7 @@ export default function CoachStudio({
                   <button
                     className="btn"
                     onClick={() => {
-                      setProgramme(c.id);
+                      if (!chooseProgramme(c.id)) return;
                       setProgramTab("training");
                       setClientDrawer(null);
                       setPage("programmes");
@@ -2385,7 +2418,7 @@ export default function CoachStudio({
             <div className="eyebrow">Publication checkpoint</div>
             <div id="modal-title" className="modal-title">Review before publishing</div>
             <p className="modal-desc">
-              Publishing a plan would create an Active version visible to the client, retain earlier versions and change the live source of truth. In this prototype, it only updates mock UI state.
+              {getClient(programme).name} will see this plan as soon as you publish it.{activeVersion && ` It replaces ${activeVersion}, which stays in the version history.`}
             </p>
             <div className="rule" />
 
@@ -2421,7 +2454,7 @@ export default function CoachStudio({
 
             <div className="info-banner warn" style={{ marginTop: "10px" }}>
               <SvgIcon name="info" />
-              <div>These checks are illustrative. They do not constitute an actual medical or nutrition clearance.</div>
+              <div>Publishing approves this client&apos;s assessment. It is not a medical clearance.</div>
             </div>
 
             <div className="modal-footer">
@@ -2478,21 +2511,16 @@ export default function CoachStudio({
           >
             <div className="eyebrow">Client-facing preview</div>
             <div className="modal-title">What your client would see</div>
-            <div className="output-preview">
-              <strong>Training · Full Body A</strong>
-              <p>
-                Leg Press: {training[0].sets} sets × {training[0].reps} reps · Rest {training[0].rest}. Approved swap: {training[0].swap}.
-              </p>
-            </div>
-            <div className="output-preview" style={{ marginTop: "10px" }}>
-              <strong>Nutrition · Structured</strong>
-              <p>
-                Rice: {nutrition[1].amount} cooked, paired with a coach-approved protein portion. Gram amounts and preparation states remain visible.
-              </p>
-            </div>
-            <p className="modal-desc" style={{ marginTop: "12px" }}>
-              Mock client preview; not a verified, published or nutritionally calculated plan.
-            </p>
+            {planClient === programme ? <>
+              <div className="output-preview">
+                <strong>Training</strong>
+                {training.map((item, idx) => <p key={idx}>{item.name}: {item.sets} sets × {item.reps} reps{item.rest && `, ${item.rest} rest`}{item.swap && `. Swap: ${item.swap}`}</p>)}
+              </div>
+              <div className="output-preview" style={{ marginTop: "10px" }}>
+                <strong>Nutrition</strong>
+                {mealsFrom(nutrition).map((meal) => <p key={meal.key}>{meal.name}: {meal.foods.map((food) => [food.name, food.amount].filter(Boolean).join(" ")).join(", ")}</p>)}
+              </div>
+            </> : <p className="modal-desc">This plan hasn&apos;t loaded yet.</p>}
             <div className="modal-footer">
               <button className="btn" onClick={() => setModal(null)}>Close preview</button>
             </div>

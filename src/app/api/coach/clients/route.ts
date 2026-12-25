@@ -81,7 +81,7 @@ export const GET = handler(async (request: Request) => {
     } else if (latestDraft) {
       status = 'Draft in progress';
       statusTone = 'amber';
-      kind = `Draft ${latestDraft.version}`;
+      kind = latestDraft.version;
     } else if (assessment?.status === 'IN_PROGRESS') {
       status = 'Intake in progress';
       statusTone = 'neutral';
@@ -89,9 +89,9 @@ export const GET = handler(async (request: Request) => {
     }
 
     const plan = publishedPlan
-      ? `Active ${publishedPlan.version}`
+      ? publishedPlan.version
       : latestDraft
-      ? `Draft ${latestDraft.version}`
+      ? latestDraft.version
       : 'Not active';
 
     const hasSafetyFlag = Boolean(

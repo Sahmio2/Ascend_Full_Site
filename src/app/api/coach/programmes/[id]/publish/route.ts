@@ -64,6 +64,10 @@ export const POST = dynamicHandler(async (request: Request, context: { params: P
   const holds = openHolds(clientUser);
   if (holds.some(hold => hold.kind === 'safety')) throw new ApiError(403, 'SAFETY_HOLD_ACTIVE');
   if (holds.some(hold => hold.kind === 'guardian' || hold.kind === 'age')) throw new ApiError(403, 'AGE_HOLD_ACTIVE');
+  // Publishing approves the assessment, so its safety questions must have been answered first.
+  if (!clientUser.assessment || !['SUBMITTED', 'APPROVED'].includes(clientUser.assessment.status)) {
+    throw new ApiError(409, 'ASSESSMENT_NOT_SUBMITTED');
+  }
 
   // Atomic publication transaction with deadlock retry
   let publishedProgramme;

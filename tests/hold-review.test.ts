@@ -188,6 +188,24 @@ test('A plan cannot be published while a registration safety or age hold is open
   assert.equal(await db().programmeDraft.count({ where: { clientUserId: clientId } }), 0);
 });
 
+test('A plan is published only after the client submits the assessment, and long preparation steps are kept', async () => {
+  await setScreening({});
+  await pay();
+  const steps = Array.from({ length: 60 }, (_, index) => `Step ${index + 1}: stir the stew and check the heat.`).join('\n');
+  const nutrition = ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Supper'].map(meal => ({ meal, food: 'Rice', steps }));
+  const input = { checksConfirmed: [true, true, true], training: [{ name: 'Squat' }], nutrition };
+  assert.ok(JSON.stringify(input).length > 8192);
+  assert.equal((await (await publish(request(coachCookie, input), context())).json()).error, 'ASSESSMENT_NOT_SUBMITTED');
+  await submit({ 'BS-02': 'No' }, false);
+  assert.equal((await (await publish(request(coachCookie, input), context())).json()).error, 'ASSESSMENT_NOT_SUBMITTED');
+  assert.equal(await db().programmeDraft.count({ where: { clientUserId: clientId } }), 0);
+
+  await submit({ 'BS-02': 'No', 'BS-04': 'No' });
+  assert.equal((await publish(request(coachCookie, input), context())).status, 200);
+  const plan = await db().programmeDraft.findFirstOrThrow({ where: { clientUserId: clientId, isPublished: true } });
+  assert.deepEqual(plan.nutritionJson, nutrition);
+});
+
 test('The client list shows registration holds', async () => {
   await setScreening({ medicalClearance: 'Yes', eligibility: 'SAFETY_HOLD' });
   const { clients } = await (await getClients(request(coachCookie))).json();

@@ -104,6 +104,7 @@ test('Case 2: v1 meal logged, v2 publishes, historical meal still links to v1', 
   const coach = await prisma.user.upsert({ where: { email: 'coach_c2@test.internal' }, update: { role: 'COACH' }, create: { email: 'coach_c2@test.internal', role: 'COACH' } });
   const client = await prisma.user.upsert({ where: { email: 'client_c2@test.internal' }, update: { role: 'CLIENT' }, create: { email: 'client_c2@test.internal', role: 'CLIENT' } });
   await cleanUser(client.id);
+  await prisma.clientAssessment.upsert({ where: { userId: client.id }, update: { status: 'SUBMITTED' }, create: { userId: client.id, status: 'SUBMITTED' } });
 
   const coachSession = await issueUserSession(coach.id);
   const clientSession = await issueUserSession(client.id);
@@ -175,6 +176,7 @@ test('Case 4: Attempt to edit draft never mutates a previously published plan', 
   const coach = await prisma.user.upsert({ where: { email: 'coach_c4@test.internal' }, update: { role: 'COACH' }, create: { email: 'coach_c4@test.internal', role: 'COACH' } });
   const client = await prisma.user.upsert({ where: { email: 'client_c4@test.internal' }, update: { role: 'CLIENT' }, create: { email: 'client_c4@test.internal', role: 'CLIENT' } });
   await cleanUser(client.id);
+  await prisma.clientAssessment.upsert({ where: { userId: client.id }, update: { status: 'SUBMITTED' }, create: { userId: client.id, status: 'SUBMITTED' } });
 
   const coachSession = await issueUserSession(coach.id);
 

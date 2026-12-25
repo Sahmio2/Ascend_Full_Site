@@ -302,6 +302,7 @@ test('Slice 01 - T7: Publish v2 -> v1 is Superseded and history still references
 
   const coach = await prisma.user.upsert({ where: { email: coachEmail }, update: { role: 'COACH' }, create: { email: coachEmail, role: 'COACH' } });
   const client = await prisma.user.upsert({ where: { email: clientEmail }, update: { role: 'CLIENT' }, create: { email: clientEmail, role: 'CLIENT' } });
+  await prisma.clientAssessment.upsert({ where: { userId: client.id }, update: { status: 'SUBMITTED' }, create: { userId: client.id, status: 'SUBMITTED' } });
 
   await prisma.programmeDraft.deleteMany({ where: { clientUserId: client.id } });
 
@@ -365,6 +366,7 @@ test('Slice 01 - T8: Concurrent double publish cannot create two Active versions
 
   const coach = await prisma.user.upsert({ where: { email: coachEmail }, update: { role: 'COACH' }, create: { email: coachEmail, role: 'COACH' } });
   const client = await prisma.user.upsert({ where: { email: clientEmail }, update: { role: 'CLIENT' }, create: { email: clientEmail, role: 'CLIENT' } });
+  await prisma.clientAssessment.upsert({ where: { userId: client.id }, update: { status: 'SUBMITTED' }, create: { userId: client.id, status: 'SUBMITTED' } });
 
   await prisma.programmeDraft.deleteMany({ where: { clientUserId: client.id } });
 
