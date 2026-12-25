@@ -17,3 +17,14 @@ html[data-theme="dark"]{--canvas:#111417;--surface:#1b2024;--surface2:#20262a;--
 .hold-history{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:16px;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
 .hold-history small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
 .hold-history p{margin:5px 0 0;white-space:pre-wrap}
+
+.plan-read h3{margin:16px 0 4px;font-size:13px;font-weight:700}.plan-read h3 small{margin-left:8px;color:var(--muted);font-size:11px;font-weight:500}
+.plan-read ul{margin:0;padding:0;list-style:none}.plan-read li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}
+.plan-read li strong{font-weight:650}.plan-read li span{color:var(--muted)}.plan-read li small{flex-basis:100%;color:var(--muted);font-size:11px}
+.plan-read details{padding:8px 0;font-size:12px}.plan-read summary{color:var(--accent);font-weight:650;cursor:pointer}.plan-read details p{margin:6px 0 0;white-space:pre-wrap;line-height:1.6}
+.plan-group{display:grid;gap:12px;justify-items:start;margin:14px 0;padding:14px;border:1px solid var(--line2);border-radius:10px;background:var(--surface2)}.plan-group>*{min-width:0}
+.plan-group-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:9px;width:100%}.plan-group-head .plan-field{flex:1 1 120px}
+.plan-field{display:grid;gap:5px;min-width:0;font-size:11px;font-weight:660}.plan-field.wide{grid-column:1/-1;width:100%}.plan-field .field-input,.plan-field .text-field{font-weight:400}
+.plan-block{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%;margin:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.plan-block legend{float:left;grid-column:1/-1;padding:0;color:var(--muted);font-size:11px;font-weight:660;line-height:29px}.plan-block>.plan-order{position:absolute;top:12px;right:12px}
+.plan-order{display:flex;gap:5px}.plan-food{display:grid;grid-template-columns:minmax(0,1fr) 74px auto;align-items:end;gap:9px;width:100%}.plan-problems{margin:6px 0 0;padding-left:16px}

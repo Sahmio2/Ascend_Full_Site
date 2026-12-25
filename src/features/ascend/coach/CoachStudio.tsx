@@ -5,7 +5,8 @@ import ClearableSearchInput from "@/components/ClearableSearchInput";
 import HoldReviewPanel, { type CoachHold } from "./HoldReviewPanel";
 import MealLogsPanel from "./MealLogsPanel";
 import WorkoutReportsPanel from "./WorkoutReportsPanel";
-import { mealsFrom } from "../portal/screens/plan-data";
+import { NutritionEditor, TrainingEditor } from "./PlanEditors";
+import { draftMealsFrom, planProblems, workoutsFrom, type DraftMeal, type DraftWorkout } from "./planDraft";
 import "@/styles/ascend-coach-studio.css";
 
 // SVG icon library from prototype
@@ -121,29 +122,12 @@ export interface MessageRecord {
   status: string;
 }
 
-export interface TrainingItem {
-  name: string;
-  sets: string;
-  reps: string;
-  rest: string;
-  swap: string;
-}
-
 interface PlanVersion {
   id: string;
   version: string;
   isPublished: boolean;
   publishedAt: string | null;
   createdAt: string;
-}
-
-export interface NutritionItem {
-  meal: string;
-  food: string;
-  amount: string;
-  other: string;
-  /** How to prepare the meal, one step on each line. */
-  steps?: string;
 }
 
 const INITIAL_CLIENTS: ClientRecord[] = [
@@ -171,17 +155,17 @@ const INITIAL_MESSAGES: MessageRecord[] = [
 
 const isExample = (id: string) => INITIAL_CLIENTS.some((client) => client.id === id);
 
-const INITIAL_TRAINING: TrainingItem[] = [
+const INITIAL_TRAINING = workoutsFrom([
   { name: "Leg Press", sets: "3", reps: "8–12", rest: "120 s", swap: "Goblet Squat" },
   { name: "DB Romanian Deadlift", sets: "2", reps: "8–12", rest: "150 s", swap: "Back Extension" },
   { name: "Seated Row", sets: "3", reps: "10–12", rest: "90 s", swap: "Cable Row" },
-];
+]);
 
-const INITIAL_NUTRITION: NutritionItem[] = [
+const INITIAL_NUTRITION = draftMealsFrom([
   { meal: "Breakfast", food: "Oats · dry", amount: "70 g", other: "Boiled eggs · 100 g" },
   { meal: "Lunch", food: "Rice · cooked", amount: "180 g", other: "Fish · cooked 130 g" },
   { meal: "Dinner", food: "Eba · prepared", amount: "180 g", other: "Egusi soup · verified recipe 200 g" },
-];
+]);
 
 const HEALTH_QUESTIONS: [string, string][] = [
   ["BS-02", "Current pain or injury"],
@@ -277,8 +261,8 @@ export default function CoachStudio({
   const [planClient, setPlanClient] = useState<string | null>("tunde");
   const [planLoadFailed, setPlanLoadFailed] = useState(false);
   const [planReload, setPlanReload] = useState(0);
-  const [training, setTraining] = useState<TrainingItem[]>(INITIAL_TRAINING);
-  const [nutrition, setNutrition] = useState<NutritionItem[]>(INITIAL_NUTRITION);
+  const [training, setTraining] = useState<DraftWorkout[]>(INITIAL_TRAINING);
+  const [nutrition, setNutrition] = useState<DraftMeal[]>(INITIAL_NUTRITION);
   const [isPublishing, setIsPublishing] = useState(false);
   const [isSavingDraft, setIsSavingDraft] = useState(false);
 
@@ -390,8 +374,8 @@ export default function CoachStudio({
         setActiveVersion(data.publishedPlan?.version ?? null);
         setDraftSaved(Boolean(data.draft.id));
         setPlanHistory(data.history);
-        setTraining(showActive ? data.publishedPlan.trainingJson : data.draft.training);
-        setNutrition(showActive ? data.publishedPlan.nutritionJson : data.draft.nutrition);
+        setTraining(workoutsFrom(showActive ? data.publishedPlan.trainingJson : data.draft.training));
+        setNutrition(draftMealsFrom(showActive ? data.publishedPlan.nutritionJson : data.draft.nutrition));
         if (data.draft.coachNotes) setCoachNotes((prev) => ({ ...prev, [programme]: data.draft.coachNotes }));
         setPlanClient(programme);
       } catch {
@@ -405,15 +389,6 @@ export default function CoachStudio({
   }, [programme, planReload]);
 
   const planBusy = isSavingDraft || isPublishing;
-  const editTraining = (index: number, values: Partial<TrainingItem>) => {
-    setTraining(training.map((item, i) => i === index ? { ...item, ...values } : item));
-    setPlanDraftDirty(true);
-  };
-  const editNutrition = (index: number, values: Partial<NutritionItem>) => {
-    setNutrition(nutrition.map((item, i) => i === index ? { ...item, ...values } : item));
-    setPlanDraftDirty(true);
-  };
-
   /** Opens a client's plan, unless that would drop unsaved edits or interrupt a save. */
   const chooseProgramme = (id: string) => {
     if (id === programme) return true;
@@ -1422,7 +1397,8 @@ export default function CoachStudio({
             const planReady = planClient === programme;
             const canEdit = planReady && planEdit && !planApproved && !isBlocked && !planBusy;
             const submitted = ["SUBMITTED", "APPROVED"].includes(currentClient.assessmentStatus ?? "");
-            const canPublish = planReady && !example && !isBlocked && !planApproved && draftSaved && !planDraftDirty && submitted && !planBusy;
+            const problems = planReady && !planApproved ? planProblems(training, nutrition) : [];
+            const canPublish = !problems.length && planReady && !example && !isBlocked && !planApproved && draftSaved && !planDraftDirty && submitted && !planBusy;
 
             return (
               <>
@@ -1591,43 +1567,10 @@ export default function CoachStudio({
                             {planApproved ? "Active" : "Draft"}
                           </span>
                         </div>
-                        <div className="editor-row">
-                          <div className="editor-head">EXERCISE</div>
-                          <div className="editor-head">SETS</div>
-                          <div className="editor-head">REPS</div>
-                          <div className="editor-head">REST</div>
-                        </div>
-                        {training.map((item, idx) => {
-                          return (
-                            <div key={idx} className="editor-row">
-                              <div className="editor-label">
-                                {item.name}
-                                <small>Approved swap: {item.swap}</small>
-                              </div>
-                              <input
-                                className="small-field"
-                                aria-label={`${item.name} sets`}
-                                value={item.sets ?? ""}
-                                disabled={!canEdit}
-                                onChange={(e) => editTraining(idx, { sets: e.target.value })}
-                              />
-                              <input
-                                className="small-field"
-                                aria-label={`${item.name} reps`}
-                                value={item.reps ?? ""}
-                                disabled={!canEdit}
-                                onChange={(e) => editTraining(idx, { reps: e.target.value })}
-                              />
-                              <input
-                                className="small-field"
-                                aria-label={`${item.name} rest`}
-                                value={item.rest ?? ""}
-                                disabled={!canEdit}
-                                onChange={(e) => editTraining(idx, { rest: e.target.value })}
-                              />
-                            </div>
-                          );
-                        })}
+                        <TrainingEditor workouts={training} editing={canEdit} onChange={(next) => {
+                          setTraining(next);
+                          setPlanDraftDirty(true);
+                        }} />
                         <div className="rule" />
                         <div className="info-banner">
                           <SvgIcon name="info" />
@@ -1640,47 +1583,10 @@ export default function CoachStudio({
                           <strong>Nutrition · Structured</strong>
                           <span className="tag gold">Grams-only</span>
                         </div>
-                        <div className="editor-row" style={{ gridTemplateColumns: "90px minmax(120px,1fr) 85px minmax(110px,1fr)" }}>
-                          <div className="editor-head">MEAL</div>
-                          <div className="editor-head">FOOD / STATE</div>
-                          <div className="editor-head">GRAMS</div>
-                          <div className="editor-head">SECOND ITEM</div>
-                        </div>
-                        {nutrition.map((item, idx) => {
-                          return (
-                            <div key={idx} className="editor-row" style={{ gridTemplateColumns: "90px minmax(120px,1fr) 85px minmax(110px,1fr)" }}>
-                              <div className="editor-label">{item.meal}</div>
-                              <div className="editor-label">{item.food}</div>
-                              <input
-                                className="small-field"
-                                aria-label={`${item.meal} amount`}
-                                value={item.amount ?? ""}
-                                disabled={!canEdit}
-                                onChange={(e) => editNutrition(idx, { amount: e.target.value })}
-                              />
-                              <div className="editor-label" style={{ fontWeight: 500 }}>{item.other}</div>
-                              {(canEdit || item.steps) && <label className="input-label" style={{ gridColumn: "1 / -1", margin: 0 }}>
-                                How to prepare it
-                                <textarea
-                                  className="text-field"
-                                  style={{ marginTop: "6px" }}
-                                  aria-label={`${item.meal}: how to prepare it`}
-                                  placeholder="Write one step on each line. The client sees them numbered, below the foods."
-                                  maxLength={3000}
-                                  value={item.steps ?? ""}
-                                  disabled={!canEdit}
-                                  onChange={(e) => editNutrition(idx, { steps: e.target.value })}
-                                />
-                              </label>}
-                            </div>
-                          );
-                        })}
-                        {(example || (!activeVersion && !draftSaved)) && <div className="info-banner warn" style={{ marginTop: "16px" }}>
-                          <SvgIcon name="info" />
-                          <div>
-                            <strong>Starter plan.</strong> These foods and amounts are examples, not worked out for this client. Check every one before you publish.
-                          </div>
-                        </div>}
+                        <NutritionEditor meals={nutrition} editing={canEdit} onChange={(next) => {
+                          setNutrition(next);
+                          setPlanDraftDirty(true);
+                        }} />
                       </div>
                     ) : (
                       <div className="section">
@@ -1707,6 +1613,25 @@ export default function CoachStudio({
                       </div>
                     )}
 
+                    {planReady && !isBlocked && programTab !== "versions" && (example || (!activeVersion && !draftSaved)) && <div className="info-banner warn" style={{ margin: "0 20px 18px" }}>
+                      <SvgIcon name="info" />
+                      <div>
+                        <strong>Starter plan.</strong> These exercises, foods and amounts are examples, not worked out for this client. Check every one before you publish.
+                      </div>
+                    </div>}
+
+                    {!example && !isBlocked && draftSaved && !planDraftDirty && problems.length > 0 && (
+                      <div className="section">
+                        <div className="info-banner warn">
+                          <SvgIcon name="info" />
+                          <div>
+                            <strong>Fix these before you publish:</strong>
+                            <ul className="plan-problems">{problems.map((problem) => <li key={problem}>{problem}</li>)}</ul>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                     <div className="save-row">
                       <span className="audit-note">
                         {isBlocked
@@ -1723,11 +1648,24 @@ export default function CoachStudio({
                           ? "Edit and save this plan as a draft first"
                           : !submitted
                           ? "Publishing opens when the client submits their assessment"
+                          : problems.length
+                          ? "Draft saved, but not ready to publish"
                           : "Draft saved. Ready for your review."}
                       </span>
 
                       {planReady && !example && !planApproved && !isBlocked && programTab !== "versions" && (
                         <>
+                          {planDraftDirty && (
+                            <button
+                              className="btn ghost"
+                              disabled={planBusy}
+                              onClick={() => {
+                                if (window.confirm("Discard every change since the last save?")) setPlanReload((count) => count + 1);
+                              }}
+                            >
+                              Discard changes
+                            </button>
+                          )}
                           <button
                             className="btn"
                             disabled={planBusy}
@@ -2514,11 +2452,11 @@ export default function CoachStudio({
             {planClient === programme ? <>
               <div className="output-preview">
                 <strong>Training</strong>
-                {training.map((item, idx) => <p key={idx}>{item.name}: {item.sets} sets × {item.reps} reps{item.rest && `, ${item.rest} rest`}{item.swap && `. Swap: ${item.swap}`}</p>)}
+                <TrainingEditor workouts={training} editing={false} onChange={() => {}} />
               </div>
               <div className="output-preview" style={{ marginTop: "10px" }}>
                 <strong>Nutrition</strong>
-                {mealsFrom(nutrition).map((meal) => <p key={meal.key}>{meal.name}: {meal.foods.map((food) => [food.name, food.amount].filter(Boolean).join(" ")).join(", ")}</p>)}
+                <NutritionEditor meals={nutrition} editing={false} onChange={() => {}} />
               </div>
             </> : <p className="modal-desc">This plan hasn&apos;t loaded yet.</p>}
             <div className="modal-footer">
