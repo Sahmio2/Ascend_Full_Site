@@ -46,12 +46,12 @@ export default function PortalShell({ children, messages, remaining }: {
   }
 
   return (
-    <div className="ac-portal" data-theme="dark">
+    <div className="ac-portal">
       <header className="ac-header">
         <div className="ac-frame ac-header-line">
           <Link href="/client/dashboard" className="ac-wordmark" prefetch={false}>ASCEND</Link>
           {navigation()}
-          <Link href="/account" className="ac-account" aria-label="Account" prefetch={false}>
+          <Link href="/account" className="ac-round ac-glass" aria-label="Account" prefetch={false}>
             <PortalIcon name="user" />
           </Link>
         </div>
@@ -61,7 +61,7 @@ export default function PortalShell({ children, messages, remaining }: {
         {navigation(true)}
         <button className="ac-coach ac-glass" type="button" aria-haspopup="dialog"
           onClick={() => dialog.current?.showModal()}>
-          <PortalIcon name="chat" /><span>Coach</span>
+          <PortalIcon name="chat" /><span className="ac-sr">Coach inbox</span>
         </button>
       </div>
 
@@ -76,7 +76,7 @@ export default function PortalShell({ children, messages, remaining }: {
         <div className="ac-dialog-header">
           <h2 id="ac-dialog-title">Coach inbox</h2>
           <form method="dialog">
-            <button type="submit" className="ac-account" aria-label="Close coach inbox"><PortalIcon name="close" /></button>
+            <button type="submit" className="ac-round ac-glass" aria-label="Close coach inbox"><PortalIcon name="close" /></button>
           </form>
         </div>
         <p className="ac-muted">{remaining} priority {remaining === 1 ? "message" : "messages"} remaining this billing month.</p>

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getPortalClient } from "@/server/client-portal";
-import { CheckInsPage, GroceriesPage, NutritionPage, PlanPage, ProgressPage, TodayPage, WorkoutsPage } from "@/features/ascend/portal/screens/PortalPages";
+import { CheckInsPage, GroceriesPage, NutritionPage, PlanPage, ProgressPage, TodayPage } from "@/features/ascend/portal/screens/PortalPages";
 
 const routes = {
   dashboard: { title: "Today", Screen: TodayPage },
-  plan: { title: "Your plan", Screen: PlanPage },
-  workouts: { title: "Workout plan", Screen: WorkoutsPage },
+  plan: { title: "Plan", Screen: PlanPage },
   nutrition: { title: "Today’s meals", Screen: NutritionPage },
   groceries: { title: "Grocery list", Screen: GroceriesPage },
   progress: { title: "Progress", Screen: ProgressPage },
@@ -25,7 +24,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PortalPage({ params }: Props) {
-  const route = routeFor((await params).section);
+  const { section } = await params;
+  if (section === "workouts") redirect("/client/plan");
+  const route = routeFor(section);
   if (!route) notFound();
   const client = await getPortalClient();
   return <route.Screen client={client} />;

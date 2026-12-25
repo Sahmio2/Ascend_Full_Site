@@ -4,7 +4,8 @@ import "./workout.css";
 
 export const metadata = { title: "ASCEND · Workout" };
 
-export default async function WorkoutLoggerPage() {
+export default async function WorkoutLoggerPage({ searchParams }: { searchParams: Promise<{ workout?: string | string[] }> }) {
   await getPortalClient();
-  return <WorkoutPortal />;
+  const { workout } = await searchParams;
+  return <WorkoutPortal initialWorkout={typeof workout === "string" ? workout : ""} />;
 }

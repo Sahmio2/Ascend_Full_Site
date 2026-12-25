@@ -9,6 +9,7 @@ const paths = {
   chevron: "m9 5 7 7-7 7",
   user: "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21a8 8 0 0 1 16 0z",
   close: "m6 6 12 12M6 18 18 6",
+  arrow: "M5 12h14m-6-6 6 6-6 6",
   back: "m15 5-7 7 7 7",
   clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v5l3 2",
   more: "M5 12h.01M12 12h.01M19 12h.01",

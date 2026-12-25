@@ -23,10 +23,10 @@ function workoutFor(session: WorkoutSession, workouts: Workout[], programmeId?: 
   return workouts.find(item => item.id === session.workoutId) ?? (sameName.length === 1 ? sameName[0] : undefined);
 }
 
-export default function WorkoutPortal() {
+export default function WorkoutPortal({ initialWorkout }: { initialWorkout: string }) {
   const router = useRouter();
   const [data, setData] = useState<WorkoutData | null>(null);
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(initialWorkout);
   const [open, setOpen] = useState(true);
   const [view, setView] = useState<View>("focus");
   const [finished, setFinished] = useState("");
@@ -164,7 +164,7 @@ export default function WorkoutPortal() {
   return (
     <div className="wk wk-details">
       <div className="wk-photo" data-photo="training">
-        <Link className="wk-round wk-glass" href="/client/workouts" aria-label="Back to workout plan"><PortalIcon name="back" /></Link>
+        <Link className="wk-round wk-glass" href="/client/plan" aria-label="Back to Plan"><PortalIcon name="back" /></Link>
       </div>
       <div className="wk-heading">
         <h1>{workout.name}</h1>
