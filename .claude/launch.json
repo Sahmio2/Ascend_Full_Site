@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "copy-a-safer-login", "runtimeExecutable": "/private/tmp/claude-501/s/817097551291/scratchpad/run.sh", "runtimeArgs": ["a", "3101"], "port": 3101 },
+    { "name": "copy-b-new-features", "runtimeExecutable": "/private/tmp/claude-501/s/817097551291/scratchpad/run.sh", "runtimeArgs": ["b", "3102"], "port": 3102 }
+  ]
+}
