@@ -10,7 +10,6 @@ import {
   missingAnswers,
   questions,
   safetyFlags,
-  screens,
   sections,
   toggleOption,
   type Answers,
@@ -44,17 +43,12 @@ after(async () => {
   await db().$disconnect();
 });
 
-test('The assessment has five stages, and every question sits on one screen of its own stage', () => {
+test('The assessment has five stages, asked in order, and a follow-up never opens a stage', () => {
   assert.equal(sections.length, 5);
-  assert.deepEqual(screens.flat().sort(), questions.map(question => question.id).sort());
-  const stageOf = (id: string) => questions.find(question => question.id === id)!.section;
-  const stages = screens.map(ids => {
-    assert.equal(new Set(ids.map(stageOf)).size, 1);
-    return stageOf(ids[0]);
-  });
-  assert.deepEqual(stages, [...stages].sort());
-  // Each screen needs a question that is always asked, or it could open empty.
-  for (const ids of screens) assert.ok(questions.some(question => ids.includes(question.id) && !question.when));
+  const order = questions.map(question => question.section);
+  assert.deepEqual(order, [...order].sort());
+  assert.equal(new Set(questions.map(question => question.id)).size, questions.length);
+  sections.forEach((_, index) => assert.equal(questions.find(question => question.section === index)?.when, undefined));
 });
 
 test('Follow-ups are required only when they apply, and hidden answers are dropped', () => {

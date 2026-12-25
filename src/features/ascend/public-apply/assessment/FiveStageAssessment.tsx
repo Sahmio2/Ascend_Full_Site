@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import styles from './FiveStageAssessment.module.css';
 import {
@@ -9,7 +9,6 @@ import {
   missingAnswers,
   questions,
   safetyFlags,
-  screens,
   sections,
   toggleOption,
   validAnswer,
@@ -19,72 +18,40 @@ import {
   type Question,
 } from './assessmentData';
 
-const byId = new Map(questions.map(question => [question.id, question]));
-const sectionOf = (screen: number) => byId.get(screens[screen][0])!.section;
 
-/** The first screen that still needs an answer, or the last one when nothing is missing. */
-function resumeScreen(answers: Answers) {
-  const missing = missingAnswers(answers);
-  const index = screens.findIndex(ids => ids.some(id => missing.includes(id)));
-  return index === -1 ? screens.length - 1 : index;
-}
+/** The first question that still needs an answer, or the last one when nothing is missing. */
+const resumeAt = (answers: Answers) => missingAnswers(answers)[0] ?? visibleQuestions(answers).at(-1)!.id;
 
-function Options({ question, selected, onPick }: { question: Question; selected: string[]; onPick: (option: string) => void }) {
-  const many = Boolean(question.multi || question.confirm);
-  return (
-    <div className={many && !question.confirm ? styles.chips : styles.options}>
-      {question.options!.map(option => (
-        <label key={option} className={styles.option}>
-          <input
-            type={many ? 'checkbox' : 'radio'}
-            name={question.id}
-            checked={selected.includes(option)}
-            onChange={() => onPick(option)}
-          />
-          <span>{option}</span>
-        </label>
-      ))}
-    </div>
-  );
-}
+const cx = (...names: (string | false)[]) => names.filter(Boolean).join(' ');
 
-function Field({ question, value, invalid, onChange }: {
+function Control({ question, value, invalid, onChange }: {
   question: Question;
   value: unknown;
   invalid: boolean;
   onChange: (value: unknown) => void;
 }) {
-  const hint = question.help || (question.multi && question.multi < 7 ? `Choose up to ${question.multi}.` : undefined);
-  const described = [hint && `${question.id}-help`, invalid && `${question.id}-error`].filter(Boolean).join(' ') || undefined;
-  const heading = <>{question.prompt}{question.optional && <small> Optional</small>}</>;
-  const error = invalid && (
-    <p className={styles.fieldError} id={`${question.id}-error`}>
-      {question.confirm ? 'Tick each statement to continue.' : question.options ? 'Choose an answer to continue.' : 'Write an answer to continue.'}
-    </p>
-  );
+  const shared = {
+    'aria-labelledby': 'question-prompt',
+    'aria-describedby': cx(Boolean(question.help) && 'question-help', invalid && 'question-error') || undefined,
+    'aria-invalid': invalid || undefined,
+    maxLength: MAX_TEXT,
+  };
 
   if (!question.options) {
-    const props = {
-      id: question.id,
+    const field = {
+      ...shared,
       value: typeof value === 'string' ? value : '',
-      maxLength: MAX_TEXT,
-      placeholder: question.placeholder,
-      'aria-describedby': described,
-      'aria-invalid': invalid || undefined,
+      placeholder: question.placeholder ?? 'Type your answer here...',
       onChange: (event: { target: { value: string } }) => onChange(event.target.value),
     };
-    return (
-      <div className={styles.question}>
-        <label className={styles.prompt} htmlFor={question.id}>{heading}</label>
-        {hint && <p className={styles.help} id={`${question.id}-help`}>{hint}</p>}
-        {question.short ? <input type="text" {...props} /> : <textarea rows={3} {...props} />}
-        {error}
-      </div>
-    );
+    return question.short
+      ? <input type="text" className={styles.assessmentInput} {...field} />
+      : <textarea rows={4} className={styles.assessmentTextarea} {...field} />;
   }
 
+  const many = Boolean(question.multi || question.confirm);
   const mixed = (value ?? {}) as MixedAnswer;
-  const selected = question.freeText ? mixed.selected ?? [] : Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
+  const selected: string[] = question.freeText ? mixed.selected ?? [] : Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
 
   function pick(option: string) {
     if (question.confirm) onChange(selected.includes(option) ? selected.filter(item => item !== option) : [...selected, option]);
@@ -93,48 +60,144 @@ function Field({ question, value, invalid, onChange }: {
   }
 
   return (
-    <fieldset className={styles.question} aria-describedby={described}>
-      <legend className={styles.prompt}>{heading}</legend>
-      {hint && <p className={styles.help} id={`${question.id}-help`}>{hint}</p>}
-      <Options question={question} selected={selected} onPick={pick} />
+    <>
+      <div
+        role={many ? 'group' : 'radiogroup'}
+        aria-labelledby="question-prompt"
+        aria-describedby={shared['aria-describedby']}
+        className={cx(styles.choiceList, question.options.length > 8 && styles.twoColumns)}
+      >
+        {question.multi && question.multi < 7 && <div className={styles.multiLimitHint}>Choose up to {question.multi} options</div>}
+        {question.options.map(option => {
+          const active = selected.includes(option);
+          return (
+            <label key={option} className={cx(styles.choiceCard, active && styles.active)}>
+              <input
+                className={styles.srOnly}
+                type={many ? 'checkbox' : 'radio'}
+                name={question.id}
+                checked={active}
+                onChange={() => pick(option)}
+              />
+              <span aria-hidden="true" className={many ? styles.choiceSquare : styles.choiceDot}>{active && '✓'}</span>
+              <span className={styles.choiceLabel}>{option}</span>
+            </label>
+          );
+        })}
+      </div>
       {question.freeText && (
-        <textarea
-          rows={3}
-          aria-label={`${question.prompt} In your own words`}
-          placeholder="In your own words"
-          maxLength={MAX_TEXT}
-          value={mixed.text ?? ''}
-          onChange={event => onChange({ ...mixed, text: event.target.value })}
-        />
+        <label className={styles.ownWords}>
+          In your own words
+          <textarea
+            rows={3}
+            className={styles.assessmentTextarea}
+            placeholder="Type details here..."
+            maxLength={MAX_TEXT}
+            value={mixed.text ?? ''}
+            onChange={event => onChange({ ...mixed, text: event.target.value })}
+          />
+        </label>
       )}
       {question.id === 'HS01-A-red' && ['Yes', 'Unsure'].includes(String(value)) && (
-        <p className={styles.notice}>Have this checked by a doctor or physiotherapist before you train.</p>
+        <p className={styles.safetyAlertBanner}>Have this checked by a doctor or physiotherapist before you train.</p>
       )}
-      {error}
-    </fieldset>
+    </>
   );
 }
 
-function TopBar({ children }: { children?: React.ReactNode }) {
+function StageMenu({ current, answers, disabled, onPick }: {
+  current: number;
+  answers: Answers;
+  disabled: boolean;
+  onPick: (questionId: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  const visible = visibleQuestions(answers);
+  const missing = missingAnswers(answers);
+  const answered = visible.filter(question => validAnswer(question, answers[question.id])).length;
+  const sectionOf = (id: string) => questions.find(question => question.id === id)!.section;
+  const furthest = missing.length ? sectionOf(missing[0]) : sections.length - 1;
+
+  useEffect(() => {
+    if (!open) return;
+    function close(event: MouseEvent | KeyboardEvent) {
+      if (event instanceof KeyboardEvent ? event.key === 'Escape' : !menu.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [open]);
+
   return (
-    <header className={styles.topbar}>
-      <Link href="/" aria-label="ASCEND home" className={styles.brand}>
-        <strong>ASCEND</strong>
-        <span>BY SAHMI EL</span>
-      </Link>
+    <div className={styles.topRightStageWrapper} ref={menu}>
+      <button type="button" className={styles.stagePillBtn} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className={styles.stagePillKicker}>STAGE {current + 1}/{sections.length}</span>
+        <span className={styles.stagePillName}>{sections[current].name}</span>
+        <span className={styles.stagePillChevron} aria-hidden="true">{open ? '▲' : '▼'}</span>
+      </button>
+      {open && (
+        <div className={styles.stageDropdownMenu}>
+          <div className={styles.dropdownHeader}>
+            <strong>THE {sections.length} STAGES</strong>
+            <small>{answered} of {visible.length} answered</small>
+          </div>
+          <ol className={styles.dropdownStagesList}>
+            {sections.map((section, index) => {
+              const complete = index <= furthest && !missing.some(id => sectionOf(id) === index);
+              return (
+                <li key={section.code}>
+                  <button
+                    type="button"
+                    className={cx(styles.dropdownStageItem, index === current && styles.active, complete && styles.complete)}
+                    aria-current={index === current ? 'step' : undefined}
+                    disabled={disabled || index > Math.max(furthest, current)}
+                    onClick={() => { setOpen(false); onPick(visible.find(question => question.section === index)!.id); }}
+                  >
+                    <span className={styles.dropdownStageBadge}>{complete ? '✓' : index + 1}</span>
+                    <span className={styles.dropdownStageInfo}>
+                      <span className={styles.dropdownStageTitle}>{section.name}</span>
+                      <span className={styles.dropdownStageDesc}>{section.short}</span>
+                    </span>
+                    {index === current && <span className={styles.dropdownActiveDot} aria-hidden="true">●</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Frame({ children, bar }: { children: React.ReactNode; bar?: React.ReactNode }) {
+  return (
+    <div className={styles.wrapper} data-theme="dark">
+      <header className={styles.assessmentTopbar}>
+        <Link href="/" aria-label="ASCEND home" className={styles.assessmentBrand}>
+          <strong>ASCEND</strong>
+          <span>BY SAHMI EL</span>
+        </Link>
+        {bar}
+      </header>
       {children}
-    </header>
+    </div>
   );
 }
 
 export default function FiveStageAssessment() {
   const [answers, setAnswers] = useState<Answers>({});
-  const [screen, setScreen] = useState(0);
+  const [currentId, setCurrentId] = useState(questions[0].id);
   const [submitted, setSubmitted] = useState(false);
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [showMissing, setShowMissing] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [saving, setSaving] = useState(false);
+  const prompt = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -149,7 +212,7 @@ export default function FiveStageAssessment() {
         const data = await response.json();
         if (controller.signal.aborted) return;
         setAnswers(data.answers);
-        setScreen(resumeScreen(data.answers));
+        setCurrentId(resumeAt(data.answers));
         setSubmitted(Boolean(data.assessment?.isSubmitted));
         setLoadState('ready');
       } catch {
@@ -160,32 +223,34 @@ export default function FiveStageAssessment() {
     return () => controller.abort();
   }, []);
 
-  function goTo(next: number) {
-    setScreen(next);
+  function goTo(id: string) {
+    setCurrentId(id);
     setShowMissing(false);
     setSaveFailed(false);
     window.scrollTo({ top: 0 });
+    // Moves keyboard and screen reader users to the new question.
+    requestAnimationFrame(() => prompt.current?.focus({ preventScroll: true }));
   }
 
-  const shown = visibleQuestions(answers).filter(question => screens[screen].includes(question.id));
+  const visible = visibleQuestions(answers);
+  const index = Math.max(0, visible.findIndex(question => question.id === currentId));
+  const question = visible[index];
   const missing = missingAnswers(answers);
-  const missingHere = shown.filter(question => missing.includes(question.id));
-  const isLast = screen === screens.length - 1;
+  const isLast = index === visible.length - 1;
+  const invalid = showMissing && missing.includes(question.id);
 
   async function handleNext(event: React.FormEvent) {
     event.preventDefault();
     if (saving) return;
     setSaveFailed(false);
-    if (missingHere.length) {
+    if (missing.includes(question.id)) {
       setShowMissing(true);
-      const first = document.getElementById(`field-${missingHere[0].id}`);
-      first?.scrollIntoView({ block: 'center' });
-      first?.querySelector<HTMLElement>('input, textarea')?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0 });
       return;
     }
-    // An earlier screen can gain a question after an answer changes, so go back to it before submitting.
+    // An earlier stage can gain a question after an answer changes, so go back to it before submitting.
     if (isLast && missing.length) {
-      goTo(resumeScreen(answers));
+      goTo(missing[0]);
       setShowMissing(true);
       return;
     }
@@ -205,9 +270,10 @@ export default function FiveStageAssessment() {
       if (isLast) {
         setSubmitted(true);
         window.scrollTo({ top: 0 });
-      } else goTo(screen + 1);
+      } else goTo(visible[index + 1].id);
     } catch {
       setSaveFailed(true);
+      window.scrollTo({ top: 0 });
     } finally {
       setSaving(false);
     }
@@ -215,88 +281,105 @@ export default function FiveStageAssessment() {
 
   if (loadState !== 'ready') {
     return (
-      <div className={styles.wrapper} data-theme="dark">
-        <TopBar />
-        <main className={styles.finished}>
+      <Frame>
+        <main className={styles.assessmentFinishedCard}>
           <h1>Private assessment</h1>
-          <p role="status">
+          <p className={styles.finishedLede} role="status">
             {loadState === 'loading' ? 'Loading your assessment…' : 'We couldn’t load your assessment. Please try again.'}
           </p>
-          {loadState === 'error' && <button type="button" className={styles.primary} onClick={() => window.location.reload()}>Try again</button>}
+          {loadState === 'error' && <button type="button" className={styles.btnGold} onClick={() => window.location.reload()}>Try again</button>}
         </main>
-      </div>
+      </Frame>
     );
   }
 
   if (submitted) {
     return (
-      <div className={styles.wrapper} data-theme="dark">
-        <TopBar />
-        <main className={styles.finished}>
-          <h1>Your assessment is in.</h1>
-          <p>Sahmi will review it personally. Your training and nutrition programme is due within five business days.</p>
+      <Frame>
+        <main className={styles.assessmentFinishedCard}>
+          <div className={styles.finishedBadge}>ASSESSMENT SUBMITTED</div>
+          <h1>Your foundations are recorded.</h1>
+          <p className={styles.finishedLede}>
+            Coach Sahmi will review your five stages personally. Your personalised training and nutrition programme is due within <strong>5 business days</strong>.
+          </p>
           {safetyFlags(answers).length > 0 && (
-            <p className={styles.notice}>
-              You mentioned something health-related, so Sahmi will review it first and may ask for more detail before coaching starts.
+            <p className={styles.safetyAlertBanner}>
+              <strong>Safety review:</strong> You mentioned something health-related, so Sahmi will review it first and may ask for more detail before coaching starts.
             </p>
           )}
-          <div className={styles.actions}>
-            <button type="button" className={styles.secondary} onClick={() => { setSubmitted(false); goTo(0); }}>Review my answers</button>
-            <Link href="/account" className={styles.primary}>Go to my account</Link>
+          <div className={styles.stageReviewGrid}>
+            <h2>Completed stages</h2>
+            <ul>
+              {sections.map((section, item) => (
+                <li key={section.code}>
+                  <span className={styles.stageCheck} aria-hidden="true">✓</span>
+                  <strong>Stage {item + 1}: {section.name}</strong>
+                  <small>{section.short}</small>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className={styles.finishedActions}>
+            <Link href="/account" className={styles.btnGold}>Go to my account</Link>
+            <button type="button" className={styles.btnSecondary} onClick={() => { setSubmitted(false); goTo(questions[0].id); }}>Review my answers</button>
           </div>
         </main>
-      </div>
+      </Frame>
     );
   }
 
-  const section = sectionOf(screen);
-  return (
-    <div className={styles.wrapper} data-theme="dark">
-      <TopBar>
-        <p className={styles.stage}>Stage {section + 1} of {sections.length}<span>{sections[section].name}</span></p>
-      </TopBar>
-      <main className={styles.layout}>
-        <h1 className={styles.srOnly}>Private assessment</h1>
-        <ol className={styles.progress} aria-label="Stages">
-          {sections.map(({ code, name }, index) => {
-            const first = screens.findIndex((_, item) => sectionOf(item) === index);
-            const reachable = screens.slice(0, first).every(ids => !ids.some(id => missing.includes(id)));
-            return (
-              <li key={code}>
-                <button
-                  type="button"
-                  aria-current={index === section ? 'step' : undefined}
-                  data-done={index < section || undefined}
-                  disabled={saving || (index > section && !reachable)}
-                  onClick={() => goTo(first)}
-                >
-                  <span className={styles.srOnly}>{name}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+  const section = sections[question.section];
+  const error = saveFailed
+    ? 'We couldn’t save your answers. Try again to continue.'
+    : !invalid ? null
+    : question.confirm ? 'Please confirm every statement to continue.'
+    : question.options ? 'Please choose an answer to continue.'
+    : 'Please write an answer to continue.';
 
-        <form className={styles.card} onSubmit={handleNext} noValidate>
-          {shown.map(question => (
-            <div key={question.id} id={`field-${question.id}`}>
-              <Field
-                question={question}
-                value={answers[question.id]}
-                invalid={showMissing && !question.optional && !validAnswer(question, answers[question.id])}
-                onChange={value => setAnswers(previous => ({ ...previous, [question.id]: value }))}
-              />
+  return (
+    <Frame
+      bar={(
+        <>
+          <div className={styles.assessmentProgressIndicator}>
+            <span>QUESTION {index + 1} OF {visible.length}</span>
+            <div className={styles.assessmentProgressBar}>
+              <div style={{ width: `${Math.round(((index + 1) / visible.length) * 100)}%` }} />
             </div>
-          ))}
-          {saveFailed && <p className={styles.fieldError} role="alert">We couldn’t save your answers. Try again to continue.</p>}
-          <div className={styles.actions}>
-            {screen > 0 && <button type="button" className={styles.secondary} onClick={() => goTo(screen - 1)} disabled={saving}>Back</button>}
-            <button type="submit" className={styles.primary} disabled={saving}>
-              {saving ? 'Saving…' : isLast ? 'Submit assessment' : 'Continue'}
+          </div>
+          <StageMenu current={question.section} answers={answers} disabled={saving} onPick={goTo} />
+        </>
+      )}
+    >
+      <main className={styles.assessmentLayout}>
+        {error && <div className={styles.assessmentErrorBanner} id="question-error" role="alert">{error}</div>}
+        <div className={styles.questionStageEyebrow}>
+          <span className={styles.stageCodePill}>{question.id.slice(0, 2)}</span>
+          <span className={styles.stageEyebrowText}>STAGE {question.section + 1}: {section.name}</span>
+        </div>
+        <form className={styles.questionItemCard} onSubmit={handleNext} noValidate>
+          <div className={styles.questionHeader}>
+            <span className={styles.questionId}>{question.id.split('-')[0]}</span>
+            <span className={question.optional ? styles.optPill : styles.reqPill}>{question.optional ? 'Optional' : 'Required'}</span>
+          </div>
+          <h1 className={styles.questionPrompt} id="question-prompt" ref={prompt} tabIndex={-1}>{question.prompt}</h1>
+          {question.help && <p className={styles.questionHelp} id="question-help">{question.help}</p>}
+          <div className={styles.questionControlWrap}>
+            <Control
+              key={question.id}
+              question={question}
+              value={answers[question.id]}
+              invalid={invalid}
+              onChange={value => setAnswers(previous => ({ ...previous, [question.id]: value }))}
+            />
+          </div>
+          <div className={styles.assessmentNavigationBar}>
+            {index > 0 && <button type="button" className={styles.btnSecondary} onClick={() => goTo(visible[index - 1].id)} disabled={saving}>← Previous</button>}
+            <button type="submit" className={styles.btnGold} disabled={saving}>
+              {saving ? 'Saving…' : isLast ? 'Submit assessment →' : 'Continue →'}
             </button>
           </div>
         </form>
       </main>
-    </div>
+    </Frame>
   );
 }

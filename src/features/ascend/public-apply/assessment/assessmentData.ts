@@ -30,11 +30,11 @@ export interface Question {
 export const MAX_TEXT = 4000;
 
 export const sections = [
-  { code: 'V2-BODY', name: 'Body & Goals' },
-  { code: 'V2-HEALTH', name: 'Health & Safety' },
-  { code: 'V2-TRAINING', name: 'Training' },
-  { code: 'V2-NUTRITION', name: 'Nutrition' },
-  { code: 'V2-LIFESTYLE', name: 'Lifestyle & Recovery' },
+  { code: 'V2-BODY', name: 'Body & Goals', short: 'Your starting point' },
+  { code: 'V2-HEALTH', name: 'Health & Safety', short: 'Pain and health concerns' },
+  { code: 'V2-TRAINING', name: 'Training', short: 'Experience, setup and schedule' },
+  { code: 'V2-NUTRITION', name: 'Nutrition', short: 'Meals, budget and kitchen' },
+  { code: 'V2-LIFESTYLE', name: 'Lifestyle & Recovery', short: 'Sleep, activity and obstacles' },
 ] as const;
 
 const yesNoUnsure = ['No', 'Yes', 'Unsure'] as const;
@@ -146,22 +146,7 @@ export const questions: Question[] = [
   q('CF02', 4, 'Before you submit, confirm your answers.', { confirm: true, options: ['I confirm the information is accurate to the best of my knowledge.'] }),
 ];
 
-/** The twelve screens. Follow-up questions open on the same screen as the answer that calls for them. */
-export const screens: string[][] = [
-  ['BG01', 'BG02', 'CF01'],
-  ['BG04'],
-  questions.filter(question => question.section === 1).map(question => question.id),
-  ['TR01', 'TR01-break', 'TR01-routine'],
-  ['TR02', 'TR02-equipment'],
-  ['TR03', 'TR03-fallback', 'TR04'],
-  ['TR05'],
-  ['NU01', 'NU02'],
-  ['NU03'],
-  ['NU04', 'NU05', 'NU05-control', 'NU05-access', 'NU05-scale'],
-  ['LR01', 'LR02', 'LR03', 'LR03-detail'],
-  ['LR04', 'CF02'],
-];
-
+/** The questions to ask, one at a time and in this order. */
 export const visibleQuestions = (answers: Answers) => questions.filter(question => !question.when || question.when(answers));
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value.length <= MAX_TEXT;
