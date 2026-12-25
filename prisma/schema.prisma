@@ -462,6 +462,7 @@ model ClientWorkoutSession {
   status           String                @default("IN_PROGRESS") @db.VarChar(32)
   notes            String?               @db.Text
   setLogs          ClientWorkoutSetLog[]
+  reports          WorkoutReport[]
 
   @@index([userId, startedAt])
   @@index([programmeDraftId])
@@ -485,6 +486,31 @@ model ClientWorkoutSetLog {
 
   @@unique([sessionId, slotId, setIndex, isWarmup])
   @@index([sessionId, exerciseId])
+}
+
+enum WorkoutReportKind {
+  NOTE
+  PAIN
+}
+
+/// A client's note or pain report about one exercise. A pain report keeps that exercise on hold until reviewed.
+model WorkoutReport {
+  id            String               @id @default(cuid())
+  sessionId     String
+  session       ClientWorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  kind          WorkoutReportKind
+  slotId        String               @db.VarChar(64)
+  exerciseId    String               @db.VarChar(64)
+  exerciseName  String               @db.VarChar(128)
+  body          String               @db.Text
+  createdAt     DateTime             @default(now())
+  reviewedAt    DateTime?
+  reviewNote    String?              @db.Text
+  reviewerId    String?              @db.VarChar(191)
+  reviewerEmail String?              @db.VarChar(191)
+
+  @@index([sessionId, createdAt])
+  @@index([kind, reviewedAt])
 }
 
 model ProgrammeDraft {

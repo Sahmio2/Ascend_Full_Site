@@ -77,7 +77,7 @@ export async function TodayPage({ client }: { client: Client }) {
     : showMeal
       ? { type: "meal", label: "Next meal", title: upcomingMeal.meal.food || upcomingMeal.meal.name, detail: [upcomingMeal.meal.name !== upcomingMeal.meal.food && upcomingMeal.meal.name, clock.format(upcomingMeal.time)].filter(Boolean).join(" · "), href: `/client/nutrition#${upcomingMeal.meal.key}`, cta: "View meal" }
       : inProgress || nextWorkout
-        ? { type: "workout", label: inProgress ? "Workout in progress" : "Next workout", title: inProgress?.workoutName ?? "Your scheduled workout", detail: inProgress || !workoutTime ? programme.version : `${clock.format(workoutTime)} · ${programme.version}`, href: inProgress ? "/client/workout-logger" : "/client/workouts", cta: inProgress ? "Resume workout" : "View workout" }
+        ? { type: "workout", label: inProgress ? "Workout in progress" : "Next workout", title: inProgress?.workoutName ?? "Your scheduled workout", detail: inProgress || !workoutTime ? programme.version : `${clock.format(workoutTime)} · ${programme.version}`, href: "/client/workout-logger", cta: inProgress ? "Resume workout" : "View workout" }
         : { type: "plan", label: "Your coaching programme", title: "Your plan is ready", detail: programme.version, href: "/client/plan", cta: "View plan" };
 
   return (

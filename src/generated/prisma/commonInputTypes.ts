@@ -569,6 +569,23 @@ export type EnumMealStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumMealStatusNullableFilter<$PrismaModel>
 }
 
+export type EnumWorkoutReportKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.WorkoutReportKind | Prisma.EnumWorkoutReportKindFieldRefInput<$PrismaModel>
+  in?: $Enums.WorkoutReportKind[]
+  notIn?: $Enums.WorkoutReportKind[]
+  not?: Prisma.NestedEnumWorkoutReportKindFilter<$PrismaModel> | $Enums.WorkoutReportKind
+}
+
+export type EnumWorkoutReportKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WorkoutReportKind | Prisma.EnumWorkoutReportKindFieldRefInput<$PrismaModel>
+  in?: $Enums.WorkoutReportKind[]
+  notIn?: $Enums.WorkoutReportKind[]
+  not?: Prisma.NestedEnumWorkoutReportKindWithAggregatesFilter<$PrismaModel> | $Enums.WorkoutReportKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWorkoutReportKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWorkoutReportKindFilter<$PrismaModel>
+}
+
 export type EnumCheckInStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.CheckInStatus | Prisma.EnumCheckInStatusFieldRefInput<$PrismaModel>
   in?: $Enums.CheckInStatus[]
@@ -1102,6 +1119,23 @@ export type NestedEnumMealStatusNullableWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedEnumMealStatusNullableFilter<$PrismaModel>
   _max?: Prisma.NestedEnumMealStatusNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumWorkoutReportKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.WorkoutReportKind | Prisma.EnumWorkoutReportKindFieldRefInput<$PrismaModel>
+  in?: $Enums.WorkoutReportKind[]
+  notIn?: $Enums.WorkoutReportKind[]
+  not?: Prisma.NestedEnumWorkoutReportKindFilter<$PrismaModel> | $Enums.WorkoutReportKind
+}
+
+export type NestedEnumWorkoutReportKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WorkoutReportKind | Prisma.EnumWorkoutReportKindFieldRefInput<$PrismaModel>
+  in?: $Enums.WorkoutReportKind[]
+  notIn?: $Enums.WorkoutReportKind[]
+  not?: Prisma.NestedEnumWorkoutReportKindWithAggregatesFilter<$PrismaModel> | $Enums.WorkoutReportKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWorkoutReportKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWorkoutReportKindFilter<$PrismaModel>
 }
 
 export type NestedEnumCheckInStatusFilter<$PrismaModel = never> = {

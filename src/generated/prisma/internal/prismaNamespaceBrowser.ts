@@ -78,6 +78,7 @@ export const ModelName = {
   ExerciseSwap: 'ExerciseSwap',
   ClientWorkoutSession: 'ClientWorkoutSession',
   ClientWorkoutSetLog: 'ClientWorkoutSetLog',
+  WorkoutReport: 'WorkoutReport',
   ProgrammeDraft: 'ProgrammeDraft',
   CoachingCheckIn: 'CoachingCheckIn',
   PriorityMessage: 'PriorityMessage'
@@ -482,6 +483,24 @@ export const ClientWorkoutSetLogScalarFieldEnum = {
 export type ClientWorkoutSetLogScalarFieldEnum = (typeof ClientWorkoutSetLogScalarFieldEnum)[keyof typeof ClientWorkoutSetLogScalarFieldEnum]
 
 
+export const WorkoutReportScalarFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  kind: 'kind',
+  slotId: 'slotId',
+  exerciseId: 'exerciseId',
+  exerciseName: 'exerciseName',
+  body: 'body',
+  createdAt: 'createdAt',
+  reviewedAt: 'reviewedAt',
+  reviewNote: 'reviewNote',
+  reviewerId: 'reviewerId',
+  reviewerEmail: 'reviewerEmail'
+} as const
+
+export type WorkoutReportScalarFieldEnum = (typeof WorkoutReportScalarFieldEnum)[keyof typeof WorkoutReportScalarFieldEnum]
+
+
 export const ProgrammeDraftScalarFieldEnum = {
   id: 'id',
   clientUserId: 'clientUserId',
@@ -854,6 +873,21 @@ export const ClientWorkoutSetLogOrderByRelevanceFieldEnum = {
 } as const
 
 export type ClientWorkoutSetLogOrderByRelevanceFieldEnum = (typeof ClientWorkoutSetLogOrderByRelevanceFieldEnum)[keyof typeof ClientWorkoutSetLogOrderByRelevanceFieldEnum]
+
+
+export const WorkoutReportOrderByRelevanceFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  slotId: 'slotId',
+  exerciseId: 'exerciseId',
+  exerciseName: 'exerciseName',
+  body: 'body',
+  reviewNote: 'reviewNote',
+  reviewerId: 'reviewerId',
+  reviewerEmail: 'reviewerEmail'
+} as const
+
+export type WorkoutReportOrderByRelevanceFieldEnum = (typeof WorkoutReportOrderByRelevanceFieldEnum)[keyof typeof WorkoutReportOrderByRelevanceFieldEnum]
 
 
 export const ProgrammeDraftOrderByRelevanceFieldEnum = {

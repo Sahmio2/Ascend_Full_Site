@@ -28,6 +28,9 @@ export default function PortalShell({ children, messages, remaining }: {
     if (dialog.current?.open) dialog.current.close();
   }, [pathname]);
 
+  // The workout runs full screen, in the visitor's own light or dark theme.
+  if (pathname?.startsWith("/client/workout-logger")) return <main>{children}</main>;
+
   function navigation(mobile = false) {
     return (
       <nav className={mobile ? "ac-mobile-nav ac-glass" : "ac-desktop-nav"} aria-label="Client portal">

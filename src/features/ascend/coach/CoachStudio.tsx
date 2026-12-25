@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import ClearableSearchInput from "@/components/ClearableSearchInput";
 import HoldReviewPanel, { type CoachHold } from "./HoldReviewPanel";
+import WorkoutReportsPanel from "./WorkoutReportsPanel";
 import "@/styles/ascend-coach-studio.css";
 
 // SVG icon library from prototype
@@ -88,6 +89,8 @@ export interface ClientRecord {
   hasSafetyFlag?: boolean;
   /** Present only on real clients loaded from the server. */
   holds?: CoachHold[];
+  /** Exercises with a pain report that has not been reviewed. */
+  painReports?: string[];
   assessmentStatus?: string;
   deliveryDueAt?: string | null;
   submittedAt?: string | null;
@@ -375,17 +378,21 @@ export default function CoachStudio({
   useEffect(() => {
     const targetId = clientDrawer || (page === "reviews" ? review : null);
     if (!targetId) return;
+    let cancelled = false;
     async function loadActivity() {
       try {
         const res = await fetch(`/api/coach/clients/${targetId}/activity`);
         if (!res.ok) return;
         const data = await res.json();
-        if (data.ok) {
+        if (data.ok && !cancelled) {
           setClientActivity(data);
         }
       } catch {}
     }
     loadActivity();
+    return () => {
+      cancelled = true;
+    };
   }, [clientDrawer, review, page]);
 
   // Theme initialization & sync
@@ -439,6 +446,11 @@ export default function CoachStudio({
           desc: c.holds![0].canResolve ? "Needs your review" : "Coaching stays paused", client: c.id,
           due: "Review required", dueTone: "red" as const, section: "assessments" as const, kind: "Safety" as const,
         })),
+        ...clients.filter((c) => c.painReports?.length).map((c) => ({
+          id: `pain-${c.id}`, priority: 0, label: "Pain reported",
+          desc: `${[...new Set(c.painReports)].join(", ")} on hold until you review it`, client: c.id,
+          due: "Review required", dueTone: "red" as const, section: "reviews" as const, kind: "Safety" as const,
+        })),
         ...INITIAL_TASKS.filter((t) => t.id !== "safety"),
       ]
     : INITIAL_TASKS;
@@ -449,6 +461,8 @@ export default function CoachStudio({
       setAssess(taskId.slice("hold-".length));
       setAssessTab("safety");
       setPage("assessments");
+    } else if (taskId.startsWith("pain-")) {
+      setClientDrawer(taskId.slice("pain-".length));
     } else if (taskId === "safety") {
       setAssess("amara");
       setAssessTab("safety");
@@ -2167,6 +2181,8 @@ export default function CoachStudio({
       {/* ATHLETE SLIDE-OVER DRAWER */}
       {clientDrawer && (() => {
         const c = getClient(clientDrawer);
+        // Never show the last client's records while this one's are loading.
+        const activity = clientActivity?.clientId === clientDrawer ? clientActivity : null;
         return (
           <div className="drawer-shade" onClick={() => setClientDrawer(null)}>
             <div
@@ -2198,6 +2214,16 @@ export default function CoachStudio({
               </div>
 
               <div className="drawer-body">
+                {activity?.reports?.length > 0 && (
+                  <WorkoutReportsPanel
+                    clientId={clientDrawer}
+                    reports={activity.reports}
+                    onReviewed={(reports) => {
+                      setClientActivity((current: any) => current?.clientId === clientDrawer ? { ...current, reports } : current);
+                      fetchClients();
+                    }}
+                  />
+                )}
                 <div className="section-title">Client snapshot</div>
                 <div className="definition-grid">
                   <div>
@@ -2245,19 +2271,19 @@ export default function CoachStudio({
                   </div>
                 </div>
 
-                {clientActivity?.workoutSessions && clientActivity.workoutSessions.length > 0 && (
+                {activity?.workoutSessions && activity.workoutSessions.length > 0 && (
                   <>
                     <div className="rule" />
-                    <div className="section-title">Logged Workout Sessions ({clientActivity.workoutSessions.length})</div>
+                    <div className="section-title">Logged Workout Sessions ({activity.workoutSessions.length})</div>
                     <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "8px" }}>
-                      {clientActivity.workoutSessions.slice(0, 4).map((s: any) => (
+                      {activity.workoutSessions.slice(0, 4).map((s: any) => (
                         <div key={s.id} style={{ background: "var(--card-sub)", padding: "10px", borderRadius: "8px", fontSize: "13px" }}>
                           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                             <strong>{s.workoutName}</strong>
                             <span className={`tag ${s.status === "COMPLETED" ? "green" : "amber"}`}>{s.status}</span>
                           </div>
                           <div style={{ color: "var(--subtle)", marginTop: "4px" }}>
-                            Version: {s.programmeVersion || "Active v1"} · {s.setLogs?.length || 0} sets recorded
+                            Version: {s.programmeVersion || "Active v1"} · {s.setLogs?.filter((sl: any) => sl.completed).length || 0} sets recorded
                           </div>
                           {s.setLogs?.some((sl: any) => sl.isSwap) && (
                             <div style={{ color: "var(--gold)", fontSize: "11px", marginTop: "3px" }}>
@@ -2270,12 +2296,12 @@ export default function CoachStudio({
                   </>
                 )}
 
-                {clientActivity?.mealLogs && clientActivity.mealLogs.length > 0 && (
+                {activity?.mealLogs && activity.mealLogs.length > 0 && (
                   <>
                     <div className="rule" />
-                    <div className="section-title">Recent Meal Logs ({clientActivity.mealLogs.length})</div>
+                    <div className="section-title">Recent Meal Logs ({activity.mealLogs.length})</div>
                     <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "8px" }}>
-                      {clientActivity.mealLogs.slice(0, 5).map((m: any) => (
+                      {activity.mealLogs.slice(0, 5).map((m: any) => (
                         <div key={m.id} style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", padding: "6px 0", borderBottom: "1px solid var(--line)" }}>
                           <span>{m.date} · {m.mealName}</span>
                           <span className={`tag ${m.status === "PLANNED" ? "green" : m.status === "CHANGED" ? "gold" : "amber"}`}>{m.status}</span>

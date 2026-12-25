@@ -1,5 +1,6 @@
 import { db } from '@/server/db';
 import { requireCoach } from '@/server/auth';
+import { clientReports } from '@/server/workouts';
 import { dynamicHandler, json, ApiError } from '@/server/http';
 
 export const runtime = 'nodejs';
@@ -36,7 +37,7 @@ export const GET = dynamicHandler(async (request: Request, context: { params: Pr
 
   const activeProgramme = client.programmes[0] || null;
 
-  const [sessions, mealLogs] = await Promise.all([
+  const [sessions, mealLogs, reports] = await Promise.all([
     prisma.clientWorkoutSession.findMany({
       where: { userId: clientId },
       include: {
@@ -52,6 +53,7 @@ export const GET = dynamicHandler(async (request: Request, context: { params: Pr
       orderBy: { date: 'desc' },
       take: 60,
     }),
+    clientReports(clientId),
   ]);
 
   const totalSessionsCompleted = sessions.filter((s) => s.status === 'COMPLETED').length;
@@ -87,6 +89,7 @@ export const GET = dynamicHandler(async (request: Request, context: { params: Pr
         completed: sl.completed,
       })),
     })),
+    reports,
     mealLogs: mealLogs.map((m) => ({
       id: m.id,
       date: m.date,

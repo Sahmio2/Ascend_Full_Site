@@ -1,6 +1,7 @@
 import { db } from '@/server/db';
 import { canReadPublishedProgramme, requireUser } from '@/server/auth';
 import { handler, json, body, ApiError, assertOrigin } from '@/server/http';
+import { approvedSwaps, heldExercises, isHeld, reportExercise, sessionExercises } from '@/server/workouts';
 import { z } from 'zod';
 import { Decimal } from '@prisma/client/runtime/client';
 
@@ -35,6 +36,8 @@ export const GET = handler(async (request: Request) => {
       publishedProgramme: null,
       activeSession: null,
       previousPerformance: {},
+      approvedSwaps: {},
+      heldExercises: [],
       completedSessionsCount: 0,
       recentSessions: [],
     });
@@ -48,6 +51,7 @@ export const GET = handler(async (request: Request) => {
       setLogs: {
         orderBy: { loggedAt: 'asc' },
       },
+      reports: { orderBy: { createdAt: 'asc' } },
     },
     orderBy: { startedAt: 'desc' },
   });
@@ -60,7 +64,7 @@ export const GET = handler(async (request: Request) => {
   // Fetch previous performance reference for exercises
   const pastSets = await prisma.clientWorkoutSetLog.findMany({
     where: {
-      session: { userId, status: 'COMPLETED' },
+      session: { userId, status: { in: ['COMPLETED', 'PARTIAL'] } },
       isWarmup: false,
       completed: true,
     },
@@ -74,7 +78,8 @@ export const GET = handler(async (request: Request) => {
   const previousPerformance: Record<string, { date: string; rows: [string, string][] }> = Object.create(null);
   const previousSessionIds = new Map<string, string>();
   for (const set of pastSets) {
-    const key = set.targetExerciseId || set.exerciseId;
+    // History belongs to the exercise that was actually done, so a swap is never compared with the original.
+    const key = set.exerciseId;
     if (!previousSessionIds.has(key)) {
       previousSessionIds.set(key, set.sessionId);
       const dateStr = set.session.completedAt
@@ -88,7 +93,8 @@ export const GET = handler(async (request: Request) => {
   }
 
   const completedWhere = { userId, status: { in: ['COMPLETED', 'PARTIAL'] } };
-  const [completedSessionsCount, recentSessions] = await Promise.all([
+  const effectiveProgramme = activeSession?.programmeDraft || activeProgramme;
+  const [completedSessionsCount, recentSessions, held, swaps] = await Promise.all([
     prisma.clientWorkoutSession.count({ where: completedWhere }),
     prisma.clientWorkoutSession.findMany({
       where: completedWhere,
@@ -96,9 +102,10 @@ export const GET = handler(async (request: Request) => {
       take: 8,
       select: { id: true, workoutName: true, status: true, startedAt: true, completedAt: true },
     }),
+    heldExercises(userId),
+    approvedSwaps(effectiveProgramme?.trainingJson),
   ]);
 
-  const effectiveProgramme = activeSession?.programmeDraft || activeProgramme;
   const programmeData = (programme: typeof activeProgramme) => programme
     ? { id: programme.id, version: programme.version, training: programme.trainingJson }
     : null;
@@ -131,9 +138,12 @@ export const GET = handler(async (request: Request) => {
             reps: s.reps,
             completed: s.completed,
           })),
+          reports: activeSession.reports.map(({ id, kind, slotId, body }) => ({ id, kind, slotId, body })),
         }
       : null,
     previousPerformance,
+    approvedSwaps: swaps,
+    heldExercises: held,
     completedSessionsCount,
     recentSessions,
   });
@@ -174,6 +184,20 @@ export const POST = handler(async (request: Request) => {
         .transform((val) => Number(val)),
       reps: z.number().int().min(0).max(500),
       completed: z.boolean().default(true),
+    }),
+    z.object({
+      action: z.literal('add_note'),
+      sessionId: z.string().min(1),
+      slotId: z.string().min(1).max(64),
+      exerciseId: z.string().min(1).max(64),
+      body: z.string().trim().min(1).max(1000),
+    }),
+    z.object({
+      action: z.literal('report_pain'),
+      sessionId: z.string().min(1),
+      slotId: z.string().min(1).max(64),
+      exerciseId: z.string().min(1).max(64),
+      body: z.string().trim().max(1000).default(''),
     }),
     z.object({
       action: z.literal('complete_session'),
@@ -274,9 +298,12 @@ export const POST = handler(async (request: Request) => {
         lat: ['assisted'],
       };
 
+      const isProgrammeSwap = sessionExercises(session)
+        .some((exercise) => exercise.id === parsed.targetExerciseId && exercise.swaps.some((swap) => swap.id === parsed.exerciseId));
+
       const isKnownSwap = KNOWN_APPROVED_SWAPS[parsed.targetExerciseId]?.includes(parsed.exerciseId);
 
-      if (!approvedSwapInDb && !isKnownSwap) {
+      if (!approvedSwapInDb && !isProgrammeSwap && !isKnownSwap) {
         throw new ApiError(400, 'UNAUTHORIZED_EXERCISE_SWAP');
       }
     } else {
@@ -286,6 +313,10 @@ export const POST = handler(async (request: Request) => {
     }
 
     const slotId = parsed.targetExerciseId || parsed.exerciseId;
+
+    if (parsed.completed && isHeld(await heldExercises(userId), slotId, parsed.exerciseId)) {
+      throw new ApiError(409, 'EXERCISE_ON_HOLD');
+    }
 
     // Atomic composite key upsert on (sessionId, slotId, setIndex, isWarmup)
     let setLog;
@@ -352,6 +383,31 @@ export const POST = handler(async (request: Request) => {
     }
 
     return json({ ok: true, setLog });
+  }
+
+  if (parsed.action === 'add_note' || parsed.action === 'report_pain') {
+    const session = await prisma.clientWorkoutSession.findUnique({
+      where: { id: parsed.sessionId },
+      include: { programmeDraft: true },
+    });
+    if (!session || session.userId !== userId) throw new ApiError(404, 'SESSION_NOT_FOUND');
+    if (session.status !== 'IN_PROGRESS') throw new ApiError(400, 'SESSION_ALREADY_CLOSED');
+
+    const exercise = await reportExercise(session, parsed.slotId, parsed.exerciseId);
+    if (!exercise) throw new ApiError(400, 'UNKNOWN_EXERCISE');
+
+    const report = await prisma.workoutReport.create({
+      data: {
+        sessionId: session.id,
+        kind: parsed.action === 'report_pain' ? 'PAIN' : 'NOTE',
+        slotId: parsed.slotId,
+        exerciseId: exercise.id,
+        exerciseName: exercise.name.slice(0, 128),
+        body: parsed.body,
+      },
+    });
+    const { id, kind, slotId, body: text } = report;
+    return json({ ok: true, report: { id, kind, slotId, body: text }, heldExercises: await heldExercises(userId) });
   }
 
   if (parsed.action === 'complete_session') {

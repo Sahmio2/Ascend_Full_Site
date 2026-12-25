@@ -153,6 +153,11 @@ export type ClientWorkoutSession = Prisma.ClientWorkoutSessionModel
  */
 export type ClientWorkoutSetLog = Prisma.ClientWorkoutSetLogModel
 /**
+ * Model WorkoutReport
+ * A client's note or pain report about one exercise. A pain report keeps that exercise on hold until reviewed.
+ */
+export type WorkoutReport = Prisma.WorkoutReportModel
+/**
  * Model ProgrammeDraft
  * 
  */

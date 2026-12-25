@@ -5,7 +5,11 @@ export type Exercise = {
   reps: string;
   rest: string;
   notes: string;
+  /** Substitutes Sahmi wrote into the programme for this exercise. */
+  swaps: ExerciseChoice[];
 };
+
+export type ExerciseChoice = { id: string; name: string; notes: string };
 
 export type Workout = { id: string; name: string; focus: string; exercises: Exercise[] };
 
@@ -17,6 +21,18 @@ function record(value: unknown): Record<string, unknown> {
 
 function text(value: unknown): string {
   return typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
+}
+
+function slug(name: string) {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 64);
+}
+
+function swaps(value: unknown): ExerciseChoice[] {
+  return text(value).split(/[,;]/).flatMap(part => {
+    const name = part.trim().slice(0, 128);
+    const id = slug(name);
+    return id && !["none", "n-a", "na"].includes(id) ? [{ id, name, notes: "" }] : [];
+  });
 }
 
 function uniqueId(candidate: string, fallback: string, used: Set<string>) {
@@ -37,11 +53,10 @@ function exercises(rows: unknown[]): Exercise[] {
     const row = record(value);
     const name = text(row.name);
     if (!name) return [];
-    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const id = uniqueId(text(row.id) || slug, `exercise-${index + 1}`, ids);
+    const id = uniqueId(text(row.id) || slug(name), `exercise-${index + 1}`, ids);
     const sets = Number.parseInt(text(row.prescribedSets ?? row.sets), 10);
     return [{ id, name, sets: sets >= 1 && sets <= 51 ? sets : 1,
-      reps: text(row.reps), rest: text(row.rest), notes: text(row.notes) }];
+      reps: text(row.reps), rest: text(row.rest), notes: text(row.notes), swaps: swaps(row.swap) }];
   });
 }
 

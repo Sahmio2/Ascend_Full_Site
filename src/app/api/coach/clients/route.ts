@@ -18,7 +18,7 @@ export const GET = handler(async (request: Request) => {
   await requireCoach(request);
   const prisma = db();
 
-  const [users, capacity] = await Promise.all([
+  const [users, capacity, painReports] = await Promise.all([
     prisma.user.findMany({
       where: { role: 'CLIENT' },
       include: {
@@ -35,6 +35,11 @@ export const GET = handler(async (request: Request) => {
       orderBy: { createdAt: 'desc' },
     }),
     getCapacityStatus(),
+    prisma.workoutReport.findMany({
+      where: { kind: 'PAIN', reviewedAt: null },
+      orderBy: { createdAt: 'asc' },
+      select: { exerciseName: true, session: { select: { userId: true } } },
+    }),
   ]);
 
   const clients = users.map((u, index) => {
@@ -114,6 +119,7 @@ export const GET = handler(async (request: Request) => {
       submittedAt: assessment?.submittedAt ? assessment.submittedAt.toISOString() : null,
       hasSafetyFlag,
       holds,
+      painReports: painReports.filter((report) => report.session.userId === u.id).map((report) => report.exerciseName),
     };
   });
 

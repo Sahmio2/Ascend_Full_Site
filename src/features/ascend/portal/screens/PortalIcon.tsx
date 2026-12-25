@@ -9,6 +9,16 @@ const paths = {
   chevron: "m9 5 7 7-7 7",
   user: "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21a8 8 0 0 1 16 0z",
   close: "m6 6 12 12M6 18 18 6",
+  back: "m15 5-7 7 7 7",
+  clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v5l3 2",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
+  play: "M8 5l11 7-11 7z",
+  check: "m5 12 4.5 4.5L19 7",
+  plus: "M12 6v12M6 12h12",
+  minus: "M6 12h12",
+  swap: "M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4",
+  note: "M4 20l4-1L19 8l-3-3L5 16z",
+  alert: "M12 4 2.5 20h19zM12 10v4m0 3h.01",
 } as const;
 
 export default function PortalIcon({ name }: { name: keyof typeof paths }) {

@@ -225,6 +225,7 @@ export type ClientWorkoutSessionWhereInput = {
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   programmeDraft?: Prisma.XOR<Prisma.ProgrammeDraftNullableScalarRelationFilter, Prisma.ProgrammeDraftWhereInput> | null
   setLogs?: Prisma.ClientWorkoutSetLogListRelationFilter
+  reports?: Prisma.WorkoutReportListRelationFilter
 }
 
 export type ClientWorkoutSessionOrderByWithRelationInput = {
@@ -241,6 +242,7 @@ export type ClientWorkoutSessionOrderByWithRelationInput = {
   user?: Prisma.UserOrderByWithRelationInput
   programmeDraft?: Prisma.ProgrammeDraftOrderByWithRelationInput
   setLogs?: Prisma.ClientWorkoutSetLogOrderByRelationAggregateInput
+  reports?: Prisma.WorkoutReportOrderByRelationAggregateInput
   _relevance?: Prisma.ClientWorkoutSessionOrderByRelevanceInput
 }
 
@@ -261,6 +263,7 @@ export type ClientWorkoutSessionWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   programmeDraft?: Prisma.XOR<Prisma.ProgrammeDraftNullableScalarRelationFilter, Prisma.ProgrammeDraftWhereInput> | null
   setLogs?: Prisma.ClientWorkoutSetLogListRelationFilter
+  reports?: Prisma.WorkoutReportListRelationFilter
 }, "id">
 
 export type ClientWorkoutSessionOrderByWithAggregationInput = {
@@ -307,6 +310,7 @@ export type ClientWorkoutSessionCreateInput = {
   user: Prisma.UserCreateNestedOneWithoutWorkoutSessionsInput
   programmeDraft?: Prisma.ProgrammeDraftCreateNestedOneWithoutWorkoutSessionsInput
   setLogs?: Prisma.ClientWorkoutSetLogCreateNestedManyWithoutSessionInput
+  reports?: Prisma.WorkoutReportCreateNestedManyWithoutSessionInput
 }
 
 export type ClientWorkoutSessionUncheckedCreateInput = {
@@ -321,6 +325,7 @@ export type ClientWorkoutSessionUncheckedCreateInput = {
   status?: string
   notes?: string | null
   setLogs?: Prisma.ClientWorkoutSetLogUncheckedCreateNestedManyWithoutSessionInput
+  reports?: Prisma.WorkoutReportUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type ClientWorkoutSessionUpdateInput = {
@@ -335,6 +340,7 @@ export type ClientWorkoutSessionUpdateInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutWorkoutSessionsNestedInput
   programmeDraft?: Prisma.ProgrammeDraftUpdateOneWithoutWorkoutSessionsNestedInput
   setLogs?: Prisma.ClientWorkoutSetLogUpdateManyWithoutSessionNestedInput
+  reports?: Prisma.WorkoutReportUpdateManyWithoutSessionNestedInput
 }
 
 export type ClientWorkoutSessionUncheckedUpdateInput = {
@@ -349,6 +355,7 @@ export type ClientWorkoutSessionUncheckedUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   setLogs?: Prisma.ClientWorkoutSetLogUncheckedUpdateManyWithoutSessionNestedInput
+  reports?: Prisma.WorkoutReportUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type ClientWorkoutSessionCreateManyInput = {
@@ -504,6 +511,20 @@ export type ClientWorkoutSessionUpdateOneRequiredWithoutSetLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ClientWorkoutSessionUpdateToOneWithWhereWithoutSetLogsInput, Prisma.ClientWorkoutSessionUpdateWithoutSetLogsInput>, Prisma.ClientWorkoutSessionUncheckedUpdateWithoutSetLogsInput>
 }
 
+export type ClientWorkoutSessionCreateNestedOneWithoutReportsInput = {
+  create?: Prisma.XOR<Prisma.ClientWorkoutSessionCreateWithoutReportsInput, Prisma.ClientWorkoutSessionUncheckedCreateWithoutReportsInput>
+  connectOrCreate?: Prisma.ClientWorkoutSessionCreateOrConnectWithoutReportsInput
+  connect?: Prisma.ClientWorkoutSessionWhereUniqueInput
+}
+
+export type ClientWorkoutSessionUpdateOneRequiredWithoutReportsNestedInput = {
+  create?: Prisma.XOR<Prisma.ClientWorkoutSessionCreateWithoutReportsInput, Prisma.ClientWorkoutSessionUncheckedCreateWithoutReportsInput>
+  connectOrCreate?: Prisma.ClientWorkoutSessionCreateOrConnectWithoutReportsInput
+  upsert?: Prisma.ClientWorkoutSessionUpsertWithoutReportsInput
+  connect?: Prisma.ClientWorkoutSessionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClientWorkoutSessionUpdateToOneWithWhereWithoutReportsInput, Prisma.ClientWorkoutSessionUpdateWithoutReportsInput>, Prisma.ClientWorkoutSessionUncheckedUpdateWithoutReportsInput>
+}
+
 export type ClientWorkoutSessionCreateNestedManyWithoutProgrammeDraftInput = {
   create?: Prisma.XOR<Prisma.ClientWorkoutSessionCreateWithoutProgrammeDraftInput, Prisma.ClientWorkoutSessionUncheckedCreateWithoutProgrammeDraftInput> | Prisma.ClientWorkoutSessionCreateWithoutProgrammeDraftInput[] | Prisma.ClientWorkoutSessionUncheckedCreateWithoutProgrammeDraftInput[]
   connectOrCreate?: Prisma.ClientWorkoutSessionCreateOrConnectWithoutProgrammeDraftInput | Prisma.ClientWorkoutSessionCreateOrConnectWithoutProgrammeDraftInput[]
@@ -557,6 +578,7 @@ export type ClientWorkoutSessionCreateWithoutUserInput = {
   notes?: string | null
   programmeDraft?: Prisma.ProgrammeDraftCreateNestedOneWithoutWorkoutSessionsInput
   setLogs?: Prisma.ClientWorkoutSetLogCreateNestedManyWithoutSessionInput
+  reports?: Prisma.WorkoutReportCreateNestedManyWithoutSessionInput
 }
 
 export type ClientWorkoutSessionUncheckedCreateWithoutUserInput = {
@@ -570,6 +592,7 @@ export type ClientWorkoutSessionUncheckedCreateWithoutUserInput = {
   status?: string
   notes?: string | null
   setLogs?: Prisma.ClientWorkoutSetLogUncheckedCreateNestedManyWithoutSessionInput
+  reports?: Prisma.WorkoutReportUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type ClientWorkoutSessionCreateOrConnectWithoutUserInput = {
@@ -625,6 +648,7 @@ export type ClientWorkoutSessionCreateWithoutSetLogsInput = {
   notes?: string | null
   user: Prisma.UserCreateNestedOneWithoutWorkoutSessionsInput
   programmeDraft?: Prisma.ProgrammeDraftCreateNestedOneWithoutWorkoutSessionsInput
+  reports?: Prisma.WorkoutReportCreateNestedManyWithoutSessionInput
 }
 
 export type ClientWorkoutSessionUncheckedCreateWithoutSetLogsInput = {
@@ -638,6 +662,7 @@ export type ClientWorkoutSessionUncheckedCreateWithoutSetLogsInput = {
   completedAt?: Date | string | null
   status?: string
   notes?: string | null
+  reports?: Prisma.WorkoutReportUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type ClientWorkoutSessionCreateOrConnectWithoutSetLogsInput = {
@@ -667,6 +692,7 @@ export type ClientWorkoutSessionUpdateWithoutSetLogsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutWorkoutSessionsNestedInput
   programmeDraft?: Prisma.ProgrammeDraftUpdateOneWithoutWorkoutSessionsNestedInput
+  reports?: Prisma.WorkoutReportUpdateManyWithoutSessionNestedInput
 }
 
 export type ClientWorkoutSessionUncheckedUpdateWithoutSetLogsInput = {
@@ -680,6 +706,79 @@ export type ClientWorkoutSessionUncheckedUpdateWithoutSetLogsInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reports?: Prisma.WorkoutReportUncheckedUpdateManyWithoutSessionNestedInput
+}
+
+export type ClientWorkoutSessionCreateWithoutReportsInput = {
+  id?: string
+  workoutId: string
+  workoutName: string
+  programmeVersion?: string | null
+  startedAt?: Date | string
+  completedAt?: Date | string | null
+  status?: string
+  notes?: string | null
+  user: Prisma.UserCreateNestedOneWithoutWorkoutSessionsInput
+  programmeDraft?: Prisma.ProgrammeDraftCreateNestedOneWithoutWorkoutSessionsInput
+  setLogs?: Prisma.ClientWorkoutSetLogCreateNestedManyWithoutSessionInput
+}
+
+export type ClientWorkoutSessionUncheckedCreateWithoutReportsInput = {
+  id?: string
+  userId: string
+  workoutId: string
+  workoutName: string
+  programmeVersion?: string | null
+  programmeDraftId?: string | null
+  startedAt?: Date | string
+  completedAt?: Date | string | null
+  status?: string
+  notes?: string | null
+  setLogs?: Prisma.ClientWorkoutSetLogUncheckedCreateNestedManyWithoutSessionInput
+}
+
+export type ClientWorkoutSessionCreateOrConnectWithoutReportsInput = {
+  where: Prisma.ClientWorkoutSessionWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClientWorkoutSessionCreateWithoutReportsInput, Prisma.ClientWorkoutSessionUncheckedCreateWithoutReportsInput>
+}
+
+export type ClientWorkoutSessionUpsertWithoutReportsInput = {
+  update: Prisma.XOR<Prisma.ClientWorkoutSessionUpdateWithoutReportsInput, Prisma.ClientWorkoutSessionUncheckedUpdateWithoutReportsInput>
+  create: Prisma.XOR<Prisma.ClientWorkoutSessionCreateWithoutReportsInput, Prisma.ClientWorkoutSessionUncheckedCreateWithoutReportsInput>
+  where?: Prisma.ClientWorkoutSessionWhereInput
+}
+
+export type ClientWorkoutSessionUpdateToOneWithWhereWithoutReportsInput = {
+  where?: Prisma.ClientWorkoutSessionWhereInput
+  data: Prisma.XOR<Prisma.ClientWorkoutSessionUpdateWithoutReportsInput, Prisma.ClientWorkoutSessionUncheckedUpdateWithoutReportsInput>
+}
+
+export type ClientWorkoutSessionUpdateWithoutReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  workoutId?: Prisma.StringFieldUpdateOperationsInput | string
+  workoutName?: Prisma.StringFieldUpdateOperationsInput | string
+  programmeVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  user?: Prisma.UserUpdateOneRequiredWithoutWorkoutSessionsNestedInput
+  programmeDraft?: Prisma.ProgrammeDraftUpdateOneWithoutWorkoutSessionsNestedInput
+  setLogs?: Prisma.ClientWorkoutSetLogUpdateManyWithoutSessionNestedInput
+}
+
+export type ClientWorkoutSessionUncheckedUpdateWithoutReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  workoutId?: Prisma.StringFieldUpdateOperationsInput | string
+  workoutName?: Prisma.StringFieldUpdateOperationsInput | string
+  programmeVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programmeDraftId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  setLogs?: Prisma.ClientWorkoutSetLogUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type ClientWorkoutSessionCreateWithoutProgrammeDraftInput = {
@@ -693,6 +792,7 @@ export type ClientWorkoutSessionCreateWithoutProgrammeDraftInput = {
   notes?: string | null
   user: Prisma.UserCreateNestedOneWithoutWorkoutSessionsInput
   setLogs?: Prisma.ClientWorkoutSetLogCreateNestedManyWithoutSessionInput
+  reports?: Prisma.WorkoutReportCreateNestedManyWithoutSessionInput
 }
 
 export type ClientWorkoutSessionUncheckedCreateWithoutProgrammeDraftInput = {
@@ -706,6 +806,7 @@ export type ClientWorkoutSessionUncheckedCreateWithoutProgrammeDraftInput = {
   status?: string
   notes?: string | null
   setLogs?: Prisma.ClientWorkoutSetLogUncheckedCreateNestedManyWithoutSessionInput
+  reports?: Prisma.WorkoutReportUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type ClientWorkoutSessionCreateOrConnectWithoutProgrammeDraftInput = {
@@ -757,6 +858,7 @@ export type ClientWorkoutSessionUpdateWithoutUserInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   programmeDraft?: Prisma.ProgrammeDraftUpdateOneWithoutWorkoutSessionsNestedInput
   setLogs?: Prisma.ClientWorkoutSetLogUpdateManyWithoutSessionNestedInput
+  reports?: Prisma.WorkoutReportUpdateManyWithoutSessionNestedInput
 }
 
 export type ClientWorkoutSessionUncheckedUpdateWithoutUserInput = {
@@ -770,6 +872,7 @@ export type ClientWorkoutSessionUncheckedUpdateWithoutUserInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   setLogs?: Prisma.ClientWorkoutSetLogUncheckedUpdateManyWithoutSessionNestedInput
+  reports?: Prisma.WorkoutReportUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type ClientWorkoutSessionUncheckedUpdateManyWithoutUserInput = {
@@ -807,6 +910,7 @@ export type ClientWorkoutSessionUpdateWithoutProgrammeDraftInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutWorkoutSessionsNestedInput
   setLogs?: Prisma.ClientWorkoutSetLogUpdateManyWithoutSessionNestedInput
+  reports?: Prisma.WorkoutReportUpdateManyWithoutSessionNestedInput
 }
 
 export type ClientWorkoutSessionUncheckedUpdateWithoutProgrammeDraftInput = {
@@ -820,6 +924,7 @@ export type ClientWorkoutSessionUncheckedUpdateWithoutProgrammeDraftInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   setLogs?: Prisma.ClientWorkoutSetLogUncheckedUpdateManyWithoutSessionNestedInput
+  reports?: Prisma.WorkoutReportUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type ClientWorkoutSessionUncheckedUpdateManyWithoutProgrammeDraftInput = {
@@ -841,10 +946,12 @@ export type ClientWorkoutSessionUncheckedUpdateManyWithoutProgrammeDraftInput = 
 
 export type ClientWorkoutSessionCountOutputType = {
   setLogs: number
+  reports: number
 }
 
 export type ClientWorkoutSessionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   setLogs?: boolean | ClientWorkoutSessionCountOutputTypeCountSetLogsArgs
+  reports?: boolean | ClientWorkoutSessionCountOutputTypeCountReportsArgs
 }
 
 /**
@@ -864,6 +971,13 @@ export type ClientWorkoutSessionCountOutputTypeCountSetLogsArgs<ExtArgs extends 
   where?: Prisma.ClientWorkoutSetLogWhereInput
 }
 
+/**
+ * ClientWorkoutSessionCountOutputType without action
+ */
+export type ClientWorkoutSessionCountOutputTypeCountReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WorkoutReportWhereInput
+}
+
 
 export type ClientWorkoutSessionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -879,6 +993,7 @@ export type ClientWorkoutSessionSelect<ExtArgs extends runtime.Types.Extensions.
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   programmeDraft?: boolean | Prisma.ClientWorkoutSession$programmeDraftArgs<ExtArgs>
   setLogs?: boolean | Prisma.ClientWorkoutSession$setLogsArgs<ExtArgs>
+  reports?: boolean | Prisma.ClientWorkoutSession$reportsArgs<ExtArgs>
   _count?: boolean | Prisma.ClientWorkoutSessionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["clientWorkoutSession"]>
 
@@ -902,6 +1017,7 @@ export type ClientWorkoutSessionInclude<ExtArgs extends runtime.Types.Extensions
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   programmeDraft?: boolean | Prisma.ClientWorkoutSession$programmeDraftArgs<ExtArgs>
   setLogs?: boolean | Prisma.ClientWorkoutSession$setLogsArgs<ExtArgs>
+  reports?: boolean | Prisma.ClientWorkoutSession$reportsArgs<ExtArgs>
   _count?: boolean | Prisma.ClientWorkoutSessionCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -911,6 +1027,7 @@ export type $ClientWorkoutSessionPayload<ExtArgs extends runtime.Types.Extension
     user: Prisma.$UserPayload<ExtArgs>
     programmeDraft: Prisma.$ProgrammeDraftPayload<ExtArgs> | null
     setLogs: Prisma.$ClientWorkoutSetLogPayload<ExtArgs>[]
+    reports: Prisma.$WorkoutReportPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1266,6 +1383,7 @@ export interface Prisma__ClientWorkoutSessionClient<T, Null = never, ExtArgs ext
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   programmeDraft<T extends Prisma.ClientWorkoutSession$programmeDraftArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientWorkoutSession$programmeDraftArgs<ExtArgs>>): Prisma.Prisma__ProgrammeDraftClient<runtime.Types.Result.GetResult<Prisma.$ProgrammeDraftPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   setLogs<T extends Prisma.ClientWorkoutSession$setLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientWorkoutSession$setLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClientWorkoutSetLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reports<T extends Prisma.ClientWorkoutSession$reportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientWorkoutSession$reportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkoutReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1693,6 +1811,30 @@ export type ClientWorkoutSession$setLogsArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.ClientWorkoutSetLogScalarFieldEnum | Prisma.ClientWorkoutSetLogScalarFieldEnum[]
+}
+
+/**
+ * ClientWorkoutSession.reports
+ */
+export type ClientWorkoutSession$reportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WorkoutReport
+   */
+  select?: Prisma.WorkoutReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WorkoutReport
+   */
+  omit?: Prisma.WorkoutReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WorkoutReportInclude<ExtArgs> | null
+  where?: Prisma.WorkoutReportWhereInput
+  orderBy?: Prisma.WorkoutReportOrderByWithRelationInput | Prisma.WorkoutReportOrderByWithRelationInput[]
+  cursor?: Prisma.WorkoutReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WorkoutReportScalarFieldEnum | Prisma.WorkoutReportScalarFieldEnum[]
 }
 
 /**

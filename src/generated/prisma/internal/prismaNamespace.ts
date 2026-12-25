@@ -424,6 +424,7 @@ export const ModelName = {
   ExerciseSwap: 'ExerciseSwap',
   ClientWorkoutSession: 'ClientWorkoutSession',
   ClientWorkoutSetLog: 'ClientWorkoutSetLog',
+  WorkoutReport: 'WorkoutReport',
   ProgrammeDraft: 'ProgrammeDraft',
   CoachingCheckIn: 'CoachingCheckIn',
   PriorityMessage: 'PriorityMessage'
@@ -442,7 +443,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "authChallenge" | "pendingRegistration" | "observation" | "exercise" | "workout" | "workoutSet" | "achievementGroup" | "achievementDefinition" | "achievementAward" | "capacityPolicy" | "capacityReservation" | "membership" | "payment" | "providerEventInbox" | "waitlistEntry" | "registrantScreening" | "holdReview" | "clientAssessment" | "assessmentStageData" | "dailyMealLog" | "mealAuditLog" | "nutritionTarget" | "exerciseSwap" | "clientWorkoutSession" | "clientWorkoutSetLog" | "programmeDraft" | "coachingCheckIn" | "priorityMessage"
+    modelProps: "user" | "session" | "authChallenge" | "pendingRegistration" | "observation" | "exercise" | "workout" | "workoutSet" | "achievementGroup" | "achievementDefinition" | "achievementAward" | "capacityPolicy" | "capacityReservation" | "membership" | "payment" | "providerEventInbox" | "waitlistEntry" | "registrantScreening" | "holdReview" | "clientAssessment" | "assessmentStageData" | "dailyMealLog" | "mealAuditLog" | "nutritionTarget" | "exerciseSwap" | "clientWorkoutSession" | "clientWorkoutSetLog" | "workoutReport" | "programmeDraft" | "coachingCheckIn" | "priorityMessage"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2228,6 +2229,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WorkoutReport: {
+      payload: Prisma.$WorkoutReportPayload<ExtArgs>
+      fields: Prisma.WorkoutReportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WorkoutReportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WorkoutReportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload>
+        }
+        findFirst: {
+          args: Prisma.WorkoutReportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WorkoutReportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload>
+        }
+        findMany: {
+          args: Prisma.WorkoutReportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload>[]
+        }
+        create: {
+          args: Prisma.WorkoutReportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload>
+        }
+        createMany: {
+          args: Prisma.WorkoutReportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.WorkoutReportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload>
+        }
+        update: {
+          args: Prisma.WorkoutReportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload>
+        }
+        deleteMany: {
+          args: Prisma.WorkoutReportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WorkoutReportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.WorkoutReportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload>
+        }
+        aggregate: {
+          args: Prisma.WorkoutReportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWorkoutReport>
+        }
+        groupBy: {
+          args: Prisma.WorkoutReportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkoutReportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WorkoutReportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkoutReportCountAggregateOutputType> | number
+        }
+      }
+    }
     ProgrammeDraft: {
       payload: Prisma.$ProgrammeDraftPayload<ExtArgs>
       fields: Prisma.ProgrammeDraftFieldRefs
@@ -2848,6 +2915,24 @@ export const ClientWorkoutSetLogScalarFieldEnum = {
 export type ClientWorkoutSetLogScalarFieldEnum = (typeof ClientWorkoutSetLogScalarFieldEnum)[keyof typeof ClientWorkoutSetLogScalarFieldEnum]
 
 
+export const WorkoutReportScalarFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  kind: 'kind',
+  slotId: 'slotId',
+  exerciseId: 'exerciseId',
+  exerciseName: 'exerciseName',
+  body: 'body',
+  createdAt: 'createdAt',
+  reviewedAt: 'reviewedAt',
+  reviewNote: 'reviewNote',
+  reviewerId: 'reviewerId',
+  reviewerEmail: 'reviewerEmail'
+} as const
+
+export type WorkoutReportScalarFieldEnum = (typeof WorkoutReportScalarFieldEnum)[keyof typeof WorkoutReportScalarFieldEnum]
+
+
 export const ProgrammeDraftScalarFieldEnum = {
   id: 'id',
   clientUserId: 'clientUserId',
@@ -3222,6 +3307,21 @@ export const ClientWorkoutSetLogOrderByRelevanceFieldEnum = {
 export type ClientWorkoutSetLogOrderByRelevanceFieldEnum = (typeof ClientWorkoutSetLogOrderByRelevanceFieldEnum)[keyof typeof ClientWorkoutSetLogOrderByRelevanceFieldEnum]
 
 
+export const WorkoutReportOrderByRelevanceFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  slotId: 'slotId',
+  exerciseId: 'exerciseId',
+  exerciseName: 'exerciseName',
+  body: 'body',
+  reviewNote: 'reviewNote',
+  reviewerId: 'reviewerId',
+  reviewerEmail: 'reviewerEmail'
+} as const
+
+export type WorkoutReportOrderByRelevanceFieldEnum = (typeof WorkoutReportOrderByRelevanceFieldEnum)[keyof typeof WorkoutReportOrderByRelevanceFieldEnum]
+
+
 export const ProgrammeDraftOrderByRelevanceFieldEnum = {
   id: 'id',
   clientUserId: 'clientUserId',
@@ -3398,6 +3498,13 @@ export type EnumMealTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
  * Reference to a field of type 'MealStatus'
  */
 export type EnumMealStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MealStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'WorkoutReportKind'
+ */
+export type EnumWorkoutReportKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WorkoutReportKind'>
     
 
 
@@ -3592,6 +3699,7 @@ export type GlobalOmitConfig = {
   exerciseSwap?: Prisma.ExerciseSwapOmit
   clientWorkoutSession?: Prisma.ClientWorkoutSessionOmit
   clientWorkoutSetLog?: Prisma.ClientWorkoutSetLogOmit
+  workoutReport?: Prisma.WorkoutReportOmit
   programmeDraft?: Prisma.ProgrammeDraftOmit
   coachingCheckIn?: Prisma.CoachingCheckInOmit
   priorityMessage?: Prisma.PriorityMessageOmit

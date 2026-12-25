@@ -142,3 +142,11 @@ export const HoldDecision = {
 } as const
 
 export type HoldDecision = (typeof HoldDecision)[keyof typeof HoldDecision]
+
+
+export const WorkoutReportKind = {
+  NOTE: 'NOTE',
+  PAIN: 'PAIN'
+} as const
+
+export type WorkoutReportKind = (typeof WorkoutReportKind)[keyof typeof WorkoutReportKind]
