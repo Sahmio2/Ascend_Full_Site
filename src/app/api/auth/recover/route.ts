@@ -1,3 +1,4 @@
+import { after } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/server/db';
 import { handler, json, body, assertOrigin } from '@/server/http';
@@ -9,6 +10,14 @@ export const runtime = 'nodejs';
 const schema = z.object({
   email: z.string().email(),
 });
+
+async function afterResponse(task: () => Promise<void>) {
+  try {
+    after(task);
+  } catch {
+    await task(); // Outside a Next.js request, such as in tests.
+  }
+}
 
 export const POST = handler(async (request: Request) => {
   assertOrigin(request);
@@ -23,23 +32,20 @@ export const POST = handler(async (request: Request) => {
     where: { email: normalizedEmail },
   });
 
-  // Always issue challenge or simulate to preserve anti-enumeration
-  let devCode: string | undefined;
-  if (user && user.role !== 'COACH') {
-    const res = await createAuthChallenge({
-      identifier: normalizedEmail,
-      type: 'CLIENT_EMAIL_OTP',
+  // Send after responding, so neither timing nor a delivery error reveals whether the account exists.
+  if (user?.role === 'CLIENT') {
+    await afterResponse(async () => {
+      try {
+        await createAuthChallenge({ identifier: normalizedEmail, type: 'CLIENT_EMAIL_OTP' });
+      } catch (error) {
+        console.error('[RECOVER] Code not sent:', error instanceof Error ? error.message : 'unknown error');
+      }
     });
-    devCode = res.devCode;
-  } else {
-    // Artificial small delay to equalize timing against timing attacks
-    await new Promise((r) => setTimeout(r, 60));
   }
 
   return json({
     ok: true,
     nextPath: '/verify-email',
     message: 'If an account is associated with this email, a sign-in code has been sent.',
-    ...(devCode ? { devCode } : {}),
   });
 });

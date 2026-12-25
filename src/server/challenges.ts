@@ -154,13 +154,15 @@ export async function verifyAuthChallenge({
   const newAttempts = challenge.attempts + 1;
   const isLockedOut = !isMatch && newAttempts >= challenge.maxAttempts;
 
-  await client.authChallenge.update({
-    where: { id: challenge.id },
+  // Matching on the attempt count read above stops parallel guesses from sharing one attempt.
+  const claimed = await client.authChallenge.updateMany({
+    where: { id: challenge.id, consumedAt: null, attempts: challenge.attempts },
     data: {
       attempts: { increment: 1 },
       ...(isMatch || isLockedOut ? { consumedAt: now } : {}),
     },
   });
+  if (!claimed.count) throw new ApiError(409, 'VERIFICATION_IN_PROGRESS');
 
   if (!isMatch) {
     if (isLockedOut) {

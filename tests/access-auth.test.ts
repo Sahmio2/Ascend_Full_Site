@@ -218,10 +218,11 @@ test('Access 5: Coach login rejects non-coach users, requires password + MFA bef
   const mfaCode = startData.devCode;
   assert.ok(mfaCode, 'devCode for coach MFA must be generated');
 
-  // 4. Coach completes MFA verification
+  // 4. Coach completes MFA verification in the browser that passed the password step
+  const ticket = startRes.headers.get('Set-Cookie')!.split(';')[0];
   const verifyReq = new Request(`${ORIGIN}/api/auth/coach/verify`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Origin: ORIGIN },
+    headers: { 'Content-Type': 'application/json', Origin: ORIGIN, Cookie: ticket },
     body: JSON.stringify({ email: coachEmail, code: mfaCode }),
   });
   const verifyRes = await coachVerifyPost(verifyReq);

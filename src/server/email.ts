@@ -28,6 +28,9 @@ export async function sendSignInCode({ to, code, type, idempotencyKey }: {
   const settings = emailSettings();
   if (!settings || process.env.NODE_ENV === 'test') return;
 
+  const warning = type === 'COACH_MFA'
+    ? 'If you did not just enter your password, change it now: someone else may know it.'
+    : 'If you did not ask for this code, you can ignore this email.';
   const purpose = type === 'COACH_MFA' ? 'coach sign-in' : 'sign-in';
   const response = await fetch(ENDPOINT, {
     method: 'POST',
@@ -41,7 +44,7 @@ export async function sendSignInCode({ to, code, type, idempotencyKey }: {
       from: settings.from,
       to: [to],
       subject: `Your ASCEND ${purpose} code`,
-      text: `Your ASCEND ${purpose} code is ${code}.\n\nIt works once and expires in 10 minutes. Do not share it.\n\nIf you did not ask for this code, you can ignore this email.`,
+      text: `Your ASCEND ${purpose} code is ${code}.\n\nIt works once and expires in 10 minutes. Do not share it.\n\n${warning}`,
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
