@@ -6,12 +6,12 @@ import { useRouter } from "next/navigation";
 import AccessShell from "./AccessShell";
 
 const messages = {
-  pending: "Paystack is still processing your payment. Check its status before trying checkout again.",
-  unsuccessful: "Payment was not completed. Return to your account to see your membership options.",
-  invalid: "This payment could not be matched to your account. Return to Account Overview to check your membership.",
-  retry: "We couldn’t check the payment right now. Try checking its status again.",
+  pending: "Paystack is still processing your payment. Check it again before you try to pay a second time.",
+  unsuccessful: "Your payment wasn’t completed. You can try again from your account.",
+  invalid: "We couldn’t match this payment to your account. Check your membership before you pay again.",
+  retry: "We couldn’t check your payment. Please try again.",
   signedOut: "Sign in again to see your membership status.",
-  missing: "There’s no payment reference to check. Return to your account to see your membership status.",
+  missing: "There’s no payment to check. Your account shows your membership status.",
 } as const;
 
 export default function PaymentReturn({ reference }: { reference?: string }) {
@@ -54,43 +54,32 @@ export default function PaymentReturn({ reference }: { reference?: string }) {
     return () => controller.abort();
   }, [attempt, reference, router]);
 
+  const canRetry = state === "pending" || state === "retry";
+
   return (
-    <AccessShell title="Membership payment" description="" hideSideArt signedIn>
-      <main className="access-layout access-layout-centered">
-        <section className="access-side-art access-circle-form account-overview-card" aria-label="Membership payment status">
-          <div className="access-circle-form-header">
-            <div className="access-crumb">YOUR ASCEND MEMBERSHIP</div>
-            <h1 className="access-headline" style={{ margin: 0 }}>Membership payment</h1>
-          </div>
-          <div className="access-circle-form-body">
-            <p className="account-overview-status-desc" role="status">
-              {state === "checking" ? "Verifying your payment…" : messages[state]}
-            </p>
-            <div className="account-overview-journey">
-              {(state === "pending" || state === "retry") && (
-                <button
-                  type="button"
-                  className="access-btn-main account-overview-pay-btn"
-                  onClick={() => {
-                    setState("checking");
-                    setAttempt(value => value + 1);
-                  }}
-                >
-                  Check payment status
-                </button>
-              )}
-              {state !== "checking" && (
-                <Link
-                  href={state === "signedOut" ? "/login" : "/account"}
-                  className={state === "pending" || state === "retry" ? "access-btn-secondary" : "access-btn-main account-overview-journey-enabled"}
-                >
-                  {state === "signedOut" ? "Sign in" : "Back to Account Overview"}
-                </Link>
-              )}
-            </div>
-          </div>
-        </section>
-      </main>
+    <AccessShell title="Your payment" description="" signedIn>
+      <p className="access-desc" role="status">
+        {state === "checking" ? "Checking your payment…" : messages[state]}
+      </p>
+      {state !== "checking" && (
+        <div className="access-stack">
+          {canRetry && (
+            <button
+              type="button"
+              className="access-btn-main"
+              onClick={() => {
+                setState("checking");
+                setAttempt(value => value + 1);
+              }}
+            >
+              Check payment again
+            </button>
+          )}
+          <Link href={state === "signedOut" ? "/login" : "/account"} className={canRetry ? "access-btn-secondary" : "access-btn-main"}>
+            {state === "signedOut" ? "Sign in" : "Back to your account"}
+          </Link>
+        </div>
+      )}
     </AccessShell>
   );
 }

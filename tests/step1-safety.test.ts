@@ -95,6 +95,16 @@ test('Registration saves nothing to an account until the email code is verified'
   assert.equal(await db().pendingRegistration.count({ where: { identifier: CLIENT } }), 0);
 });
 
+test('Registration only accepts a WhatsApp number that can be called, and saves it in one format', async () => {
+  for (const whatsappNumber of ['abcdefg', '0801 234', '+234 801 234', '801234567890123456']) {
+    assert.equal((await post(register, { ...answers, whatsappNumber })).status, 400, whatsappNumber);
+  }
+  await registerAndVerify({ whatsappNumber: '0801 234-5678' });
+  assert.equal((await screening())?.whatsappNumber, '+2348012345678');
+  await registerAndVerify({ whatsappNumber: '0044 7700 900123' });
+  assert.equal((await screening())?.whatsappNumber, '+447700900123');
+});
+
 test('A stranger cannot overwrite a registration or clear its safety hold', async () => {
   await registerAndVerify({ medicalClearance: 'Yes' });
   assert.equal((await screening())?.eligibility, 'SAFETY_HOLD');

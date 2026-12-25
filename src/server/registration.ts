@@ -2,13 +2,19 @@ import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { db } from './db';
 import { tokenHash } from './auth';
+import { whatsappNumber } from '../features/ascend/whatsapp';
 import type { EligibilityStatus, Prisma } from '../generated/prisma/client';
 
 const PENDING_TTL_MS = 60 * 60 * 1000;
 
 export const screeningSchema = z.object({
   firstName: z.string().trim().min(1, 'First name is required').max(64),
-  whatsappNumber: z.string().trim().min(3, 'WhatsApp number is required').max(32),
+  whatsappNumber: z.string().max(32).transform((value, context) => {
+    const number = whatsappNumber(value);
+    if (number) return number;
+    context.addIssue({ code: 'custom', message: 'A valid WhatsApp number is required' });
+    return z.NEVER;
+  }),
   email: z.string().email('Valid email address is required').max(191),
   mainGoal: z.string().min(1, 'Physique goal is required').max(64),
   gymExperience: z.string().min(1, 'Gym experience is required').max(64),

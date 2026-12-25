@@ -93,7 +93,9 @@ test('Submitting twice keeps the first date, and a later safety answer puts the 
   assert.equal((await save(completeAnswers, true)).status, 200);
   const first = await record();
   assert.equal(first.status, 'SUBMITTED');
-  assert.equal((await getAccountSnapshot(userId)).status, 'review');
+  const waiting = await getAccountSnapshot(userId);
+  assert.equal(waiting.status, 'review');
+  assert.ok(waiting.planDueAt);
 
   await save(completeAnswers, true);
   const second = await record();
@@ -101,7 +103,9 @@ test('Submitting twice keeps the first date, and a later safety answer puts the 
 
   await save({ ...completeAnswers, HS01: 'Prefer private discussion' });
   assert.equal((await record()).status, 'SAFETY_HELD');
-  assert.equal((await getAccountSnapshot(userId)).status, 'safety');
+  const held = await getAccountSnapshot(userId);
+  assert.equal(held.status, 'safety');
+  assert.equal(held.planDueAt, null);
 });
 
 test('Changing an answer removes the follow-ups it opened from what is stored', async () => {

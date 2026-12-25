@@ -6,6 +6,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import AccessShell from "./AccessShell";
 import { errorText, requestError } from "./requestError";
 
+/** Someone signing up goes back to the email question, with their other answers still saved. */
+const changeEmail = { signup: "/register", recovery: "/auth/recover", client: "/login" };
+
 export default function VerifyEmailForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -23,7 +26,7 @@ export default function VerifyEmailForm() {
     const qEmail = searchParams?.get("email");
     const qContext = searchParams?.get("context") as "client" | "recovery" | "signup" | null;
 
-    if (qContext) setContext(qContext);
+    if (qContext && qContext in changeEmail) setContext(qContext);
 
     if (qEmail) {
       setEmail(qEmail);
@@ -47,11 +50,11 @@ export default function VerifyEmailForm() {
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) {
-      setError("Email address is required. Please go back and sign in again.");
+      setError("We don’t know which email to check. Choose “Change it” above.");
       return;
     }
     if (code.trim().length !== 6) {
-      setError("Please enter the 6-digit verification code.");
+      setError("Enter all 6 digits of the code.");
       return;
     }
 
@@ -81,7 +84,7 @@ export default function VerifyEmailForm() {
 
       sessionStorage.removeItem("ascend_registration_token");
       sessionStorage.removeItem("ascend_registration_draft");
-      setSuccess("Verification successful. Redirecting...");
+      setSuccess("Code confirmed. Opening your account…");
       const destination = context === "signup" ? "/account" : data.nextPath || "/account";
       setTimeout(() => router.push(destination), 400);
     } catch (err) {
@@ -117,7 +120,7 @@ export default function VerifyEmailForm() {
         setDevOtp(data.devCode);
       }
 
-      setSuccess("A fresh 6-digit verification code has been dispatched.");
+      setSuccess("We’ve sent a new code.");
       setCooldown(60);
     } catch (err) {
       setError(errorText(err));
@@ -129,8 +132,12 @@ export default function VerifyEmailForm() {
   return (
     <AccessShell
       title="Check your inbox."
-      description={`We sent a six-digit code to ${email ? email : "your email"}. Enter it below to continue.`}
-      hideSteps
+      description={
+        <>
+          We sent a 6-digit code to <strong>{email || "your email"}</strong>.{" "}
+          <Link className="access-textlink" href={changeEmail[context]}>Wrong email? Change it</Link>
+        </>
+      }
     >
       <form className="access-panel" onSubmit={handleVerify}>
         {error && (
@@ -144,15 +151,10 @@ export default function VerifyEmailForm() {
           </div>
         )}
 
-        <div className="access-top-mini">
-          <strong>6-digit code</strong>
-          <span>Single-use code</span>
-        </div>
-
         <div className="access-field">
+          <label htmlFor="otp-code">6-digit code</label>
           <input
             id="otp-code"
-            aria-label="6-digit code"
             name="code"
             type="text"
             className="access-input code"
@@ -180,26 +182,17 @@ export default function VerifyEmailForm() {
           </div>
         )}
 
-        <button type="submit" className="access-btn-main" disabled={loading || code.length !== 6}>
-          {loading ? "Verifying..." : "Verify and continue →"}
-        </button>
-
-        <div className="access-button-row" style={{ marginTop: "14px" }}>
-          <button
-            type="button"
-            className="access-btn-secondary"
-            onClick={handleResend}
-            disabled={loading || cooldown > 0}
-          >
-            {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend code"}
+        <div className="access-stack">
+          <button type="submit" className="access-btn-main" disabled={loading}>
+            {loading ? "Please wait…" : "Confirm code"}
           </button>
-          <Link href="/login" className="access-btn-secondary">
-            Back
-          </Link>
+          <button type="button" className="access-btn-secondary" onClick={handleResend} disabled={loading || cooldown > 0}>
+            {cooldown > 0 ? `Send a new code in ${cooldown}s` : "Send a new code"}
+          </button>
         </div>
 
-        <p className="access-fine-print" style={{ marginTop: "20px" }}>
-          Codes expire in 10 minutes and attempts are rate limited. Do not share your code.
+        <p className="access-fine-print access-after">
+          The code works for 10 minutes. Don’t share it with anyone.
         </p>
       </form>
     </AccessShell>

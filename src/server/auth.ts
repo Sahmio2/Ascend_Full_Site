@@ -36,6 +36,16 @@ export async function requireUser(request?: Request): Promise<string> {
   return session!.userId;
 }
 
+/** For pages that open with or without an account. */
+export async function isSignedIn() {
+  try {
+    await requireUser();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function requireCoach(request?: Request): Promise<User> {
   const user = await db().user.findUnique({ where: { id: await requireUser(request) } });
   if (user?.role !== 'COACH') throw new ApiError(403, 'FORBIDDEN_COACH_ROLE_REQUIRED');
@@ -178,6 +188,9 @@ export interface AccountSnapshot {
     priceKobo: number;
     priceFormatted: string;
   };
+  /** Only while Sahmi is preparing the plan. */
+  planDueAt: string | null;
+  assessmentStarted: boolean;
   capacity: {
     isAvailable: boolean;
     remainingSeats: number;
@@ -197,15 +210,15 @@ const STATUS_DEFINITIONS: Record<
 > = {
   assessment: {
     title: 'Your assessment is ready',
-    desc: 'Complete the five-stage assessment so Sahmi can build your programme.',
-    action: 'Begin your Ascension journey',
+    desc: 'Your payment is confirmed. Complete the five sections so Sahmi can build your plan.',
+    action: 'Start your assessment',
     path: '/account',
     badge: 'Payment confirmed',
     variant: 'green',
   },
   review: {
-    title: 'Programme under review',
-    desc: 'Your completed assessment has been received. Sahmi will review your training and nutrition programme within five business days of a complete submission.',
+    title: 'Sahmi is preparing your plan',
+    desc: 'We have your assessment. There is nothing else you need to do.',
     action: 'View review status',
     path: '/account',
     badge: 'In review',
@@ -213,15 +226,15 @@ const STATUS_DEFINITIONS: Record<
   },
   active: {
     title: 'Your coaching is active',
-    desc: 'Your approved plan is ready. Your membership details and active status are recorded.',
+    desc: 'Sahmi has approved your plan.',
     action: 'View account',
     path: '/account',
     badge: 'Active coaching',
     variant: 'green',
   },
   cancelled: {
-    title: 'Renewal cancelled',
-    desc: 'Your subscription will not renew. Continue using the paid coaching period until the recorded end date.',
+    title: 'Your renewal is cancelled',
+    desc: 'You won’t be charged again. You keep your coaching until the date below.',
     action: 'View membership',
     path: '/account/membership',
     badge: 'Paid through · not renewing',
@@ -229,47 +242,47 @@ const STATUS_DEFINITIONS: Record<
   },
   expired: {
     title: 'Your paid period has ended',
-    desc: 'You can still access permitted account and billing details. Rejoining coaching depends on current eligibility and available capacity.',
+    desc: 'You can rejoin if a coaching place is free.',
     action: 'View membership options',
     path: '/account/membership',
     badge: 'Expired',
     variant: '',
   },
   safety: {
-    title: 'Safety review required',
-    desc: 'A coaching safety restriction is being reviewed. No new programme can be activated while this restriction remains.',
+    title: 'Sahmi needs to check something first',
+    desc: 'One of your health answers needs a closer look before we go further.',
     action: 'View required action',
     path: '/account',
     badge: 'Safety hold',
     variant: 'red',
   },
   guardian: {
-    title: 'Guardian verification pending',
-    desc: 'A verified parent or legal guardian must complete the required consent and payment steps before a minor can begin paid coaching.',
+    title: 'We need your parent or guardian’s consent',
+    desc: 'You told us you are under 18, so they need to agree before you can pay or start.',
     action: 'View next steps',
     path: '/account',
     badge: 'Guardian consent pending',
     variant: '',
   },
   waitlist: {
-    title: 'Currently at capacity',
-    desc: 'Your account is saved, but all coaching places are currently occupied or this week’s onboarding cap has been reached.',
+    title: 'Coaching is full right now',
+    desc: 'Your account is saved. Join the waitlist and we’ll contact you when a place opens.',
     action: 'Join optional waitlist',
     path: '/waitlist',
     badge: 'Capacity full',
     variant: '',
   },
   payment: {
-    title: 'Your membership is pending',
-    desc: 'Your private assessment unlocks once payment is confirmed.',
+    title: 'Start your coaching',
+    desc: 'Once you pay, you can start your private assessment.',
     action: 'View account',
     path: '/account',
     badge: 'Payment required',
     variant: '',
   },
   screening: {
-    title: 'Coaching setup needs review',
-    desc: 'Confirm your training setup and readiness before continuing with coaching.',
+    title: 'There is something to sort out first',
+    desc: 'Your registration answers mean coaching can’t start yet.',
     action: 'View account',
     path: '/account',
     badge: 'Registration follow-up',
@@ -284,8 +297,8 @@ const STATUS_DEFINITIONS: Record<
     variant: '',
   },
   under_16: {
-    title: 'Coaching not available',
-    desc: 'ASCEND coaching is designed for athletes aged 16 and above. Contact collection and registration cannot proceed.',
+    title: 'ASCEND is for ages 16 and over',
+    desc: 'You can’t register for coaching yet.',
     action: 'Return home',
     path: '/',
     badge: 'Under age requirement',
@@ -393,6 +406,8 @@ export async function getAccountSnapshot(userId: string): Promise<AccountSnapsho
       priceKobo: membership?.priceKobo ?? MONTHLY_PRICE_KOBO,
       priceFormatted: MONTHLY_PRICE,
     },
+    planDueAt: key === 'review' ? assessment?.deliveryDueAt?.toISOString() ?? null : null,
+    assessmentStarted: assessment?.status === 'IN_PROGRESS',
     capacity: {
       isAvailable: capacity.isAvailable,
       remainingSeats: capacity.remainingSeats,

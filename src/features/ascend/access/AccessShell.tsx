@@ -10,10 +10,9 @@ import "@/styles/ascend-access.css";
 interface AccessShellProps {
   children: React.ReactNode;
   title: string;
-  description: string;
+  description: React.ReactNode;
   crumb?: string;
   hideSideArt?: boolean;
-  hideSteps?: boolean;
   /** Shows "Sign out" in the header instead of "Client login". */
   signedIn?: boolean;
 }
@@ -48,13 +47,12 @@ export default function AccessShell({
   description,
   crumb,
   hideSideArt = false,
-  hideSteps = false,
   signedIn = false,
 }: AccessShellProps) {
   const onLogin = usePathname() === "/login";
 
   return (
-    <div className={signedIn ? "ascend-access-scope account-overview-shell" : "ascend-access-scope"}>
+    <div className="ascend-access-scope">
       <header className="ascend-access-nav">
         <Wordmark />
         <nav className="access-nav-actions" aria-label="Account">
@@ -71,32 +69,12 @@ export default function AccessShell({
             <div className="access-circle-form-header">
               {crumb && <div className="access-crumb">{crumb}</div>}
               <h1 className="access-headline" id="access-title" tabIndex={-1}>{title}</h1>
-              <p className="access-desc">{description}</p>
+              {description && <p className="access-desc">{description}</p>}
             </div>
 
             <div className="access-circle-form-body">
               {children}
             </div>
-
-            {!hideSteps && (
-              <div className="access-art-bottom">
-                <strong>How ASCEND works</strong>
-                <div className="access-art-steps">
-                  <div className="access-art-step">
-                    <b>01</b>
-                    <span>Register</span>
-                  </div>
-                  <div className="access-art-step">
-                    <b>02</b>
-                    <span>Get your plan</span>
-                  </div>
-                  <div className="access-art-step">
-                    <b>03</b>
-                    <span>Progress</span>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         </main>
       )}
@@ -104,8 +82,8 @@ export default function AccessShell({
       <footer className="access-footer">
         <span>© ASCEND by Sahmi El</span>
         <div className="access-linkrow">
-          {!signedIn && !onLogin && <Link href="/login">Login</Link>}
-          <Link href="/auth/recover">Help accessing account</Link>
+          {!signedIn && !onLogin && <Link href="/login">Client login</Link>}
+          <Link href="/auth/recover">Help signing in</Link>
           <Link href="/privacy">Privacy notice</Link>
         </div>
       </footer>

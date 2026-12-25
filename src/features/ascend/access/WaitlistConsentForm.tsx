@@ -5,7 +5,7 @@ import Link from "next/link";
 import AccessShell from "./AccessShell";
 import { errorText, requestError } from "./requestError";
 
-export default function WaitlistConsentForm() {
+export default function WaitlistConsentForm({ signedIn }: { signedIn: boolean }) {
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -31,7 +31,7 @@ export default function WaitlistConsentForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!consent) {
-      setError("Please confirm your consent to be contacted regarding coaching availability.");
+      setError("Tick the box so we can contact you about a place.");
       return;
     }
 
@@ -68,8 +68,8 @@ export default function WaitlistConsentForm() {
   return (
     <AccessShell
       title="Join the waitlist."
-      description="When coaching places are unavailable, you can opt in to hear from ASCEND. Joining never guarantees a place or starts a subscription."
-      hideSteps
+      description="We’ll contact you when a coaching place opens. Joining is free, but it doesn’t guarantee a place."
+      signedIn={signedIn}
     >
       <form className="access-panel" onSubmit={handleSubmit}>
         {error && (
@@ -79,19 +79,9 @@ export default function WaitlistConsentForm() {
         )}
         {success && (
           <div className="access-alert good" role="alert">
-            ✓ You have joined the ASCEND availability waitlist. We will contact you when capacity opens.
+            You’re on the waitlist. We’ll contact you when a place opens.
           </div>
         )}
-
-        <div className="access-tag" style={{ marginBottom: "16px" }}>
-          Capacity & availability
-        </div>
-
-        <h2 style={{ margin: "0 0 10px", fontSize: "18px" }}>No payment required.</h2>
-        <p className="access-fine-print" style={{ marginBottom: "20px" }}>
-          Your registration stays saved. ASCEND will check coaching capacity, safety and any
-          required guardian permissions again before inviting you to checkout.
-        </p>
 
         <div className="access-field">
           <label htmlFor="waitlist-email">Email address</label>
@@ -114,27 +104,31 @@ export default function WaitlistConsentForm() {
             type="checkbox"
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
-            required
             disabled={loading || success}
           />
           <span>
-            I agree to receive a contact about coaching availability. This is separate from
-            marketing consent and I can opt out.
+            ASCEND can contact me by email or WhatsApp about coaching places. I can opt out. This isn’t
+            consent to marketing.
           </span>
         </label>
 
         <button
           type="submit"
           className="access-btn-main"
-          disabled={loading || !consent || success}
-          style={{ marginTop: "16px" }}
+          disabled={loading || success}
         >
-          {loading ? "Joining..." : success ? "Joined waitlist" : "Join optional waitlist →"}
+          {loading ? "Joining…" : success ? "You’re on the waitlist" : "Join the waitlist"}
         </button>
 
-        <div className="access-mini-foot">
-          <Link href="/account">← Back to account</Link>
-        </div>
+        <p className="access-fine-print access-after">
+          Before you can pay, we check again that a place is free, coaching is safe for you and any guardian has agreed.
+        </p>
+
+        {signedIn && (
+          <div className="access-mini-foot">
+            <Link href="/account">Back to your account</Link>
+          </div>
+        )}
       </form>
     </AccessShell>
   );

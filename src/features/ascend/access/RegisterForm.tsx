@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AccessShell from "./AccessShell";
 import { errorText, requestError } from "./requestError";
+import { whatsappNumber } from "@/features/ascend/whatsapp";
 
 interface StepChoice {
   id: string;
@@ -30,7 +31,7 @@ const STEPS: Step[] = [
     id: "mainGoal",
     type: "choice",
     question: "What's your main physique goal?",
-    help: "Choose what matters most to you right now. You can clarify your goal privately later.",
+    help: "Choose what matters most to you right now. You can tell Sahmi more later.",
     options: [
       "Lose body fat",
       "Build muscle",
@@ -56,7 +57,7 @@ const STEPS: Step[] = [
     id: "trainingLocation",
     type: "choice",
     question: "Where can you realistically train?",
-    help: "Select the place and equipment you can reliably use—not what you hope to have later.",
+    help: "Choose what you can use now, not what you hope to have later.",
     options: [
       "A gym",
       "Home with equipment",
@@ -83,21 +84,21 @@ const STEPS: Step[] = [
     id: "medicalClearance",
     type: "choice",
     question: "Has a medical professional advised you to seek clearance before exercising?",
-    help: "If Yes or Unsure, coaching cannot start until professional guidance is clarified.",
+    help: "If you choose Yes or Unsure, Sahmi needs to check this before coaching can start.",
     options: ["No", "Yes", "Unsure"],
   },
   {
     id: "readySevenDays",
     type: "choice",
-    question: "If eligible and a coaching place is available, are you prepared to begin within the next seven days?",
-    help: "This checks your current availability, not motivation level.",
+    question: "If there’s a free place, can you start within the next seven days?",
+    help: "This is only about your availability.",
     options: ["Yes", "No"],
   },
   {
     id: "firstName",
     type: "text",
     question: "What's your first name?",
-    help: "So Coach Sahmi knows how to address you.",
+    help: "So Sahmi knows what to call you.",
     label: "First name",
     placeholder: "e.g. Samuel",
   },
@@ -105,15 +106,15 @@ const STEPS: Step[] = [
     id: "whatsappNumber",
     type: "tel",
     question: "What's your WhatsApp number?",
-    help: "Include your country code, e.g. +234 801 234 5678.",
+    help: "Sahmi may use this to contact you about your coaching.",
     label: "WhatsApp number",
-    placeholder: "+234 801 234 5678",
+    placeholder: "0801 234 5678",
   },
   {
     id: "email",
     type: "email",
     question: "What's your email address?",
-    help: "We'll send a single-use 6-digit code to verify your account. Password is not required.",
+    help: "We’ll email you a 6-digit code to confirm it’s yours. You don’t need a password.",
     label: "Email address",
     placeholder: "you@example.com",
   },
@@ -132,7 +133,7 @@ function focusQuestion() {
   });
 }
 
-export default function RegisterForm() {
+export default function RegisterForm({ signedIn }: { signedIn: boolean }) {
   const router = useRouter();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -173,7 +174,7 @@ export default function RegisterForm() {
       return trimmed.length >= 2;
     }
     if (step.id === "whatsappNumber") {
-      return trimmed.length >= 7;
+      return whatsappNumber(trimmed) !== null;
     }
     if (step.id === "email") {
       return trimmed.includes("@") && trimmed.includes(".");
@@ -198,11 +199,11 @@ export default function RegisterForm() {
       if (currentStep.type === "choice") {
         setError("Please choose an option to continue.");
       } else if (currentStep.id === "whatsappNumber") {
-        setError("Please enter a valid phone number with country code.");
+        setError("Check this number. Write it like 0801 234 5678, or start with + and your country code.");
       } else if (currentStep.id === "email") {
-        setError("Please enter a valid email address.");
+        setError("Check this email address. It should look like you@example.com.");
       } else {
-        setError("Please check this answer to proceed.");
+        setError("Enter at least 2 letters.");
       }
       return;
     }
@@ -233,7 +234,7 @@ export default function RegisterForm() {
         },
         body: JSON.stringify({
           firstName: answers.firstName || "",
-          whatsappNumber: answers.whatsappNumber || "",
+          whatsappNumber: whatsappNumber(answers.whatsappNumber || "") ?? "",
           email: (answers.email || currentAnswer).trim().toLowerCase(),
           mainGoal: answers.mainGoal || "",
           gymExperience: answers.gymExperience || "",
@@ -278,14 +279,11 @@ export default function RegisterForm() {
   if (isUnder16) {
     return (
       <AccessShell
-        title="Age Requirement"
-        description="ASCEND currently accepts clients aged 16 and above."
-        crumb="ELIGIBILITY CHECK"
+        title="ASCEND is for ages 16 and over"
+        description="You can’t register for coaching yet. We haven’t created an account or saved your answers to one."
+        signedIn={signedIn}
       >
         <div className="access-panel">
-          <p className="access-under16-note">
-            You cannot register for coaching at this time. No account or payment record has been created.
-          </p>
           <button
             type="button"
             className="access-btn-main"
@@ -295,7 +293,7 @@ export default function RegisterForm() {
               setAnswers({});
             }}
           >
-            Start Over
+            Start again
           </button>
         </div>
       </AccessShell>
@@ -308,20 +306,14 @@ export default function RegisterForm() {
     <AccessShell
       title={currentStep.question}
       description={currentStep.help}
-      crumb={`STEP ${currentIndex + 1} OF ${STEPS.length} · REGISTRATION`}
-      hideSteps={currentIndex > 0}
+      crumb={`Question ${currentIndex + 1} of ${STEPS.length}`}
+      signedIn={signedIn}
     >
-      <form className="access-panel" onSubmit={handleAdvance}>
+      <form className="access-panel" onSubmit={handleAdvance} noValidate>
         {/* Progress Bar */}
         <div className="access-progress-track">
           <div className="access-progress-fill" style={{ width: `${progressPercent}%` }} />
         </div>
-
-        {error && (
-          <div className="access-alert err" role="alert" style={{ marginBottom: "18px" }}>
-            {error}
-          </div>
-        )}
 
         {/* Input by step type */}
         {currentStep.type === "choice" ? (
@@ -357,7 +349,15 @@ export default function RegisterForm() {
               autoFocus
               autoComplete={autoComplete[currentStep.id]}
               disabled={loading}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "step-error" : undefined}
             />
+          </div>
+        )}
+
+        {error && (
+          <div className="access-alert err" id="step-error" role="alert">
+            {error}
           </div>
         )}
 
@@ -371,11 +371,11 @@ export default function RegisterForm() {
               disabled={loading}
               style={{ width: "auto", whiteSpace: "nowrap" }}
             >
-              ← Back
+              Back
             </button>
           )}
           <button type="submit" className="access-btn-main" disabled={loading} style={{ flex: 1 }}>
-            {loading ? "Starting registration..." : currentIndex === STEPS.length - 1 ? "Complete registration →" : "Continue →"}
+            {loading ? "Sending your code…" : currentIndex === STEPS.length - 1 ? "Finish registration" : "Continue"}
           </button>
         </div>
 
@@ -384,11 +384,11 @@ export default function RegisterForm() {
           <Link href="/privacy" target="_blank">privacy notice (opens in a new tab)</Link>.
         </p>
 
-        <div className="access-rule" style={{ marginTop: "24px" }}>Already registered?</div>
-
-        <Link href="/login" className="access-btn-secondary" style={{ width: "100%" }}>
-          Sign in to existing account →
-        </Link>
+        <div className="access-mini-foot">
+          {signedIn
+            ? <Link href="/account">Back to your account</Link>
+            : <>Already registered? <Link href="/login">Sign in</Link></>}
+        </div>
       </form>
     </AccessShell>
   );

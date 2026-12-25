@@ -4,45 +4,46 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AccessShell from "./AccessShell";
+import PayMembership from "./PayMembership";
 import type { AccountSnapshot, AccountStatusKey } from "@/server/auth";
 
-const membershipPath = "/account/membership";
-const journeyLabel = "Begin your Ascension journey";
-type OverviewAction = { label: string; href: string } | { label: string; guidance: string };
-
-const overviewActions: Record<AccountStatusKey, OverviewAction | null> = {
-  payment: null,
-  active: { label: "Manage coaching membership", href: membershipPath },
-  assessment: { label: journeyLabel, href: "/assessment" },
-  review: { label: "Review submitted assessment", href: "/assessment" },
-  cancelled: { label: "View cancellation details", href: `${membershipPath}#membership-renewal` },
-  expired: { label: "View rejoining options", href: membershipPath },
-  safety: {
-    label: "View safety next steps",
-    guidance: "Check the contact details you used to register for a message from Sahmi. If Sahmi has requested more information, reply there before continuing.",
-  },
-  guardian: {
-    label: "View guardian requirements",
-    guidance: "Ask a parent or legal guardian to help with verification. Wait for ASCEND to confirm consent before making a payment.",
-  },
+const billing = "/account/membership";
+const links: Partial<Record<AccountStatusKey, { label: string; href: string }>> = {
+  active: { label: "Manage membership", href: billing },
+  review: { label: "View your answers", href: "/assessment" },
+  cancelled: { label: "View membership", href: billing },
+  expired: { label: "See how to rejoin", href: billing },
   waitlist: { label: "Join the waitlist", href: "/waitlist" },
-  screening: { label: "View registration requirements", guidance: "A suitable training setup and readiness to begin are required before you can continue with coaching." },
   unregistered: { label: "Register for coaching", href: "/register" },
-  under_16: { label: "Return to ASCEND", href: "/" },
+  under_16: { label: "Back to the home page", href: "/" },
+};
+const nextSteps: Partial<Record<AccountStatusKey, string>> = {
+  safety: "Look out for a message from Sahmi on the WhatsApp number or email you signed up with. If Sahmi asks a question, reply there.",
+  guardian: "Ask your parent or legal guardian to help with this. Please don’t pay until ASCEND confirms their consent.",
+  screening: "You need somewhere suitable to train, and to be ready to start, before coaching can begin.",
 };
 
-const dateFormat = new Intl.DateTimeFormat("en-NG", {
-  dateStyle: "long",
-  timeZone: "Africa/Lagos",
-});
+const longDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Africa/Lagos" });
+const dueDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Lagos" });
+const calendarDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" });
+
+function PlanDue({ date }: { date: string }) {
+  const due = new Date(date);
+  const late = calendarDay.format(new Date()) > calendarDay.format(due);
+  return (
+    <div className="access-note">
+      <p>{late ? "Your plan was due by" : "Your plan is due by"}</p>
+      <p><time className="access-figure" dateTime={date}>{dueDate.format(due)}</time></p>
+      {late && <p>It is late. Sahmi hasn’t finished it yet.</p>}
+    </div>
+  );
+}
 
 export default function AccountOverview() {
   const router = useRouter();
   const [snapshot, setSnapshot] = useState<AccountSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadAttempt, setLoadAttempt] = useState(0);
-  const [checkoutError, setCheckoutError] = useState<string | null>(null);
-  const [paying, setPaying] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -62,9 +63,7 @@ export default function AccountOverview() {
           setLoading(false);
         }
       } catch {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
+        if (!controller.signal.aborted) setLoading(false);
       }
     }
 
@@ -72,154 +71,76 @@ export default function AccountOverview() {
     return () => controller.abort();
   }, [loadAttempt, router]);
 
-  function retryLoad() {
-    setLoading(true);
-    setLoadAttempt((attempt) => attempt + 1);
+  if (!snapshot) {
+    return (
+      <AccessShell
+        title={loading ? "Your account" : "We couldn’t load your account"}
+        description={loading ? "" : "Check your connection and try again."}
+        signedIn
+      >
+        {loading ? <p className="access-desc" role="status">Loading your account…</p> : (
+          <button
+            type="button"
+            className="access-btn-main"
+            onClick={() => {
+              setLoading(true);
+              setLoadAttempt((attempt) => attempt + 1);
+            }}
+          >
+            Try again
+          </button>
+        )}
+      </AccessShell>
+    );
   }
 
-  async function handleCheckout() {
-    setPaying(true);
-    setCheckoutError(null);
-    try {
-      const response = await fetch("/api/billing/checkout", { method: "POST" });
-      if (response.status === 401) {
-        router.replace("/login");
-        return;
-      }
-      const data = await response.json().catch(() => null);
-      if (data?.error === "CAPACITY_FULL_FOUNDING_10" || data?.error === "CAPACITY_FULL_WEEKLY_3") {
-        throw new Error("Coaching is currently at capacity. Check your account again before trying to pay.");
-      }
-      if (!response.ok || !data?.authorizationUrl) {
-        throw new Error("Payment could not start. Please try again.");
-      }
-      window.location.assign(data.authorizationUrl);
-    } catch (error) {
-      setCheckoutError(error instanceof Error ? error.message : "Payment could not start. Please try again.");
-      setPaying(false);
-    }
-  }
-
-  const needsPayment = snapshot?.status === "payment";
-  const action = snapshot ? overviewActions[snapshot.status] : null;
-  const actionHref = action && "href" in action ? action.href : null;
-  const paidThrough = snapshot?.membership.paidThrough;
+  const { status, membership } = snapshot;
+  const link = status === "assessment"
+    ? { label: snapshot.assessmentStarted ? "Continue your assessment" : "Start your assessment", href: "/assessment" }
+    : links[status];
 
   return (
-    <AccessShell title="Account overview" description="" crumb="YOUR ASCEND MEMBERSHIP" hideSideArt signedIn>
-      <main className="access-layout access-layout-centered">
-        <div className="access-side-art access-circle-form account-overview-card">
-          <div className="access-circle-form-header">
-            <div className="access-crumb">YOUR ASCEND MEMBERSHIP</div>
-            <h1 className="access-headline">Account overview</h1>
-            {snapshot && (
-              <p className="account-overview-welcome">
-                Welcome back, {snapshot.firstName}.
-              </p>
-            )}
-          </div>
-
-          <div className="access-circle-form-body">
-            {loading ? (
-              <div className="access-panel">
-                <p role="status">Loading your account…</p>
-              </div>
-            ) : !snapshot ? (
-              <div className="access-panel">
-                <h2 className="account-overview-status-title" style={{ margin: "0 0 10px", fontSize: "18px" }}>We couldn’t load your account</h2>
-                <p className="access-desc">Try again to see your coaching and membership details.</p>
-                <button type="button" className="access-btn-main" onClick={retryLoad}>
-                  Try again
-                </button>
-              </div>
-            ) : (
-              <div className="account-overview-inner">
-                <div className={`access-tag ${snapshot.badgeVariant || ""}`} style={{ marginBottom: "14px" }}>
-                  {snapshot.badge}
-                </div>
-
-                <h2 className="account-overview-status-title">
-                  {snapshot.statusTitle}
-                </h2>
-
-                <p className="account-overview-status-desc">
-                  {snapshot.statusDescription}
-                </p>
-
-                {needsPayment ? (
-                  <div className="account-overview-journey">
-                    <button
-                      type="button"
-                      className="access-btn-main account-overview-pay-btn"
-                      onClick={handleCheckout}
-                      disabled={paying}
-                    >
-                      {paying ? "Connecting to Paystack…" : `Pay membership · ${snapshot.membership.priceFormatted}/month →`}
-                    </button>
-                  </div>
-                ) : action && (
-                  "href" in action ? (
-                    <div className="account-overview-journey">
-                      <Link className="access-btn-main account-overview-journey-enabled" href={action.href}>
-                        {action.label} →
-                      </Link>
-                      {snapshot.status === "assessment" && (
-                        <p className="account-overview-unlock-note">Your progress is saved as you go.</p>
-                      )}
-                    </div>
-                  ) : (
-                    <details className="account-overview-guidance">
-                      <summary className="access-btn-main">{action.label}</summary>
-                      <p>{action.guidance}</p>
-                    </details>
-                  )
-                )}
-
-                {checkoutError && (
-                  <div className="access-alert err" role="alert" style={{ marginTop: "14px", marginBottom: "0" }}>
-                    {checkoutError}
-                  </div>
-                )}
-
-                <div className="account-overview-divider" />
-
-                <div className="account-overview-billing-section">
-                  <div className="account-overview-billing-heading">
-                    <h3>Membership &amp; billing</h3>
-                    {actionHref?.split("#")[0] !== membershipPath && (
-                      <Link href={membershipPath} className="account-overview-billing-link">
-                        View billing →
-                      </Link>
-                    )}
-                  </div>
-
-                  <dl className="account-overview-details-list">
-                    {needsPayment ? (
-                      <div className="account-overview-detail-row">
-                        <dt>Monthly membership</dt>
-                        <dd>{snapshot.membership.priceFormatted}</dd>
-                      </div>
-                    ) : (
-                      paidThrough && (
-                        <div className="account-overview-detail-row">
-                          <dt>{snapshot.status === "expired" ? "Paid period ended" : "Paid through"}</dt>
-                          <dd>
-                            <time dateTime={paidThrough}>{dateFormat.format(new Date(paidThrough))}</time>
-                          </dd>
-                        </div>
-                      )
-                    )}
-                    <div className="account-overview-detail-row">
-                      <dt>Account email</dt>
-                      <dd className="account-overview-email">{snapshot.email}</dd>
-                    </div>
-                  </dl>
-                </div>
-              </div>
-            )}
-          </div>
+    <AccessShell
+      title={snapshot.statusTitle}
+      description={`Hi ${snapshot.firstName}. ${snapshot.statusDescription}`}
+      signedIn
+    >
+      {snapshot.planDueAt && <PlanDue date={snapshot.planDueAt} />}
+      {nextSteps[status] && (
+        <div className="access-note">
+          <p><strong>What happens next</strong></p>
+          <p>{nextSteps[status]}</p>
         </div>
-      </main>
+      )}
+
+      {status === "payment" && <PayMembership />}
+      {link && (
+        <Link className={status === "review" ? "access-btn-secondary" : "access-btn-main"} href={link.href}>
+          {link.label}
+        </Link>
+      )}
+      {status === "assessment" && (
+        <p className="access-fine-print access-after">Your answers are saved as you go.</p>
+      )}
+
+      <dl className="access-details">
+        {membership.paidThrough && (
+          <div>
+            <dt>{status === "expired" ? "Paid period ended" : "Paid until"}</dt>
+            <dd><time dateTime={membership.paidThrough}>{longDate.format(new Date(membership.paidThrough))}</time></dd>
+          </div>
+        )}
+        <div>
+          <dt>Email</dt>
+          <dd>{snapshot.email}</dd>
+        </div>
+        {link?.href !== billing && (
+          <div>
+            <dt>Membership</dt>
+            <dd><Link className="access-textlink" href={billing}>View billing</Link></dd>
+          </div>
+        )}
+      </dl>
     </AccessShell>
   );
 }

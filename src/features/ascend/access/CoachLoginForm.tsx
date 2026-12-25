@@ -55,8 +55,6 @@ export default function CoachLoginForm() {
     <AccessShell
       title="Coach access."
       description="This is the restricted sign-in for Sahmi’s private coaching workspace."
-      crumb="RESTRICTED ACCESS"
-      hideSteps
     >
       <form className="access-panel" onSubmit={handleSubmit}>
         {error && (
@@ -98,7 +96,7 @@ export default function CoachLoginForm() {
         </div>
 
         <button type="submit" className="access-btn-main" disabled={loading}>
-          {loading ? "Verifying credentials..." : "Continue to verification →"}
+          {loading ? "Verifying credentials..." : "Continue to verification"}
         </button>
 
         <p className="access-fine-print" style={{ marginTop: "17px" }}>
@@ -106,7 +104,7 @@ export default function CoachLoginForm() {
         </p>
 
         <div className="access-mini-foot">
-          <Link href="/login">← Client sign-in</Link>
+          <Link href="/login">Client login</Link>
         </div>
       </form>
     </AccessShell>

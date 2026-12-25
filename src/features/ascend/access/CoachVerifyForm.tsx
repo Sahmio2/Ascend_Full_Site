@@ -110,8 +110,6 @@ export default function CoachVerifyForm() {
     <AccessShell
       title="Verify it’s you."
       description="Enter the six-digit code we emailed you to finish signing in."
-      crumb="COACH VERIFICATION"
-      hideSteps
     >
       <form className="access-panel" onSubmit={handleVerify}>
         {error && (
@@ -148,7 +146,7 @@ export default function CoachVerifyForm() {
         </div>
 
         <button type="submit" className="access-btn-main" disabled={loading || code.length !== 6}>
-          {loading ? "Verifying..." : "Verify and open my clients →"}
+          {loading ? "Verifying..." : "Verify and open my clients"}
         </button>
 
         <div className="access-button-row" style={{ marginTop: "14px" }}>

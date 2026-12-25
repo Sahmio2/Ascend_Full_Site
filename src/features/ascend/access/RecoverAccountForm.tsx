@@ -49,8 +49,7 @@ export default function RecoverAccountForm() {
   return (
     <AccessShell
       title="Get back to your account."
-      description="Enter the email associated with ASCEND. We’ll help you regain access without creating a second account."
-      hideSteps
+      description="Enter the email you signed up with. We’ll send you a code to get back in."
     >
       <form className="access-panel" onSubmit={handleSubmit}>
         {error && (
@@ -76,11 +75,11 @@ export default function RecoverAccountForm() {
         </div>
 
         <button type="submit" className="access-btn-main" disabled={loading}>
-          {loading ? "Processing..." : "Continue securely →"}
+          {loading ? "Sending code…" : "Send recovery code"}
         </button>
 
         <div className="access-mini-foot">
-          <Link href="/login">← Back to login</Link>
+          <Link href="/login">Back to login</Link>
         </div>
       </form>
     </AccessShell>

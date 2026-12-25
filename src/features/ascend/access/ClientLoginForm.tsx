@@ -53,8 +53,7 @@ export default function ClientLoginForm() {
   return (
     <AccessShell
       title="Welcome back."
-      description="Sign in to continue exactly where you left off in your ASCEND account."
-      hideSteps
+      description="Sign in to carry on where you left off."
     >
       <form className="access-panel" onSubmit={handleSubmit}>
         {error && (
@@ -80,21 +79,21 @@ export default function ClientLoginForm() {
         </div>
 
         <button type="submit" className="access-btn-main" disabled={loading}>
-          {loading ? "Sending code..." : "Send sign-in code →"}
+          {loading ? "Sending code…" : "Send sign-in code"}
         </button>
 
         <div className="access-fine-print" style={{ marginTop: "16px" }}>
-          <span>We’ll send a one-time verification code to your email. Password is not required.</span>
+          <span>We’ll email you a code to sign in with. You don’t need a password.</span>
         </div>
 
         <div className="access-rule">New to ASCEND?</div>
 
         <Link href="/register" className="access-btn-secondary" style={{ width: "100%" }}>
-          Register for coaching →
+          Register for coaching
         </Link>
 
         <div className="access-mini-foot">
-          <Link href="/auth/recover">Having trouble accessing your account?</Link>
+          <Link href="/auth/recover">Trouble signing in?</Link>
         </div>
       </form>
     </AccessShell>

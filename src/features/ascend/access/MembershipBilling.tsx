@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AccessShell from "./AccessShell";
-import { errorText, requestError } from "./requestError";
+import PayMembership from "./PayMembership";
 import { formatNaira, MONTHLY_PRICE } from "@/features/ascend/price";
 import type { AccountSnapshot } from "@/server/auth";
 
@@ -15,7 +15,7 @@ interface PaymentRecord {
   paidAt: string | null;
 }
 
-const paymentDate = new Intl.DateTimeFormat("en-NG", { dateStyle: "long", timeZone: "Africa/Lagos" });
+const longDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Africa/Lagos" });
 
 const cancelUnknown = "We couldn’t check whether your membership was cancelled. Refresh this page to see its status.";
 const cancelErrors: Record<string, string> = {
@@ -32,36 +32,11 @@ export default function MembershipBilling() {
   const [cancelling, setCancelling] = useState(false);
   const cancelDialog = useRef<HTMLDialogElement>(null);
   const [cancelAck, setCancelAck] = useState(false);
-  const [paying, setPaying] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [openingCard, setOpeningCard] = useState(false);
   const [canUpdateCard, setCanUpdateCard] = useState(false);
   const [payments, setPayments] = useState<PaymentRecord[] | null>(null);
   const [msg, setMsg] = useState<{ text: string; good?: boolean } | null>(null);
-
-  const handleCheckout = async () => {
-    setPaying(true);
-    setMsg(null);
-    try {
-      const res = await fetch("/api/billing/checkout", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Origin: window.location.origin,
-        },
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw requestError(data, "Payment could not start. Please try again.");
-      }
-      if (data.authorizationUrl) {
-        window.location.href = data.authorizationUrl;
-      }
-    } catch (err) {
-      setMsg({ text: errorText(err) });
-      setPaying(false);
-    }
-  };
 
   const handleUpdateCard = async () => {
     setOpeningCard(true);
@@ -97,7 +72,7 @@ export default function MembershipBilling() {
       setCanUpdateCard(Boolean(membership?.canUpdateCard));
       setPayments(records);
     } catch {
-      setMsg({ text: "Failed to load membership details." });
+      setMsg({ text: "We couldn’t load all your membership details. Please try again." });
     } finally {
       setLoading(false);
     }
@@ -108,11 +83,6 @@ export default function MembershipBilling() {
   }, [router]);
 
   const handleConfirmCancel = async () => {
-    if (!cancelAck) {
-      alert("Please confirm you understand the cancellation terms.");
-      return;
-    }
-
     setCancelling(true);
     setCancelError(null);
     setMsg(null);
@@ -134,7 +104,7 @@ export default function MembershipBilling() {
 
       cancelDialog.current?.close();
       setMsg({
-        text: "Subscription renewal cancelled. Paid access remains active until the end of your billing cycle.",
+        text: "Your renewal is cancelled. You won’t be charged again.",
         good: true,
       });
       await loadData();
@@ -146,100 +116,61 @@ export default function MembershipBilling() {
     }
   };
 
-  const isPaidPeriod =
-    snapshot &&
-    (snapshot.status === "active" ||
-      snapshot.status === "cancelled" ||
-      snapshot.status === "assessment" ||
-      snapshot.status === "review" ||
-      snapshot.status === "safety");
-
-  const isCancelled = snapshot?.membership.cancelAtPeriodEnd || snapshot?.status === "cancelled";
-  const canStartCheckout = snapshot?.status === "payment" ||
-    (snapshot?.status === "expired" && snapshot.capacity.isAvailable);
-
-  const formattedDate = snapshot?.membership.paidThrough
-    ? new Date(snapshot.membership.paidThrough).toLocaleDateString("en-NG", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : null;
+  const membership = snapshot?.membership;
+  const paidUntil = membership?.paidThrough ? new Date(membership.paidThrough) : null;
+  const isPaid = Boolean(
+    paidUntil && paidUntil > new Date() && ["ACTIVE_RENEWING", "NON_RENEWING"].includes(membership?.status ?? ""),
+  );
+  const isCancelled = Boolean(membership?.cancelAtPeriodEnd);
+  const endDate = paidUntil ? longDate.format(paidUntil) : "the end of your paid period";
+  const canCancel = (isPaid || canUpdateCard) && !isCancelled;
+  const isFull = snapshot?.status === "expired" && !snapshot.capacity.isAvailable;
+  const canPay = snapshot?.status === "payment" || (snapshot?.status === "expired" && !isFull);
 
   return (
-    <AccessShell title="Membership" description="" hideSideArt signedIn>
-      <main className="access-account-layout">
-        <div className="access-crumb">ACCOUNT / MEMBERSHIP</div>
-        <div className="access-account-head">
-          <div>
-            <h1>Membership & billing</h1>
-            <p>Your coaching subscription, payment status and cancellation preferences.</p>
-          </div>
-        </div>
+    <AccessShell title="Membership and billing" description="" signedIn>
+      {msg && (
+        <div className={`access-alert ${msg.good ? "good" : "err"}`} role="alert">{msg.text}</div>
+      )}
 
-        <nav className="access-nav-account" aria-label="Account navigation">
-          <Link href="/account">Overview</Link>
-          <Link className="active" href="/account/membership" aria-current="page">
-            Membership & billing
-          </Link>
-        </nav>
-
-        {msg && (
-          <div className={`access-alert ${msg.good ? "good" : "err"}`} role="alert">
-            {msg.text}
-          </div>
-        )}
-
-        <div className="access-account-grid">
-          <section>
-            <div className="access-account-intro">
-              <div className="access-art-kicker" style={{ color: "var(--access-gold-text)" }}>
-                ASCEND COACHING
-              </div>
-              <h2>
-                {MONTHLY_PRICE}{" "}
-                <span style={{ fontWeight: 400, color: "var(--access-muted)", fontSize: "16px" }}>
-                  / billing month
-                </span>
-              </h2>
-              <p>
-                The current founding price is provisional. ASCEND absorbs payment-processing fees.
-              </p>
-              <span className={`access-tag ${isPaidPeriod ? "green" : ""}`}>
-                {isPaidPeriod
-                  ? isCancelled
-                    ? "Non-renewing"
-                    : "Active subscription"
-                  : "No active subscription"}
-              </span>
-            </div>
-
-            <div className="access-action-card">
-              <div className="access-art-kicker" style={{ color: "var(--access-gold-text)" }}>
-                SUBSCRIPTION MANAGEMENT
-              </div>
-              <h3 id="membership-renewal">{isCancelled ? "Your cancellation is recorded" : "Control your renewal"}</h3>
-              <p>
-                {isCancelled
-                  ? "Future billing is disabled. Your paid-period access is retained until your cycle end date."
-                  : "You may cancel before your renewal date. Cancellation stops future billing and preserves already-paid access. There is no subscription pause."}
-              </p>
-
-              <div className="access-button-row">
-                {snapshot?.status === "expired" && !snapshot.capacity.isAvailable && (
-                  <Link href="/waitlist" className="access-btn-secondary">Join the waitlist</Link>
+      {!snapshot ? (
+        loading ? <p className="access-desc" role="status">Loading your membership…</p> : (
+          <button type="button" className="access-btn-main" onClick={() => window.location.reload()}>Try again</button>
+        )
+      ) : (
+        <>
+          <section id="membership-renewal" aria-label="Your membership">
+            {canPay ? <PayMembership rejoin={snapshot.status === "expired"} /> : (
+              <div className="access-note">
+                <p><strong className="access-figure">{MONTHLY_PRICE}</strong> a month</p>
+                <p>
+                  <strong>
+                    {isPaid
+                      ? isCancelled ? "Renewal cancelled" : "Active"
+                      : membership?.status === "PAYMENT_ACTION_REQUIRED" ? "Payment needs attention" : "Not active"}
+                  </strong>
+                </p>
+                {paidUntil && (
+                  <p>{isPaid ? (isCancelled ? "Coaching ends on" : "Renews on") : "Paid period ended on"} {endDate}</p>
                 )}
-                {canStartCheckout && (
-                  <button
-                    type="button"
-                    className="access-btn-main"
-                    onClick={handleCheckout}
-                    disabled={paying}
-                  >
-                    {paying ? "Redirecting to checkout…" : snapshot.status === "expired" ? "Rejoin membership" : "Pay membership"}
+              </div>
+            )}
+
+            {isFull && (
+              <>
+                <p className="access-desc">Coaching is full right now, so you can’t rejoin yet.</p>
+                <Link href="/waitlist" className="access-btn-main">Join the waitlist</Link>
+              </>
+            )}
+
+            {(canUpdateCard || canCancel) && (
+              <div className="access-stack">
+                {canUpdateCard && (
+                  <button type="button" className="access-btn-secondary" onClick={handleUpdateCard} disabled={openingCard}>
+                    {openingCard ? "Opening Paystack…" : "Update card"}
                   </button>
                 )}
-                {(isPaidPeriod || canUpdateCard) && !isCancelled && (
+                {canCancel && (
                   <button
                     type="button"
                     className="access-btn-secondary"
@@ -248,135 +179,74 @@ export default function MembershipBilling() {
                       cancelDialog.current?.showModal();
                     }}
                   >
-                    Cancel future renewal
-                  </button>
-                )}
-                {canUpdateCard && (
-                  <button
-                    type="button"
-                    className="access-btn-secondary"
-                    onClick={handleUpdateCard}
-                    disabled={openingCard}
-                  >
-                    {openingCard ? "Opening Paystack…" : "Update card"}
+                    Cancel renewal
                   </button>
                 )}
               </div>
+            )}
 
-              <p className="access-fine-print" style={{ marginTop: "16px" }}>
-                No raw bank-card details are collected by ASCEND. Transactions are handled through
-                an approved payment provider.
+            {isPaid && (
+              <p className="access-fine-print access-after">
+                {isCancelled
+                  ? `You won’t be charged again. You keep your coaching until ${endDate}.`
+                  : `If you cancel, you keep your coaching until ${endDate}. You can’t pause a membership.`}{" "}
+                Paystack handles your card details, and ASCEND doesn’t collect them.
               </p>
-            </div>
+            )}
           </section>
 
-          <aside>
-            <div className="access-action-card">
-              <div className="access-art-kicker" style={{ color: "var(--access-gold-text)" }}>
-                BILLING RECORD
-              </div>
-              <h3>Account summary</h3>
-              <div className="access-muted-row">
-                <span>Amount</span>
-                <strong>{MONTHLY_PRICE}</strong>
-              </div>
-              <div className="access-muted-row">
-                <span>Billing cadence</span>
-                <strong>Monthly</strong>
-              </div>
-              <div className="access-muted-row">
-                <span>Status</span>
-                <strong>
-                  {isPaidPeriod
-                    ? isCancelled
-                      ? "Non-renewing"
-                      : "Paid · Active"
-                    : "Not active"}
-                </strong>
-              </div>
-              <div className="access-muted-row">
-                <span>Paid through</span>
-                <strong>{formattedDate || "Not scheduled"}</strong>
-              </div>
-            </div>
+          <section className="access-section">
+            <h2>Payments</h2>
+            {payments === null ? (
+              <p className="access-fine-print">
+                {loading ? "Loading your payments…" : "We couldn’t load your payments. Refresh the page to try again."}
+              </p>
+            ) : payments.length === 0 ? (
+              <p className="access-fine-print">No payments yet.</p>
+            ) : (
+              <ul className="access-payments">
+                {payments.map((payment) => (
+                  <li key={payment.reference}>
+                    <div>
+                      <span>{payment.paidAt ? longDate.format(new Date(payment.paidAt)) : "Date not recorded"}</span>
+                      <strong>{formatNaira(payment.amountKobo)} {payment.status === "REFUNDED" ? "refunded" : "paid"}</strong>
+                    </div>
+                    <small>Reference {payment.reference}</small>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
+      )}
 
-            <div className="access-action-card">
-              <div className="access-art-kicker" style={{ color: "var(--access-gold-text)" }}>
-                PAYMENTS
-              </div>
-              <h3>Payment history</h3>
-              {payments === null ? (
-                <p>{loading ? "Loading your payments…" : "We couldn’t load your payments. Refresh the page to try again."}</p>
-              ) : payments.length === 0 ? (
-                <p>No payments yet. Each payment will be listed here with its date and reference.</p>
-              ) : (
-                <ul className="access-payments">
-                  {payments.map((payment) => (
-                    <li key={payment.reference}>
-                      <div>
-                        <span>{payment.paidAt ? paymentDate.format(new Date(payment.paidAt)) : "Date not recorded"}</span>
-                        <strong>{formatNaira(payment.amountKobo)}</strong>
-                      </div>
-                      <small>
-                        {payment.status === "REFUNDED" ? "Refunded" : "Paid"} · Reference {payment.reference}
-                      </small>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </aside>
+      <div className="access-mini-foot"><Link href="/account">Back to your account</Link></div>
+
+      <dialog
+        ref={cancelDialog}
+        className="access-modal-panel"
+        aria-labelledby="cancel-title"
+        onCancel={(event) => cancelling && event.preventDefault()}
+      >
+        <h2 id="cancel-title">Cancel your renewal?</h2>
+        <p>You won’t be charged again. You keep your coaching until {endDate}.</p>
+
+        {cancelError && <div className="access-alert err" role="alert">{cancelError}</div>}
+
+        <label className="access-cancel-check">
+          <input type="checkbox" checked={cancelAck} onChange={(e) => setCancelAck(e.target.checked)} />
+          <span>I understand that I won’t get an automatic refund for unused days.</span>
+        </label>
+
+        <div className="access-stack">
+          <button type="button" className="access-btn-secondary" onClick={() => cancelDialog.current?.close()} disabled={cancelling}>
+            Keep membership
+          </button>
+          <button type="button" className="access-btn-main" onClick={handleConfirmCancel} disabled={cancelling || !cancelAck}>
+            {cancelling ? "Checking with Paystack…" : "Cancel renewal"}
+          </button>
         </div>
-
-        <dialog
-          ref={cancelDialog}
-          className="access-modal-panel"
-          aria-labelledby="cancel-title"
-          onCancel={(event) => cancelling && event.preventDefault()}
-        >
-          <div className="access-crumb">CONFIRM CANCELLATION</div>
-          <h2 id="cancel-title">Stop your next renewal?</h2>
-          <p className="access-fine-print" style={{ margin: "14px 0" }}>
-            Cancellation takes effect at the end of your currently paid period ({formattedDate || "cycle end"}).
-            You keep full coaching access until then.
-          </p>
-
-          {cancelError && (
-            <div className="access-alert err" role="alert">{cancelError}</div>
-          )}
-
-          <label className="access-cancel-check">
-            <input
-              type="checkbox"
-              checked={cancelAck}
-              onChange={(e) => setCancelAck(e.target.checked)}
-            />
-            <span>
-              I understand future renewal will stop and no automatic partial-period refund is
-              created.
-            </span>
-          </label>
-
-          <div className="access-button-row" style={{ marginTop: "20px" }}>
-            <button
-              type="button"
-              className="access-btn-secondary"
-              onClick={() => cancelDialog.current?.close()}
-              disabled={cancelling}
-            >
-              Keep membership
-            </button>
-            <button
-              type="button"
-              className="access-btn-main"
-              onClick={handleConfirmCancel}
-              disabled={cancelling || !cancelAck}
-            >
-              {cancelling ? "Checking with Paystack…" : "Confirm cancellation"}
-            </button>
-          </div>
-        </dialog>
-      </main>
+      </dialog>
     </AccessShell>
   );
 }
