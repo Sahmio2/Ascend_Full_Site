@@ -67,7 +67,7 @@
   box-sizing: border-box;
 }
 
-.ascend-access-scope[data-theme='dark'] {
+html[data-theme='dark'] .ascend-access-scope {
   --access-cream: #18201f;
   --access-pale: #272c24;
   --access-dark: #090d0e;
@@ -122,42 +122,6 @@
   gap: 20px;
 }
 
-.access-brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  text-decoration: none;
-  color: inherit;
-}
-
-.access-mark {
-  display: grid;
-  place-items: center;
-  width: 37px;
-  height: 37px;
-  border-radius: 9px;
-  background: #1b2021;
-  color: #d9c18d;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 25px;
-  font-weight: 600;
-}
-
-.access-brand-name {
-  letter-spacing: 0.17em;
-  font-size: 15px;
-  font-weight: 700;
-  display: block;
-}
-
-.access-brand-sub {
-  font-size: 9px;
-  letter-spacing: 0.21em;
-  color: var(--access-muted);
-  margin-top: 2px;
-  display: block;
-}
-
 .access-nav-actions {
   display: flex;
   align-items: center;
@@ -165,11 +129,11 @@
 }
 
 .access-navlink {
-  color: var(--access-muted);
-  font-size: 13px;
+  color: var(--access-gold-text);
+  font-size: 14px;
+  font-weight: 600;
   padding: 8px 10px;
   text-decoration: none;
-  border-radius: 6px;
   transition: color 0.15s ease;
 }
 
@@ -177,20 +141,18 @@
   color: var(--access-ink);
 }
 
-.access-theme-toggle {
-  border: 1px solid var(--access-line);
-  background: var(--access-surface);
-  padding: 8px 14px;
-  border-radius: 8px;
-  color: var(--access-ink);
-  font-size: 12px;
-  font-weight: 500;
+.access-navlink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  background: none;
+  border: 0;
   cursor: pointer;
-  transition: all 0.15s ease;
 }
 
-.access-theme-toggle:hover {
-  border-color: var(--access-gold);
+.access-navlink:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .access-layout {
@@ -207,7 +169,7 @@
 
 .access-crumb {
   color: var(--access-gold-text);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -233,7 +195,6 @@
 .access-panel {
   background: var(--access-surface);
   border: 1px solid var(--access-line);
-  border-radius: 15px;
   box-shadow: var(--access-shadow);
   padding: clamp(22px, 3vw, 32px);
 }
@@ -254,12 +215,11 @@
   width: 100%;
   border: 1px solid var(--access-line);
   background: var(--access-surface);
-  border-radius: 9px;
   min-height: 49px;
   padding: 0 14px;
   color: var(--access-ink);
   outline: none;
-  font-size: 14px;
+  font-size: 16px;
   transition: border-color var(--duration-quick, 150ms) var(--ease-smooth-out), box-shadow var(--duration-quick, 150ms) var(--ease-smooth-out);
 }
 
@@ -284,7 +244,6 @@
   gap: 8px;
   min-height: 46px;
   padding: 0 22px;
-  border-radius: 9px;
   border: 1px solid transparent;
   background: var(--access-btn);
   color: var(--access-btn-text);
@@ -322,7 +281,6 @@
   justify-content: center;
   align-items: center;
   gap: 8px;
-  border-radius: 9px;
   border: 1px solid var(--access-line);
   background: var(--access-card, rgba(255, 255, 255, 0.03));
   color: var(--access-ink);
@@ -442,7 +400,6 @@ form .access-button-row:not(.access-modal-actions) button {
 }
 
 .access-alert {
-  border-radius: 9px;
   padding: 12px 14px;
   font-size: 13px;
   line-height: 1.6;
@@ -461,13 +418,13 @@ form .access-button-row:not(.access-modal-actions) button {
   border: 1px solid #c9e6d9;
 }
 
-.ascend-access-scope[data-theme='dark'] .access-alert.err {
+html[data-theme='dark'] .ascend-access-scope .access-alert.err {
   background: rgba(200, 74, 62, 0.16);
   color: #ffb3ac;
   border-color: rgba(255, 123, 114, 0.3);
 }
 
-.ascend-access-scope[data-theme='dark'] .access-alert.good {
+html[data-theme='dark'] .ascend-access-scope .access-alert.good {
   background: rgba(52, 199, 89, 0.14);
   color: #8be0b0;
   border-color: rgba(92, 219, 149, 0.28);
@@ -482,7 +439,6 @@ form .access-button-row:not(.access-modal-actions) button {
 
 /* Side Art Panel */
 .access-side-art {
-  border-radius: 18px;
   min-height: 550px;
   background: linear-gradient(145deg, #20292a 0%, #111817 75%);
   color: #f5f3eb;
@@ -511,7 +467,7 @@ form .access-button-row:not(.access-modal-actions) button {
 }
 
 .access-art-kicker {
-  font-size: 10px;
+  font-size: 12px;
   color: #d0b88c;
   font-weight: 700;
   letter-spacing: 0.21em;
@@ -537,7 +493,6 @@ form .access-button-row:not(.access-modal-actions) button {
 
 .access-art-step {
   border: 1px solid rgba(255, 255, 255, 0.17);
-  border-radius: 9px;
   padding: 12px 10px;
   min-height: 83px;
 }
@@ -545,7 +500,7 @@ form .access-button-row:not(.access-modal-actions) button {
 .access-art-step b {
   display: block;
   color: #d7c096;
-  font-size: 11px;
+  font-size: 12px;
   margin-bottom: 10px;
 }
 
@@ -574,8 +529,10 @@ form .access-button-row:not(.access-modal-actions) button {
 }
 
 .access-account-head h1 {
-  font-size: clamp(22px, 3.2vw, 30px);
-  letter-spacing: -0.03em;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(32px, 4vw, 44px);
+  font-weight: 500;
+  line-height: 1.15;
   margin: 0 0 4px;
 }
 
@@ -594,11 +551,13 @@ form .access-button-row:not(.access-modal-actions) button {
 
 .access-nav-account a,
 .access-nav-account button {
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
   font-weight: 500;
   border: 1px solid var(--access-line);
   padding: 8px 16px;
-  border-radius: 8px;
   background: var(--access-surface);
   color: var(--access-muted);
   text-decoration: none;
@@ -624,7 +583,6 @@ form .access-button-row:not(.access-modal-actions) button {
   padding: clamp(18px, 2.5vw, 24px);
   background: var(--access-surface);
   border: 1px solid var(--access-line);
-  border-radius: 14px;
   margin-bottom: 18px;
   box-shadow: var(--access-shadow);
 }
@@ -652,7 +610,6 @@ form .access-button-row:not(.access-modal-actions) button {
 .access-action-card {
   background: var(--access-surface);
   border: 1px solid var(--access-line);
-  border-radius: 12px;
   padding: 20px 22px;
   margin-bottom: 18px;
   box-shadow: var(--access-shadow);
@@ -680,9 +637,8 @@ form .access-button-row:not(.access-modal-actions) button {
 .access-tag {
   display: inline-flex;
   align-items: center;
-  border-radius: 5px;
   padding: 6px 10px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -732,26 +688,21 @@ form .access-button-row:not(.access-modal-actions) button {
   accent-color: var(--access-gold);
 }
 
-.access-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(5, 10, 11, 0.75);
-  display: grid;
-  place-items: center;
-  z-index: 100;
-  padding: 16px;
-  backdrop-filter: blur(4px);
-  animation: modalOverlayIn var(--duration-fast, 250ms) var(--ease-smooth-out) forwards;
-}
-
 .access-modal-panel {
   background: var(--access-surface);
   border: 1px solid var(--access-line);
-  border-radius: 16px;
-  width: min(460px, 100%);
+  color: var(--access-ink);
+  width: min(460px, calc(100% - 32px));
+  margin: auto;
   padding: 30px;
   box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
   animation: modalPanelIn var(--duration-fast, 250ms) var(--ease-smooth-out) forwards;
+}
+
+.access-modal-panel::backdrop {
+  background: rgba(5, 10, 11, 0.75);
+  backdrop-filter: blur(4px);
+  animation: modalOverlayIn var(--duration-fast, 250ms) var(--ease-smooth-out) forwards;
 }
 
 @keyframes modalOverlayIn {
@@ -768,9 +719,10 @@ form .access-button-row:not(.access-modal-actions) button {
   border-top: 1px solid var(--access-line);
   padding: 20px clamp(20px, 5.2vw, 86px);
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 15px;
-  font-size: 12px;
+  gap: 4px 15px;
+  font-size: 13px;
   color: var(--access-muted);
   background: var(--access-surface);
   margin-top: auto;
@@ -783,11 +735,14 @@ form .access-button-row:not(.access-modal-actions) button {
 
 .access-linkrow {
   display: flex;
-  gap: 20px;
+  gap: 0 20px;
   flex-wrap: wrap;
 }
 
 .access-linkrow a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--access-muted);
   text-decoration: none;
   transition: color 0.15s ease;
@@ -828,17 +783,6 @@ form .access-button-row:not(.access-modal-actions) button {
   .access-footer {
     flex-wrap: wrap;
     padding: 18px 14px;
-  }
-  .access-brand-sub {
-    display: none;
-  }
-  .access-navlink {
-    font-size: 12px;
-    padding: 6px;
-  }
-  .access-theme-toggle {
-    padding: 6px 10px;
-    font-size: 11px;
   }
   .access-layout {
     padding: 24px 16px 45px;
@@ -896,7 +840,7 @@ form .access-button-row:not(.access-modal-actions) button {
 .access-circle-form .access-crumb {
   margin-bottom: 12px;
   color: var(--card-accent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
 }
@@ -1051,7 +995,6 @@ form .access-button-row:not(.access-modal-actions) button {
 .access-progress-track {
   height: 4px;
   background: var(--card-line);
-  border-radius: 999px;
   margin-bottom: 22px;
   overflow: hidden;
 }
@@ -1069,6 +1012,7 @@ form .access-button-row:not(.access-modal-actions) button {
 }
 
 .access-choice-btn {
+  position: relative;
   min-height: 50px;
   width: 100%;
   display: flex;
@@ -1076,7 +1020,6 @@ form .access-button-row:not(.access-modal-actions) button {
   gap: 14px;
   padding: 12px 16px;
   text-align: left;
-  border-radius: 10px;
   border: 1px solid var(--card-choice-border);
   background: var(--card-choice-bg);
   color: var(--card-ink);
@@ -1086,6 +1029,25 @@ form .access-button-row:not(.access-modal-actions) button {
   transition: border-color var(--duration-quick, 150ms) var(--ease-smooth-out),
               background var(--duration-quick, 150ms) var(--ease-smooth-out),
               color var(--duration-quick, 150ms) var(--ease-smooth-out);
+}
+
+.access-choice-btn input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.access-choice-btn:has(input:focus-visible),
+.ascend-access-scope :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--ascend-focus);
+  outline-offset: 2px;
+}
+
+.access-headline:focus {
+  outline: none;
 }
 
 .access-choice-btn:hover {
@@ -1125,7 +1087,6 @@ form .access-button-row:not(.access-modal-actions) button {
   padding: 8px 12px;
   background: var(--card-tag-bg);
   border: 1px dashed var(--card-secondary-border);
-  border-radius: 8px;
   font-size: 12px;
   display: flex;
   justify-content: space-between;
@@ -1144,10 +1105,9 @@ form .access-button-row:not(.access-modal-actions) button {
   background: var(--access-btn);
   color: var(--access-btn-text);
   border: none;
-  border-radius: 4px;
   padding: 6px 12px;
   min-height: 32px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1162,7 +1122,6 @@ form .access-button-row:not(.access-modal-actions) button {
 .account-overview-shell .access-circle-form.account-overview-card {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-radius: 18px;
   width: 100%;
   max-width: 680px;
   min-width: 0;
@@ -1201,56 +1160,19 @@ form .access-button-row:not(.access-modal-actions) button {
 .account-overview-card .access-crumb {
   margin-bottom: 12px;
   color: var(--card-accent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
-.account-overview-title-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.account-overview-title-row .access-headline {
+.account-overview-card .access-headline {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: clamp(30px, 4vw, 42px);
   font-weight: 500;
   line-height: 1.15;
   color: var(--card-ink);
   margin: 0;
-}
-
-.account-overview-signout-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 9px;
-  border: 1px solid var(--card-secondary-border);
-  background: var(--card-subtle-bg);
-  color: var(--card-accent);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  box-sizing: border-box;
-  transition: all 0.15s ease;
-}
-
-.account-overview-signout-btn:hover:not(:disabled) {
-  background: var(--card-secondary-hover);
-  border-color: var(--card-accent);
-  color: var(--card-ink);
-}
-
-.account-overview-signout-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .account-overview-welcome {
@@ -1266,9 +1188,8 @@ form .access-button-row:not(.access-modal-actions) button {
 }
 
 .account-overview-card .access-tag {
-  border-radius: 6px;
   padding: 5px 10px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1313,25 +1234,6 @@ form .access-button-row:not(.access-modal-actions) button {
   width: 100%;
 }
 
-.account-overview-btn-disabled {
-  background: var(--card-disabled-bg) !important;
-  color: var(--card-disabled-ink) !important;
-  border: 1px solid var(--card-disabled-border) !important;
-  border-radius: 9px;
-  min-height: 48px;
-  padding: 10px 16px;
-  width: 100%;
-  font-weight: 600;
-  font-size: 14.5px;
-  cursor: not-allowed !important;
-  box-shadow: none !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  white-space: normal;
-}
-
 .account-overview-unlock-note {
   font-size: 12.5px;
   color: var(--card-muted);
@@ -1345,7 +1247,6 @@ form .access-button-row:not(.access-modal-actions) button {
   background: var(--ascend-action) !important;
   color: #0c100e !important;
   border: 0 !important;
-  border-radius: 9px;
   min-height: 48px;
   padding: 10px 16px;
   width: 100%;
@@ -1474,17 +1375,6 @@ form .access-button-row:not(.access-modal-actions) button {
 }
 
 @media (max-width: 480px) {
-  .account-overview-title-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
-
-  .account-overview-signout-btn {
-    width: 100%;
-    justify-content: center;
-  }
-
   .account-overview-detail-row {
     flex-direction: column;
     align-items: flex-start;

@@ -1,81 +1,43 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { MONTHLY_PRICE } from "@/features/ascend/price";
-import { ThemeToggle } from "../components/ThemeToggle";
+import ThemeToggle from "@/features/ascend/shared/ThemeToggle";
+import Wordmark from "@/features/ascend/shared/Wordmark";
 import "@/styles/ascend-homepage-v2.css";
 
 export default function Home() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
+
   return (
     <div id="top" className="ascend-homepage-v2">
       {/* NAV */}
-      <header
-        className="site-header"
-        style={{
-          maxWidth: "1200px",
-          margin: "0 auto",
-          padding: "25px 32px",
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "16px",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        <Link
-          className="nav-brand"
-          href="#home"
-          style={{
-            fontFamily: "'Cinzel', serif",
-            fontSize: "20px",
-            letterSpacing: ".22em",
-            color: "var(--ascend-link)",
-          }}
-          aria-label="ASCEND home"
-        >
-          ASCEND{" "}
-          <span
-            style={{
-              display: "block",
-              letterSpacing: ".16em",
-              fontFamily: "'DM Sans', sans-serif",
-              fontSize: "8px",
-              fontWeight: 500,
-              color: "var(--ascend-text-muted)",
-              textAlign: "center",
-            }}
-          >
-            BY SAHMI EL
-          </span>
-        </Link>
-        <nav
-          className="nav-items"
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "8px 24px",
-            alignItems: "center",
-            fontSize: "13px",
-            letterSpacing: ".02em",
-          }}
-          aria-label="Primary"
-        >
-          <a href="#method">The Method</a>
-          <a href="#included">What You Get</a>
-          <a href="#how">How It Works</a>
-          <a href="#coach">Your Coach</a>
-          <Link href="/login" style={{ color: "var(--ascend-link)", fontWeight: 600 }}>
-            Client Login
-          </Link>
-          <ThemeToggle />
-          <Link
-            href="/register"
-            className="nav-cta"
-            aria-label="Register for Coaching"
-          >
+      <header className="site-header" onKeyDown={(event) => event.key === "Escape" && closeMenu()}>
+        <Wordmark href="#home" />
+        <nav id="site-menu" className={menuOpen ? "nav-items is-open" : "nav-items"} aria-label="Primary">
+          <a href="#method" onClick={closeMenu}>The Method</a>
+          <a href="#included" onClick={closeMenu}>What You Get</a>
+          <a href="#how" onClick={closeMenu}>How It Works</a>
+          <a href="#coach" onClick={closeMenu}>Your Coach</a>
+          <Link href="/login" className="nav-login">Client Login</Link>
+          <Link href="/register" className="nav-cta">
             Register for Coaching <span aria-hidden="true">↗</span>
           </Link>
         </nav>
+        <div className="nav-tools">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="menu-button"
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? "Close" : "Menu"}
+          </button>
+        </div>
       </header>
 
       {/* HERO */}
@@ -146,7 +108,7 @@ export default function Home() {
           <p className="hero-cap" style={{ margin: 0, fontSize: "12px", letterSpacing: ".045em", color: "var(--ascend-text-muted)" }}>
             Founding coaching capacity: 10 active clients. Availability is checked during registration.
           </p>
-          <div className="method-lockup" style={{ marginTop: "21px", fontFamily: "'Cinzel', serif", fontSize: "11px", letterSpacing: ".19em", color: "var(--ascend-link)" }}>
+          <div className="method-lockup" style={{ marginTop: "21px", fontFamily: "'Cinzel', serif", fontSize: "12px", letterSpacing: ".19em", color: "var(--ascend-link)" }}>
             TAME THE FLESH <span style={{ color: "var(--ascend-divider)" }}>·</span> FORGE THE FORM <span style={{ color: "var(--ascend-divider)" }}>·</span> ASCEND
           </div>
         </div>
@@ -364,8 +326,8 @@ export default function Home() {
           alignItems: "center",
         }}
       >
-        <div className="coach-visual" aria-label="Sahmi El founder portrait area">
-          <div className="coach-monogram">SE</div>
+        <div className="coach-visual">
+          <div className="coach-monogram" aria-hidden="true">SE</div>
           <div className="coach-visual-meta">
             FOUNDER &amp; COACH <span>·</span> ASCEND BY SAHMI EL
           </div>

@@ -1,7 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import ThemeToggle from "@/features/ascend/shared/ThemeToggle";
+import Wordmark from "@/features/ascend/shared/Wordmark";
 import "@/styles/ascend-access.css";
 
 interface AccessShellProps {
@@ -11,7 +14,32 @@ interface AccessShellProps {
   crumb?: string;
   hideSideArt?: boolean;
   hideSteps?: boolean;
-  accountOverview?: boolean;
+  /** Shows "Sign out" in the header instead of "Client login". */
+  signedIn?: boolean;
+}
+
+function SignOut() {
+  const router = useRouter();
+  const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
+
+  async function signOut() {
+    setState("busy");
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok && response.status !== 401) throw new Error("Sign-out failed.");
+      router.replace("/login");
+    } catch {
+      setState("failed");
+    }
+  }
+
+  return (
+    <button type="button" className="access-navlink" onClick={signOut} disabled={state === "busy"}>
+      <span aria-live="polite">
+        {state === "busy" ? "Signing out…" : state === "failed" ? "Sign-out failed. Try again" : "Sign out"}
+      </span>
+    </button>
+  );
 }
 
 export default function AccessShell({
@@ -21,58 +49,15 @@ export default function AccessShell({
   crumb = "ACCOUNT ACCESS",
   hideSideArt = false,
   hideSteps = false,
-  accountOverview = false,
+  signedIn = false,
 }: AccessShellProps) {
-  const [theme, setTheme] = useState<"light" | "dark">(accountOverview ? "dark" : "light");
-
-  useEffect(() => {
-    try {
-      const qTheme = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("theme") : null;
-      if (qTheme === "dark" || qTheme === "light") {
-        setTheme(qTheme);
-        return;
-      }
-      const saved = localStorage.getItem("ascend_public_theme") || localStorage.getItem("ascend_access_theme");
-      if (saved === "dark" || saved === "light") {
-        setTheme(saved);
-      } else if (accountOverview) {
-        setTheme("dark");
-      }
-    } catch {}
-  }, [accountOverview]);
-
-  const toggleTheme = () => {
-    const next = theme === "light" ? "dark" : "light";
-    setTheme(next);
-    try {
-      localStorage.setItem("ascend_public_theme", next);
-    } catch {}
-  };
-
   return (
-    <div className={accountOverview ? "ascend-access-scope account-overview-shell" : "ascend-access-scope"} data-theme={theme}>
+    <div className={signedIn ? "ascend-access-scope account-overview-shell" : "ascend-access-scope"}>
       <header className="ascend-access-nav">
-        <Link className="access-brand" href="/" aria-label="ASCEND home">
-          <span className="access-mark">A</span>
-          <span>
-            <span className="access-brand-name">ASCEND</span>
-            <span className="access-brand-sub">BY SAHMI EL</span>
-          </span>
-        </Link>
-        <nav className="access-nav-actions" aria-label="Access navigation">
-          {!accountOverview && (
-            <Link className="access-navlink" href="/login">
-              Client login
-            </Link>
-          )}
-          <button
-            type="button"
-            className="access-theme-toggle"
-            onClick={toggleTheme}
-            aria-label="Toggle color theme"
-          >
-            {theme === "dark" ? "Light mode" : "Dark mode"}
-          </button>
+        <Wordmark />
+        <nav className="access-nav-actions" aria-label="Account">
+          {signedIn ? <SignOut /> : <Link className="access-navlink" href="/login">Client login</Link>}
+          <ThemeToggle />
         </nav>
       </header>
 
@@ -80,13 +65,10 @@ export default function AccessShell({
         children
       ) : (
         <main className="access-layout access-layout-centered">
-          <div
-            className="access-side-art access-circle-form"
-            aria-label="ASCEND account access"
-          >
+          <div className="access-side-art access-circle-form">
             <div className="access-circle-form-header">
               <div className="access-crumb">{crumb}</div>
-              <h1 className="access-headline">{title}</h1>
+              <h1 className="access-headline" id="access-title" tabIndex={-1}>{title}</h1>
               <p className="access-desc">{description}</p>
             </div>
 
@@ -118,9 +100,9 @@ export default function AccessShell({
       )}
 
       <footer className="access-footer">
-        <span>© ASCEND by Sahmi El · Account access</span>
+        <span>© ASCEND by Sahmi El</span>
         <div className="access-linkrow">
-          {!accountOverview && <Link href="/login">Login</Link>}
+          {!signedIn && <Link href="/login">Login</Link>}
           <Link href="/auth/recover">Help accessing account</Link>
           <Link href="/privacy">Privacy notice</Link>
         </div>

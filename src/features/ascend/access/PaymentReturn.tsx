@@ -55,7 +55,7 @@ export default function PaymentReturn({ reference }: { reference?: string }) {
   }, [attempt, reference, router]);
 
   return (
-    <AccessShell title="Membership payment" description="" hideSideArt accountOverview>
+    <AccessShell title="Membership payment" description="" hideSideArt signedIn>
       <main className="access-layout access-layout-centered">
         <section className="access-side-art access-circle-form account-overview-card" aria-label="Membership payment status">
           <div className="access-circle-form-header">

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AccessShell from "./AccessShell";
@@ -118,6 +118,19 @@ const STEPS: Step[] = [
   },
 ];
 
+const autoComplete: Record<string, string> = { firstName: "given-name", whatsappNumber: "tel", email: "email" };
+
+/** Kept in this browser tab only, and removed once the email address is verified. */
+const DRAFT_KEY = "ascend_registration_draft";
+
+/** Moves keyboard and screen reader users to the new question. Text questions focus their own box. */
+function focusQuestion() {
+  window.scrollTo({ top: 0 });
+  requestAnimationFrame(() => {
+    if (!document.getElementById("step-field")) document.getElementById("access-title")?.focus({ preventScroll: true });
+  });
+}
+
 export default function RegisterForm() {
   const router = useRouter();
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -125,6 +138,26 @@ export default function RegisterForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isUnder16, setIsUnder16] = useState(false);
+
+  const [draftLoaded, setDraftLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null");
+      if (draft?.answers && STEPS[draft.index]) {
+        setAnswers(draft.answers);
+        setCurrentIndex(draft.index);
+      }
+    } catch {}
+    setDraftLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!draftLoaded) return;
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ answers, index: currentIndex }));
+    } catch {}
+  }, [draftLoaded, answers, currentIndex]);
 
   const currentStep = STEPS[currentIndex];
   const currentAnswer = answers[currentStep?.id] || "";
@@ -182,6 +215,7 @@ export default function RegisterForm() {
     if (currentIndex < STEPS.length - 1) {
       setCurrentIndex((prev) => prev + 1);
       setError(null);
+      focusQuestion();
       return;
     }
 
@@ -236,6 +270,7 @@ export default function RegisterForm() {
     if (currentIndex > 0) {
       setCurrentIndex((prev) => prev - 1);
       setError(null);
+      focusQuestion();
     }
   };
 
@@ -273,6 +308,7 @@ export default function RegisterForm() {
       title={currentStep.question}
       description={currentStep.help}
       crumb={`STEP ${currentIndex + 1} OF ${STEPS.length} · REGISTRATION`}
+      hideSteps={currentIndex > 0}
     >
       <form className="access-panel" onSubmit={handleAdvance}>
         {/* Progress Bar */}
@@ -288,19 +324,20 @@ export default function RegisterForm() {
 
         {/* Input by step type */}
         {currentStep.type === "choice" ? (
-          <div className="access-choice-list" role="group" aria-label={currentStep.question}>
+          <div className="access-choice-list" role="radiogroup" aria-labelledby="access-title">
             {currentStep.options.map((option) => {
               const isSelected = currentAnswer === option;
               return (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => handleSelectChoice(option)}
-                  className={isSelected ? "access-choice-btn is-selected" : "access-choice-btn"}
-                >
-                  <span className="access-choice-radio" />
+                <label key={option} className={isSelected ? "access-choice-btn is-selected" : "access-choice-btn"}>
+                  <input
+                    type="radio"
+                    name={currentStep.id}
+                    checked={isSelected}
+                    onChange={() => handleSelectChoice(option)}
+                  />
+                  <span className="access-choice-radio" aria-hidden="true" />
                   <span>{option}</span>
-                </button>
+                </label>
               );
             })}
           </div>
@@ -308,6 +345,7 @@ export default function RegisterForm() {
           <div className="access-field" style={{ marginBottom: "24px" }}>
             <label htmlFor="step-field">{currentStep.label}</label>
             <input
+              key={currentStep.id}
               id="step-field"
               type={currentStep.type}
               className="access-input"
@@ -316,6 +354,7 @@ export default function RegisterForm() {
               onChange={(e) => handleInputChange(e.target.value)}
               required
               autoFocus
+              autoComplete={autoComplete[currentStep.id]}
               disabled={loading}
             />
           </div>
@@ -323,15 +362,17 @@ export default function RegisterForm() {
 
         {/* Action Controls */}
         <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
-          <button
-            type="button"
-            className="access-btn-secondary"
-            onClick={handleBack}
-            disabled={currentIndex === 0 || loading}
-            style={{ width: "90px" }}
-          >
-            ← Back
-          </button>
+          {currentIndex > 0 && (
+            <button
+              type="button"
+              className="access-btn-secondary"
+              onClick={handleBack}
+              disabled={loading}
+              style={{ width: "auto", whiteSpace: "nowrap" }}
+            >
+              ← Back
+            </button>
+          )}
           <button type="submit" className="access-btn-main" disabled={loading} style={{ flex: 1 }}>
             {loading ? "Starting registration..." : currentIndex === STEPS.length - 1 ? "Complete registration →" : "Continue →"}
           </button>

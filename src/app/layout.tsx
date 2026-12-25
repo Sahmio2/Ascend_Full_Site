@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@/globals.css";
 import "../../design/ascend-color-tokens.css";
 import "@/styles/ascend-fonts.css";
+import "@/styles/ascend-shared.css";
 
 export const metadata: Metadata = {
   title: "ASCEND — Personalised Online Physique Coaching",

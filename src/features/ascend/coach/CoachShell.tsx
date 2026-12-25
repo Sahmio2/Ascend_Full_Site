@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import ThemeToggle from "@/features/ascend/shared/ThemeToggle";
+import Wordmark from "@/features/ascend/shared/Wordmark";
 import styles from "./Coach.module.css";
 
 export default function CoachShell({ children }: { children: React.ReactNode }) {
@@ -19,15 +20,15 @@ export default function CoachShell({ children }: { children: React.ReactNode }) 
   }
 
   return (
-    <div className={styles.wrapper} data-theme="dark">
+    <div className={styles.wrapper}>
       <header className={styles.topbar}>
-        <Link href="/coach" className={styles.brand} aria-label="ASCEND clients">
-          <strong>ASCEND</strong>
-          <span>COACH</span>
-        </Link>
-        <button type="button" className={styles.secondary} onClick={signOut} disabled={state === "busy"}>
-          {state === "busy" ? "Signing out…" : state === "failed" ? "Sign-out failed. Try again" : "Sign out"}
-        </button>
+        <Wordmark href="/coach" label="ASCEND clients" tagline="COACH" />
+        <div className={styles.tools}>
+          <ThemeToggle />
+          <button type="button" className={styles.secondary} onClick={signOut} disabled={state === "busy"}>
+            {state === "busy" ? "Signing out…" : state === "failed" ? "Sign-out failed. Try again" : "Sign out"}
+          </button>
+        </div>
       </header>
       <main className={styles.page}>{children}</main>
     </div>

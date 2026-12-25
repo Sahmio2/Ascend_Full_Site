@@ -86,7 +86,7 @@ export default function WaitlistConsentForm() {
           Capacity & availability
         </div>
 
-        <h3 style={{ margin: "0 0 10px", fontSize: "18px" }}>No payment required.</h3>
+        <h2 style={{ margin: "0 0 10px", fontSize: "18px" }}>No payment required.</h2>
         <p className="access-fine-print" style={{ marginBottom: "20px" }}>
           Your registration stays saved. ASCEND will check coaching capacity, safety and any
           required guardian permissions again before inviting you to checkout.

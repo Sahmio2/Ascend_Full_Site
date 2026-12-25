@@ -42,9 +42,7 @@ export default function AccountOverview() {
   const [loading, setLoading] = useState(true);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
-  const [signOutError, setSignOutError] = useState(false);
   const [paying, setPaying] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -102,44 +100,18 @@ export default function AccountOverview() {
     }
   }
 
-  async function handleSignOut() {
-    setSigningOut(true);
-    setSignOutError(false);
-    try {
-      const response = await fetch("/api/auth/logout", { method: "POST" });
-      if (!response.ok && response.status !== 401) throw new Error("Sign-out failed.");
-      router.replace("/login");
-    } catch {
-      setSignOutError(true);
-      setSigningOut(false);
-    }
-  }
-
   const needsPayment = snapshot?.status === "payment";
   const action = snapshot ? overviewActions[snapshot.status] : null;
   const actionHref = action && "href" in action ? action.href : null;
   const paidThrough = snapshot?.membership.paidThrough;
 
   return (
-    <AccessShell title="Account overview" description="" crumb="YOUR ASCEND MEMBERSHIP" hideSideArt accountOverview>
+    <AccessShell title="Account overview" description="" crumb="YOUR ASCEND MEMBERSHIP" hideSideArt signedIn>
       <main className="access-layout access-layout-centered">
-        <div className="access-side-art access-circle-form account-overview-card" aria-label="ASCEND account overview">
+        <div className="access-side-art access-circle-form account-overview-card">
           <div className="access-circle-form-header">
             <div className="access-crumb">YOUR ASCEND MEMBERSHIP</div>
-            <div className="account-overview-title-row">
-              <h1 className="access-headline" style={{ margin: 0 }}>Account overview</h1>
-              {snapshot && (
-                <button
-                  type="button"
-                  className="account-overview-signout-btn"
-                  onClick={handleSignOut}
-                  disabled={signingOut || paying}
-                  aria-label="Sign out of your account"
-                >
-                  {signingOut ? "Signing out…" : "Sign out"}
-                </button>
-              )}
-            </div>
+            <h1 className="access-headline">Account overview</h1>
             {snapshot && (
               <p className="account-overview-welcome">
                 Welcome back, {snapshot.firstName}.
@@ -148,12 +120,6 @@ export default function AccountOverview() {
           </div>
 
           <div className="access-circle-form-body">
-            {signOutError && (
-              <div className="access-alert err" role="alert" style={{ marginBottom: "16px" }}>
-                Sign-out failed. Please try again.
-              </div>
-            )}
-
             {loading ? (
               <div className="access-panel">
                 <p role="status">Loading your account…</p>
@@ -176,7 +142,7 @@ export default function AccountOverview() {
                   {snapshot.statusTitle}
                 </h2>
 
-                <p className="account-overview-status-desc" id={needsPayment ? "journey-payment-note" : undefined}>
+                <p className="account-overview-status-desc">
                   {snapshot.statusDescription}
                 </p>
 
@@ -184,20 +150,9 @@ export default function AccountOverview() {
                   <div className="account-overview-journey">
                     <button
                       type="button"
-                      className="access-btn-main account-overview-btn-disabled"
-                      disabled
-                      aria-describedby="journey-payment-note"
-                    >
-                      {journeyLabel}
-                    </button>
-                    <p className="account-overview-unlock-note">
-                      Your private five-stage assessment unlocks once payment is confirmed.
-                    </p>
-                    <button
-                      type="button"
                       className="access-btn-main account-overview-pay-btn"
                       onClick={handleCheckout}
-                      disabled={paying || signingOut}
+                      disabled={paying}
                     >
                       {paying ? "Connecting to Paystack…" : `Pay membership · ${snapshot.membership.priceFormatted}/month →`}
                     </button>

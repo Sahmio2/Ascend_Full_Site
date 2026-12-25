@@ -83,7 +83,7 @@ export default function ClientLoginForm() {
         </button>
 
         <div className="access-fine-print" style={{ marginTop: "16px" }}>
-          <span>♧ We’ll send a one-time verification code to your email. Password is not required.</span>
+          <span>We’ll send a one-time verification code to your email. Password is not required.</span>
         </div>
 
         <div className="access-rule">New to ASCEND?</div>

@@ -65,7 +65,8 @@ export default function PrivacyPage() {
         <h2>Cookies</h2>
         <p>
           We use only the cookies needed to keep you signed in. Your browser also remembers whether you chose
-          light or dark mode. We do not use advertising or tracking cookies.
+          light or dark mode. While you register, your answers are kept in your browser tab so that a refresh does not
+          lose them, and are cleared once you verify your email or close the tab. We do not use advertising or tracking cookies.
         </p>
 
         <h2>Contact us</h2>

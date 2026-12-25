@@ -1,0 +1,54 @@
+/* Pieces that look the same on every ASCEND page. */
+.ascend-wordmark {
+  display: inline-block;
+  padding: 4px 0;
+  color: var(--ascend-link);
+  font-family: var(--font-ceremonial);
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: 0.22em;
+  text-decoration: none;
+}
+
+.ascend-wordmark span {
+  display: block;
+  color: var(--ascend-text-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--ascend-text-muted);
+  border: 1px solid var(--ascend-divider);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--ascend-action);
+  color: var(--ascend-text);
+}
+
+.ascend-wordmark:focus-visible,
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--ascend-focus);
+  outline-offset: 3px;
+}
+
+.theme-sun,
+html[data-theme="dark"] .theme-moon {
+  display: none;
+}
+
+html[data-theme="dark"] .theme-sun {
+  display: block;
+}

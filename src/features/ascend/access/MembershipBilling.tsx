@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AccessShell from "./AccessShell";
@@ -29,7 +29,7 @@ export default function MembershipBilling() {
   const [snapshot, setSnapshot] = useState<AccountSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
-  const [showCancelModal, setShowCancelModal] = useState(false);
+  const cancelDialog = useRef<HTMLDialogElement>(null);
   const [cancelAck, setCancelAck] = useState(false);
   const [paying, setPaying] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
@@ -131,7 +131,7 @@ export default function MembershipBilling() {
         return;
       }
 
-      setShowCancelModal(false);
+      cancelDialog.current?.close();
       setMsg({
         text: "Subscription renewal cancelled. Paid access remains active until the end of your billing cycle.",
         good: true,
@@ -166,7 +166,7 @@ export default function MembershipBilling() {
     : null;
 
   return (
-    <AccessShell title="Membership" description="" hideSideArt>
+    <AccessShell title="Membership" description="" hideSideArt signedIn>
       <main className="access-account-layout">
         <div className="access-crumb">ACCOUNT / MEMBERSHIP</div>
         <div className="access-account-head">
@@ -174,17 +174,13 @@ export default function MembershipBilling() {
             <h1>Membership & billing</h1>
             <p>Your coaching subscription, payment status and cancellation preferences.</p>
           </div>
-          <Link href="/account" className="access-btn-secondary">
-            ← Account overview
-          </Link>
         </div>
 
         <nav className="access-nav-account" aria-label="Account navigation">
           <Link href="/account">Overview</Link>
-          <Link className="active" href="/account/membership">
+          <Link className="active" href="/account/membership" aria-current="page">
             Membership & billing
           </Link>
-          <Link href="/waitlist">Waitlist</Link>
         </nav>
 
         {msg && (
@@ -248,7 +244,7 @@ export default function MembershipBilling() {
                     className="access-btn-secondary"
                     onClick={() => {
                       setCancelError(null);
-                      setShowCancelModal(true);
+                      cancelDialog.current?.showModal();
                     }}
                   >
                     Cancel future renewal
@@ -331,58 +327,54 @@ export default function MembershipBilling() {
           </aside>
         </div>
 
-        {showCancelModal && (
-          <div
-            className="access-modal-overlay"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Confirm cancellation"
-          >
-            <div className="access-modal-panel">
-              <div className="access-crumb">CONFIRM CANCELLATION</div>
-              <h2>Stop your next renewal?</h2>
-              <p className="access-fine-print" style={{ margin: "14px 0" }}>
-                Cancellation takes effect at the end of your currently paid period ({formattedDate || "cycle end"}).
-                You keep full coaching access until then.
-              </p>
+        <dialog
+          ref={cancelDialog}
+          className="access-modal-panel"
+          aria-labelledby="cancel-title"
+          onCancel={(event) => cancelling && event.preventDefault()}
+        >
+          <div className="access-crumb">CONFIRM CANCELLATION</div>
+          <h2 id="cancel-title">Stop your next renewal?</h2>
+          <p className="access-fine-print" style={{ margin: "14px 0" }}>
+            Cancellation takes effect at the end of your currently paid period ({formattedDate || "cycle end"}).
+            You keep full coaching access until then.
+          </p>
 
-              {cancelError && (
-                <div className="access-alert err" role="alert">{cancelError}</div>
-              )}
+          {cancelError && (
+            <div className="access-alert err" role="alert">{cancelError}</div>
+          )}
 
-              <label className="access-cancel-check">
-                <input
-                  type="checkbox"
-                  checked={cancelAck}
-                  onChange={(e) => setCancelAck(e.target.checked)}
-                />
-                <span>
-                  I understand future renewal will stop and no automatic partial-period refund is
-                  created.
-                </span>
-              </label>
+          <label className="access-cancel-check">
+            <input
+              type="checkbox"
+              checked={cancelAck}
+              onChange={(e) => setCancelAck(e.target.checked)}
+            />
+            <span>
+              I understand future renewal will stop and no automatic partial-period refund is
+              created.
+            </span>
+          </label>
 
-              <div className="access-button-row" style={{ marginTop: "20px" }}>
-                <button
-                  type="button"
-                  className="access-btn-secondary"
-                  onClick={() => setShowCancelModal(false)}
-                  disabled={cancelling}
-                >
-                  Keep membership
-                </button>
-                <button
-                  type="button"
-                  className="access-btn-main"
-                  onClick={handleConfirmCancel}
-                  disabled={cancelling || !cancelAck}
-                >
-                  {cancelling ? "Checking with Paystack…" : "Confirm cancellation"}
-                </button>
-              </div>
-            </div>
+          <div className="access-button-row" style={{ marginTop: "20px" }}>
+            <button
+              type="button"
+              className="access-btn-secondary"
+              onClick={() => cancelDialog.current?.close()}
+              disabled={cancelling}
+            >
+              Keep membership
+            </button>
+            <button
+              type="button"
+              className="access-btn-main"
+              onClick={handleConfirmCancel}
+              disabled={cancelling || !cancelAck}
+            >
+              {cancelling ? "Checking with Paystack…" : "Confirm cancellation"}
+            </button>
           </div>
-        )}
+        </dialog>
       </main>
     </AccessShell>
   );

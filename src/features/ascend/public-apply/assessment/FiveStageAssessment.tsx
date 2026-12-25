@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import ThemeToggle from '@/features/ascend/shared/ThemeToggle';
+import Wordmark from '@/features/ascend/shared/Wordmark';
 import styles from './FiveStageAssessment.module.css';
 import {
   MAX_TEXT,
@@ -181,13 +183,13 @@ function StageMenu({ current, answers, disabled, onPick }: {
 
 function Frame({ children, bar }: { children: React.ReactNode; bar?: React.ReactNode }) {
   return (
-    <div className={styles.wrapper} data-theme="dark">
+    <div className={styles.wrapper}>
       <header className={styles.assessmentTopbar}>
-        <Link href="/" aria-label="ASCEND home" className={styles.assessmentBrand}>
-          <strong>ASCEND</strong>
-          <span>BY SAHMI EL</span>
-        </Link>
-        {bar}
+        <Wordmark />
+        <div className={styles.topbarTools}>
+          {bar}
+          <ThemeToggle />
+        </div>
       </header>
       {children}
     </div>
@@ -345,11 +347,8 @@ export default function FiveStageAssessment() {
     <Frame
       bar={(
         <>
-          <div className={styles.assessmentProgressIndicator}>
-            <span>QUESTION {index + 1} OF {visible.length}</span>
-            <div className={styles.assessmentProgressBar}>
-              <div style={{ width: `${Math.round(((index + 1) / visible.length) * 100)}%` }} />
-            </div>
+          <div className={styles.assessmentProgressBar} aria-hidden="true">
+            <div style={{ width: `${Math.round(((index + 1) / visible.length) * 100)}%` }} />
           </div>
           <StageMenu current={question.section} answers={answers} disabled={saving} onPick={goTo} />
         </>
@@ -358,12 +357,11 @@ export default function FiveStageAssessment() {
       <main className={styles.assessmentLayout}>
         {error && <div className={styles.assessmentErrorBanner} id="question-error" role="alert">{error}</div>}
         <div className={styles.questionStageEyebrow}>
-          <span className={styles.stageCodePill}>{question.id.slice(0, 2)}</span>
           <span className={styles.stageEyebrowText}>STAGE {question.section + 1}: {section.name}</span>
         </div>
         <form className={styles.questionItemCard} onSubmit={handleNext} noValidate>
           <div className={styles.questionHeader}>
-            <span className={styles.questionId}>{question.id.split('-')[0]}</span>
+            <span className={styles.questionCount}>Question {index + 1} of {visible.length}</span>
             <span className={question.optional ? styles.optPill : styles.reqPill}>{question.optional ? 'Optional' : 'Required'}</span>
           </div>
           <h1 className={styles.questionPrompt} id="question-prompt" ref={prompt} tabIndex={-1}>{question.prompt}</h1>

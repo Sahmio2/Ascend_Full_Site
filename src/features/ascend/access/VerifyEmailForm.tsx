@@ -79,6 +79,7 @@ export default function VerifyEmailForm() {
       }
 
       sessionStorage.removeItem("ascend_registration_token");
+      sessionStorage.removeItem("ascend_registration_draft");
       setSuccess("Verification successful. Redirecting...");
       const destination = context === "signup" ? "/account" : data.nextPath || "/account";
       setTimeout(() => router.push(destination), 400);
@@ -150,6 +151,7 @@ export default function VerifyEmailForm() {
         <div className="access-field">
           <input
             id="otp-code"
+            aria-label="6-digit code"
             name="code"
             type="text"
             className="access-input code"

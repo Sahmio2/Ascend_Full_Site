@@ -2,7 +2,7 @@
   min-height: 100vh;
   background: var(--ascend-canvas);
   color: var(--ascend-text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.55;
 }
@@ -12,22 +12,13 @@
   justify-content: space-between;
   gap: 16px;
   padding: 14px 28px;
-  background: rgba(12, 16, 14, 0.92);
+  background: color-mix(in srgb, var(--ascend-canvas) 92%, transparent);
   border-bottom: 1px solid rgba(199, 164, 91, 0.2);
 }
-.brand strong {
-  display: block;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 22px;
-  letter-spacing: 0.15em;
-  line-height: 1.2;
-}
-.brand span {
-  display: block;
-  color: var(--ascend-action);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .page {
@@ -50,7 +41,7 @@
 }
 .page h2 {
   margin: 0 0 14px;
-  color: var(--ascend-action);
+  color: var(--ascend-link);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -89,9 +80,8 @@
   justify-content: space-between;
   gap: 10px 20px;
   padding: 16px 20px;
-  background: rgba(20, 26, 23, 0.88);
+  background: var(--ascend-surface);
   border: 1px solid rgba(199, 164, 91, 0.25);
-  border-radius: 12px;
 }
 .clients a:hover {
   border-color: var(--ascend-action);
@@ -110,7 +100,6 @@
 .tag {
   padding: 2px 10px;
   border: 1px solid var(--ascend-warning);
-  border-radius: 999px;
   color: var(--ascend-warning);
   font-size: 12px;
   font-weight: 600;
@@ -124,9 +113,8 @@
 .card,
 .notice {
   padding: 24px 26px;
-  background: rgba(20, 26, 23, 0.88);
+  background: var(--ascend-surface);
   border: 1px solid rgba(199, 164, 91, 0.25);
-  border-radius: 16px;
 }
 .card[data-hold] {
   border-color: var(--ascend-warning);
@@ -215,9 +203,8 @@
 .form textarea {
   width: 100%;
   padding: 12px 14px;
-  background: rgba(255, 255, 255, 0.04);
+  background: color-mix(in srgb, var(--ascend-text) 4%, transparent);
   border: 1px solid var(--ascend-control-border);
-  border-radius: 10px;
   color: var(--ascend-text);
   font-size: 16px;
   resize: vertical;
@@ -232,7 +219,6 @@
   min-height: 44px;
   padding: 10px 22px;
   border: 1px solid var(--ascend-action);
-  border-radius: 9px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -244,7 +230,7 @@
 }
 .secondary {
   background: transparent;
-  color: var(--ascend-action);
+  color: var(--ascend-link);
 }
 .primary:disabled,
 .secondary:disabled {
