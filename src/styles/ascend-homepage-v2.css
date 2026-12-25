@@ -65,7 +65,13 @@ html:has(.ascend-homepage-v2) {
 }
 
 .ascend-homepage-v2 .light-kicker {
-  color: var(--ascend-link);
+  color: #C7A45B;
+}
+
+/* Size the hero to its content; the global .hero rule stretches it to the screen */
+.ascend-homepage-v2 .hero {
+  min-height: 0;
+  max-height: none;
 }
 
 /* Buttons */
@@ -113,6 +119,40 @@ html:has(.ascend-homepage-v2) {
 }
 
 /* Nav */
+.ascend-homepage-v2 .nav-items {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  margin-left: auto;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+.ascend-homepage-v2 .nav-items a.nav-login:not(.nav-cta) {
+  color: var(--ascend-link);
+  font-weight: 600;
+}
+
+.ascend-homepage-v2 .nav-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.ascend-homepage-v2 .menu-toggle {
+  display: none;
+  min-height: 44px;
+  padding: 0 14px;
+  background: transparent;
+  color: var(--ascend-text);
+  border: 1px solid var(--ascend-control-border);
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .ascend-homepage-v2 .nav-items a:not(.nav-cta) {
   padding: 10px 0;
   color: var(--ascend-text-muted);
@@ -124,7 +164,8 @@ html:has(.ascend-homepage-v2) {
 }
 
 .ascend-homepage-v2 .nav-cta {
-  padding: 10px 15px;
+  min-height: 44px;
+  padding: 0 15px;
   border: 1px solid #B99B58;
   color: var(--ascend-link);
   font-weight: 600;
@@ -306,136 +347,40 @@ html[data-theme="dark"] .ascend-homepage-v2 .theme-moon {
   line-height: 1.65;
 }
 
-/* Portal Mockup */
-.ascend-homepage-v2 .portal-preview {
-  background: #151513;
+/* Who it is for */
+.ascend-homepage-v2 .fit-card {
   border: 1px solid #66563C;
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: 0 24px 75px rgba(0, 0, 0, 0.6);
-  max-width: 490px;
-  width: 100%;
-  margin: auto;
+  background: #151513;
+  padding: 38px 34px;
 }
 
-.ascend-homepage-v2 .device-top {
-  display: flex;
-  justify-content: space-between;
-  color: #FCF6EA;
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+.ascend-homepage-v2 .fit-card h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: #FBF9F3;
+  margin: 16px 0 12px;
 }
 
-.ascend-homepage-v2 .device-sub {
-  color: #C4B9A4;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  margin-top: 2px;
+.ascend-homepage-v2 .fit-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.ascend-homepage-v2 .mock-rule {
-  height: 1px;
-  background: #403D35;
-  margin: 18px 0;
-}
-
-.ascend-homepage-v2 .mock-day,
-.ascend-homepage-v2 .mock-kicker {
-  font-size: 10px;
-  color: #C0B59F;
-  letter-spacing: 0.09em;
-}
-
-.ascend-homepage-v2 .mock-card {
-  border: 1px solid #3F3A31;
-  border-radius: 12px;
-  padding: 16px;
-  margin: 15px 0;
-}
-
-.ascend-homepage-v2 .mock-title {
-  font-size: 23px;
-  font-weight: 600;
-  margin: 3px 0;
-}
-
-.ascend-homepage-v2 .mock-detail {
-  color: #C3B7A4;
-  font-size: 12px;
-}
-
-.ascend-homepage-v2 .mock-button {
-  background: #DEC18A;
-  color: #1C1915;
-  border-radius: 7px;
-  padding: 12px 13px;
-  display: flex;
-  justify-content: space-between;
-  margin-top: 15px;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.ascend-homepage-v2 .mock-direction {
+.ascend-homepage-v2 .fit-card li {
+  padding: 15px 0;
   border-bottom: 1px solid #35312A;
-  padding: 12px 0 14px;
-}
-
-.ascend-homepage-v2 .mock-direction strong {
-  font-size: 14px;
-}
-
-.ascend-homepage-v2 .mock-direction p {
-  font-size: 12px;
-  color: #BDB4A6;
+  color: #E4DCCD;
+  font-size: 15px;
   line-height: 1.6;
-  margin: 7px 0 0;
 }
 
-.ascend-homepage-v2 .mock-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-  margin-top: 15px;
-}
-
-.ascend-homepage-v2 .mock-stats > div {
-  border: 1px solid #3F3A31;
-  border-radius: 9px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.ascend-homepage-v2 .mock-stats span {
-  color: #DCD1BF;
-  font-size: 12px;
-}
-
-.ascend-homepage-v2 .mock-stats strong {
-  font-size: 20px;
-}
-
-.ascend-homepage-v2 .mock-stats small {
-  font-size: 10px;
-  color: #AFA595;
-}
-
-.ascend-homepage-v2 .mock-footer {
-  text-align: center;
-  font-size: 10px;
-  color: #ABA08F;
-  margin-top: 20px;
-  word-spacing: 5px;
-}
-
-.ascend-homepage-v2 .mock-caption {
-  text-align: center;
-  font-size: 9px;
-  color: #777063;
-  margin-top: 11px;
+.ascend-homepage-v2 .fit-card p {
+  margin: 20px 0 0;
+  color: #B6AFA0;
+  font-size: 13px;
 }
 
 /* Nutrition Section */
@@ -545,43 +490,7 @@ html[data-theme="dark"] .ascend-homepage-v2 .theme-moon {
   color: var(--ascend-link);
 }
 
-/* Evidence Grid */
-.ascend-homepage-v2 .evidence-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-
-.ascend-homepage-v2 .evidence-grid > div {
-  padding: 25px 23px;
-  background: var(--ascend-surface);
-  border: 1px solid var(--ascend-divider);
-  display: flex;
-  flex-direction: column;
-}
-
-.ascend-homepage-v2 .evidence-grid span {
-  font-family: 'Cinzel', serif;
-  font-size: 11px;
-  color: var(--ascend-link);
-  letter-spacing: 0.12em;
-}
-
-.ascend-homepage-v2 .evidence-grid strong {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 30px;
-  font-weight: 600;
-  line-height: 1.2;
-  margin: 23px 0 10px;
-}
-
-.ascend-homepage-v2 .evidence-grid p {
-  color: var(--ascend-text-muted);
-  font-size: 14px;
-  line-height: 1.65;
-  margin: 0;
-}
-
+/* Final call to action */
 .ascend-homepage-v2 .final-cta-action {
   display: flex;
   flex-direction: column;
@@ -593,7 +502,7 @@ html[data-theme="dark"] .ascend-homepage-v2 .theme-moon {
 
 /* =========================================================================
    DARK THEME OVERRIDES
-   Matching prototype's opt-in dark mode and inverted portal band
+   Matching prototype's opt-in dark mode and inverted dark band
    ========================================================================= */
 
 html[data-theme="dark"] .ascend-homepage-v2 {
@@ -645,16 +554,15 @@ html[data-theme="dark"] .ascend-homepage-v2 .method-lockup {
   color: var(--ascend-link) !important;
 }
 
-html[data-theme="dark"] .ascend-homepage-v2 section:not(#portal) .kicker {
+html[data-theme="dark"] .ascend-homepage-v2 section:not(#included) .kicker {
   color: var(--ascend-link) !important;
 }
 
-html[data-theme="dark"] .ascend-homepage-v2 section:not(#portal) .step-index {
+html[data-theme="dark"] .ascend-homepage-v2 section:not(#included) .step-index {
   color: var(--ascend-link) !important;
 }
 
-html[data-theme="dark"] .ascend-homepage-v2 section:not(#portal) .step p,
-html[data-theme="dark"] .ascend-homepage-v2 section:not(#portal) .evidence-grid p {
+html[data-theme="dark"] .ascend-homepage-v2 section:not(#included) .step p {
   color: var(--ascend-text-muted) !important;
 }
 
@@ -684,19 +592,6 @@ html[data-theme="dark"] .ascend-homepage-v2 .coach-meta span {
   border-color: #75613A !important;
 }
 
-html[data-theme="dark"] .ascend-homepage-v2 .evidence-grid > div {
-  background: var(--ascend-surface) !important;
-  border-color: var(--ascend-divider) !important;
-}
-
-html[data-theme="dark"] .ascend-homepage-v2 .evidence-grid span {
-  color: var(--ascend-link) !important;
-}
-
-html[data-theme="dark"] .ascend-homepage-v2 .evidence-grid strong {
-  color: #F4EFE3 !important;
-}
-
 html[data-theme="dark"] .ascend-homepage-v2 .final-cta {
   background: var(--ascend-surface) !important;
   border-color: var(--ascend-action) !important;
@@ -715,7 +610,7 @@ html[data-theme="dark"] .ascend-homepage-v2 .footer > div:first-child {
    ========================================================================= */
 
 @media (max-width: 1000px) {
-  .ascend-homepage-v2 .portal-grid {
+  .ascend-homepage-v2 .included-grid {
     gap: 35px !important;
   }
   .ascend-homepage-v2 .steps-grid {
@@ -726,24 +621,55 @@ html[data-theme="dark"] .ascend-homepage-v2 .footer > div:first-child {
   }
 }
 
+/* One-row header with a menu, for phones and small tablets */
+@media (max-width: 1100px) {
+  .ascend-homepage-v2 .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+  }
+  .ascend-homepage-v2 .nav-items {
+    display: none;
+    order: 3;
+    width: 100%;
+    margin: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    font-size: 16px;
+  }
+  .ascend-homepage-v2 .nav-items.is-open {
+    display: flex;
+  }
+  .ascend-homepage-v2 .nav-items a:not(.nav-cta) {
+    padding: 13px 0;
+    border-bottom: 1px solid var(--ascend-divider);
+  }
+  .ascend-homepage-v2 .nav-items .theme-toggle {
+    margin-top: 14px;
+  }
+}
+
 @media (max-width: 760px) {
   .ascend-homepage-v2 .site-header {
-    padding: 22px 20px !important;
+    padding: 16px 20px !important;
   }
   .ascend-homepage-v2 .nav-brand {
     font-size: 18px !important;
   }
-  .ascend-homepage-v2 .nav-items {
-    gap: 8px 15px !important;
-    font-size: 12px !important;
-  }
-  .ascend-homepage-v2 .nav-items a:nth-child(2),
-  .ascend-homepage-v2 .nav-items a:nth-child(3) {
+  .ascend-homepage-v2 .nav-cta-long {
     display: none;
   }
-  .ascend-homepage-v2 .nav-cta {
-    padding: 8px !important;
-    font-size: 11px;
+  .ascend-homepage-v2 .fit-card {
+    padding: 28px 22px;
+  }
+  .ascend-homepage-v2 .phase-card {
+    padding: 28px 24px 24px;
+  }
+  .ascend-homepage-v2 .phase-numeral {
+    margin-bottom: 16px;
+  }
+  .ascend-homepage-v2 .phase-script-watermark {
+    display: none;
   }
   .ascend-homepage-v2 .hero-wrap {
     padding: 0 14px !important;
@@ -783,7 +709,7 @@ html[data-theme="dark"] .ascend-homepage-v2 .footer > div:first-child {
     font-size: 10px !important;
   }
   .ascend-homepage-v2 .intro-grid,
-  .ascend-homepage-v2 .portal-grid,
+  .ascend-homepage-v2 .included-grid,
   .ascend-homepage-v2 .nutrition-grid,
   .ascend-homepage-v2 .coach-grid,
   .ascend-homepage-v2 .final-cta {
@@ -808,17 +734,11 @@ html[data-theme="dark"] .ascend-homepage-v2 .footer > div:first-child {
   .ascend-homepage-v2 .phase {
     padding-top: 15px !important;
   }
-  .ascend-homepage-v2 .portal-preview {
-    max-width: 490px;
-  }
   .ascend-homepage-v2 .coach-visual {
     min-height: 300px;
   }
   .ascend-homepage-v2 .steps-grid {
     grid-template-columns: 1fr 1fr !important;
-  }
-  .ascend-homepage-v2 .evidence-grid {
-    grid-template-columns: 1fr !important;
   }
   .ascend-homepage-v2 .final-cta {
     padding: 37px 24px !important;
@@ -826,7 +746,7 @@ html[data-theme="dark"] .ascend-homepage-v2 .footer > div:first-child {
   .ascend-homepage-v2 .section-title {
     font-size: clamp(43px, 10vw, 59px);
   }
-  .ascend-homepage-v2 section:not(.hero-wrap):not(#portal) {
+  .ascend-homepage-v2 section:not(.hero-wrap):not(#included) {
     padding-left: 22px !important;
     padding-right: 22px !important;
   }
@@ -835,58 +755,27 @@ html[data-theme="dark"] .ascend-homepage-v2 .footer > div:first-child {
   .ascend-homepage-v2 #nutrition,
   .ascend-homepage-v2 #how,
   .ascend-homepage-v2 #coach,
-  .ascend-homepage-v2 #evidence,
   .ascend-homepage-v2 #register {
     padding-top: 85px !important;
   }
-  .ascend-homepage-v2 #portal {
+  .ascend-homepage-v2 #included {
     margin-top: 85px !important;
   }
-  .ascend-homepage-v2 .portal-grid {
+  .ascend-homepage-v2 .included-grid {
     padding: 70px 22px !important;
   }
   .ascend-homepage-v2 .footer {
     padding: 28px 22px 44px !important;
   }
-  .ascend-homepage-v2 .theme-toggle {
-    font-size: 11px;
-    padding: 8px 10px;
-  }
 }
 
 @media (max-width: 420px) {
-  .ascend-homepage-v2 .site-header {
-    justify-content: center !important;
-  }
-  .ascend-homepage-v2 .nav-brand {
-    margin-right: auto;
-  }
-  .ascend-homepage-v2 .nav-items {
-    width: 100%;
-    justify-content: center;
-    gap: 10px !important;
-  }
-  .ascend-homepage-v2 .nav-items a:nth-child(1) {
-    display: none;
-  }
-  .ascend-homepage-v2 .theme-toggle {
-    order: 1;
-  }
-  .ascend-homepage-v2 .nav-cta {
-    order: 2;
-  }
   .ascend-homepage-v2 .hero-wordmark {
     font-size: 17vw !important;
   }
   .ascend-homepage-v2 .steps-grid {
     grid-template-columns: 1fr !important;
     gap: 5px !important;
-  }
-  .ascend-homepage-v2 .portal-preview {
-    padding: 15px;
-  }
-  .ascend-homepage-v2 .mock-stats strong {
-    font-size: 18px;
   }
   .ascend-homepage-v2 .coach-visual-meta {
     font-size: 9px;
