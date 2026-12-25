@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import ThemeToggle from "@/features/ascend/shared/ThemeToggle";
 import Wordmark from "@/features/ascend/shared/Wordmark";
 import "@/styles/ascend-access.css";
@@ -46,17 +46,19 @@ export default function AccessShell({
   children,
   title,
   description,
-  crumb = "ACCOUNT ACCESS",
+  crumb,
   hideSideArt = false,
   hideSteps = false,
   signedIn = false,
 }: AccessShellProps) {
+  const onLogin = usePathname() === "/login";
+
   return (
     <div className={signedIn ? "ascend-access-scope account-overview-shell" : "ascend-access-scope"}>
       <header className="ascend-access-nav">
         <Wordmark />
         <nav className="access-nav-actions" aria-label="Account">
-          {signedIn ? <SignOut /> : <Link className="access-navlink" href="/login">Client login</Link>}
+          {signedIn ? <SignOut /> : !onLogin && <Link className="access-navlink" href="/login">Client login</Link>}
           <ThemeToggle />
         </nav>
       </header>
@@ -67,7 +69,7 @@ export default function AccessShell({
         <main className="access-layout access-layout-centered">
           <div className="access-side-art access-circle-form">
             <div className="access-circle-form-header">
-              <div className="access-crumb">{crumb}</div>
+              {crumb && <div className="access-crumb">{crumb}</div>}
               <h1 className="access-headline" id="access-title" tabIndex={-1}>{title}</h1>
               <p className="access-desc">{description}</p>
             </div>
@@ -102,7 +104,7 @@ export default function AccessShell({
       <footer className="access-footer">
         <span>© ASCEND by Sahmi El</span>
         <div className="access-linkrow">
-          {!signedIn && <Link href="/login">Login</Link>}
+          {!signedIn && !onLogin && <Link href="/login">Login</Link>}
           <Link href="/auth/recover">Help accessing account</Link>
           <Link href="/privacy">Privacy notice</Link>
         </div>

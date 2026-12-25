@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import AccessShell from "./AccessShell";
+import { errorText, requestError } from "./requestError";
 
 export default function WaitlistConsentForm() {
   const [email, setEmail] = useState("");
@@ -53,12 +54,12 @@ export default function WaitlistConsentForm() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "Failed to join waitlist.");
+        throw requestError(data, "We couldn’t add you to the waitlist. Please try again.");
       }
 
       setSuccess(true);
-    } catch (err: any) {
-      setError(err.message || "Failed to join waitlist.");
+    } catch (err) {
+      setError(errorText(err));
     } finally {
       setLoading(false);
     }
@@ -68,7 +69,7 @@ export default function WaitlistConsentForm() {
     <AccessShell
       title="Join the waitlist."
       description="When coaching places are unavailable, you can opt in to hear from ASCEND. Joining never guarantees a place or starts a subscription."
-      crumb="COACHING AVAILABILITY"
+      hideSteps
     >
       <form className="access-panel" onSubmit={handleSubmit}>
         {error && (

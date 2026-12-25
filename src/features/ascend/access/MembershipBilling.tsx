@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AccessShell from "./AccessShell";
+import { errorText, requestError } from "./requestError";
 import { formatNaira, MONTHLY_PRICE } from "@/features/ascend/price";
 import type { AccountSnapshot } from "@/server/auth";
 
@@ -51,13 +52,13 @@ export default function MembershipBilling() {
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "Failed to initialize checkout.");
+        throw requestError(data, "Payment could not start. Please try again.");
       }
       if (data.authorizationUrl) {
         window.location.href = data.authorizationUrl;
       }
-    } catch (err: any) {
-      setMsg({ text: err.message || "Failed to initialize payment." });
+    } catch (err) {
+      setMsg({ text: errorText(err) });
       setPaying(false);
     }
   };

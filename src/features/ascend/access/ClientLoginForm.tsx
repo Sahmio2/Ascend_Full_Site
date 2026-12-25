@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AccessShell from "./AccessShell";
+import { errorText, requestError } from "./requestError";
 
 export default function ClientLoginForm() {
   const router = useRouter();
@@ -33,7 +34,7 @@ export default function ClientLoginForm() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "Failed to send code.");
+        throw requestError(data, "We couldn’t send your code. Please try again.");
       }
 
       // Store email temporarily in sessionStorage for verify page
@@ -42,8 +43,8 @@ export default function ClientLoginForm() {
         sessionStorage.setItem("ascend_dev_otp", data.devCode);
       }
       router.push(`/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`);
-    } catch (err: any) {
-      setError(err.message || "Something went wrong. Please try again.");
+    } catch (err) {
+      setError(errorText(err));
     } finally {
       setLoading(false);
     }
@@ -53,7 +54,7 @@ export default function ClientLoginForm() {
     <AccessShell
       title="Welcome back."
       description="Sign in to continue exactly where you left off in your ASCEND account."
-      crumb="ACCOUNT ACCESS"
+      hideSteps
     >
       <form className="access-panel" onSubmit={handleSubmit}>
         {error && (

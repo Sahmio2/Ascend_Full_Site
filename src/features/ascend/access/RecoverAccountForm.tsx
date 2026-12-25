@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AccessShell from "./AccessShell";
+import { errorText, requestError } from "./requestError";
 
 export default function RecoverAccountForm() {
   const router = useRouter();
@@ -33,13 +34,13 @@ export default function RecoverAccountForm() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "Recovery request failed.");
+        throw requestError(data, "We couldn’t send your code. Please try again.");
       }
 
       sessionStorage.setItem("ascend_login_email", email.trim().toLowerCase());
       router.push(`/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}&context=recovery`);
-    } catch (err: any) {
-      setError(err.message || "Failed to process recovery request.");
+    } catch (err) {
+      setError(errorText(err));
     } finally {
       setLoading(false);
     }
@@ -49,7 +50,7 @@ export default function RecoverAccountForm() {
     <AccessShell
       title="Get back to your account."
       description="Enter the email associated with ASCEND. We’ll help you regain access without creating a second account."
-      crumb="ACCOUNT RECOVERY"
+      hideSteps
     >
       <form className="access-panel" onSubmit={handleSubmit}>
         {error && (

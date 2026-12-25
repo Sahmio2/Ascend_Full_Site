@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import AccessShell from "./AccessShell";
+import { errorText, requestError } from "./requestError";
 
 export default function VerifyEmailForm() {
   const router = useRouter();
@@ -75,7 +76,7 @@ export default function VerifyEmailForm() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "Verification failed. Check the code.");
+        throw requestError(data, "We couldn’t check that code. Please try again.");
       }
 
       sessionStorage.removeItem("ascend_registration_token");
@@ -83,8 +84,8 @@ export default function VerifyEmailForm() {
       setSuccess("Verification successful. Redirecting...");
       const destination = context === "signup" ? "/account" : data.nextPath || "/account";
       setTimeout(() => router.push(destination), 400);
-    } catch (err: any) {
-      setError(err.message || "Invalid or expired verification code.");
+    } catch (err) {
+      setError(errorText(err));
     } finally {
       setLoading(false);
     }
@@ -108,7 +109,7 @@ export default function VerifyEmailForm() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "Failed to resend code.");
+        throw requestError(data, "We couldn’t send a new code. Please try again.");
       }
 
       if (data.devCode) {
@@ -118,8 +119,8 @@ export default function VerifyEmailForm() {
 
       setSuccess("A fresh 6-digit verification code has been dispatched.");
       setCooldown(60);
-    } catch (err: any) {
-      setError(err.message || "Could not resend code. Please wait before retrying.");
+    } catch (err) {
+      setError(errorText(err));
     } finally {
       setLoading(false);
     }
@@ -129,7 +130,7 @@ export default function VerifyEmailForm() {
     <AccessShell
       title="Check your inbox."
       description={`We sent a six-digit code to ${email ? email : "your email"}. Enter it below to continue.`}
-      crumb="EMAIL VERIFICATION"
+      hideSteps
     >
       <form className="access-panel" onSubmit={handleVerify}>
         {error && (

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AccessShell from "./AccessShell";
+import { errorText, requestError } from "./requestError";
 
 interface StepChoice {
   id: string;
@@ -246,7 +247,7 @@ export default function RegisterForm() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || data.message || "Failed to complete registration.");
+        throw requestError(data, "We couldn’t complete your registration. Please try again.");
       }
 
       const emailVal = (answers.email || currentAnswer).trim().toLowerCase();
@@ -259,8 +260,8 @@ export default function RegisterForm() {
       }
 
       router.push(`/verify-email?email=${encodeURIComponent(emailVal)}&context=signup`);
-    } catch (err: any) {
-      setError(err.message || "Something went wrong. Please try again.");
+    } catch (err) {
+      setError(errorText(err));
     } finally {
       setLoading(false);
     }
