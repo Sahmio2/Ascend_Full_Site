@@ -217,6 +217,9 @@ export default function RegisterForm() {
 
       const emailVal = (answers.email || currentAnswer).trim().toLowerCase();
       sessionStorage.setItem("ascend_login_email", emailVal);
+      if (data.registrationToken) {
+        sessionStorage.setItem("ascend_registration_token", data.registrationToken);
+      }
       if (data.devCode) {
         sessionStorage.setItem("ascend_dev_otp", data.devCode);
       }

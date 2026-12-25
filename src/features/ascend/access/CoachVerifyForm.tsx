@@ -39,7 +39,7 @@ export default function CoachVerifyForm() {
       return;
     }
     if (code.trim().length !== 6) {
-      setError("Please enter your 6-digit coach MFA code.");
+      setError("Please enter your 6-digit code.");
       return;
     }
 
@@ -58,13 +58,17 @@ export default function CoachVerifyForm() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "MFA verification failed.");
+        throw new Error(
+          data.error?.startsWith("INVALID_CODE") ? "That code is not right. Check the latest email and try again."
+            : data.error === "MAX_ATTEMPTS_EXCEEDED" ? "Too many wrong codes. Go back and sign in again."
+            : "That code has expired. Go back and sign in again."
+        );
       }
 
-      setSuccess("Coach identity verified. Loading Coach Studio...");
-      setTimeout(() => router.push("/coach-portal"), 400);
+      setSuccess("You’re signed in. Opening your clients…");
+      setTimeout(() => router.push("/coach"), 400);
     } catch (err: any) {
-      setError(err.message || "Invalid or expired coach MFA code.");
+      setError(err.message || "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -88,10 +92,12 @@ export default function CoachVerifyForm() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "Failed to resend code.");
+        throw new Error(
+          data.message || (res.status === 429 ? "Wait a minute before asking for another code." : "The code could not be sent. Try again shortly.")
+        );
       }
 
-      setSuccess("A new MFA code has been dispatched to your coach device.");
+      setSuccess("A new code is on its way to your email.");
       setCooldown(60);
     } catch (err: any) {
       setError(err.message || "Failed to resend code.");
@@ -103,9 +109,9 @@ export default function CoachVerifyForm() {
   return (
     <AccessShell
       title="Verify it’s you."
-      description="Enter your coach verification code to finish signing in."
+      description="Enter the six-digit code we emailed you to finish signing in."
       crumb="COACH VERIFICATION"
-      artVariant="coach"
+      hideSteps
     >
       <form className="access-panel" onSubmit={handleVerify}>
         {error && (
@@ -120,8 +126,8 @@ export default function CoachVerifyForm() {
         )}
 
         <div className="access-top-mini">
-          <strong>Coach 6-digit code</strong>
-          <span>MFA required</span>
+          <strong>6-digit code</strong>
+          <span>Single-use code</span>
         </div>
 
         <div className="access-field">
@@ -142,7 +148,7 @@ export default function CoachVerifyForm() {
         </div>
 
         <button type="submit" className="access-btn-main" disabled={loading || code.length !== 6}>
-          {loading ? "Verifying MFA..." : "Verify and open Coach Studio →"}
+          {loading ? "Verifying..." : "Verify and open my clients →"}
         </button>
 
         <div className="access-button-row" style={{ marginTop: "14px" }}>
@@ -152,7 +158,7 @@ export default function CoachVerifyForm() {
             onClick={handleResend}
             disabled={loading || cooldown > 0}
           >
-            {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend MFA code"}
+            {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend code"}
           </button>
           <Link href="/coach/login" className="access-btn-secondary">
             Back to login
@@ -160,7 +166,7 @@ export default function CoachVerifyForm() {
         </div>
 
         <p className="access-fine-print" style={{ marginTop: "20px" }}>
-          Coach sessions require both password credentials and MFA verification. Access is logged.
+          Codes expire in 10 minutes and work once. Do not share yours.
         </p>
       </form>
     </AccessShell>

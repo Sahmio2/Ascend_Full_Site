@@ -2,10 +2,6 @@ import type { Metadata, Viewport } from "next";
 import "@/globals.css";
 import "../../design/ascend-color-tokens.css";
 import "@/styles/ascend-fonts.css";
-import "@/styles/ascend-latest-build.css";
-import "@/styles/get-divine-mobile-type.css";
-import "@/styles/get-divine-patch-02.css";
-import DevScreenNavigator from "@/components/DevScreenNavigator";
 
 export const metadata: Metadata = {
   title: "ASCEND — Personalised Online Physique Coaching",
@@ -39,7 +35,6 @@ export default function RootLayout({
       </head>
       <body>
         {children}
-        <DevScreenNavigator />
       </body>
     </html>
   );

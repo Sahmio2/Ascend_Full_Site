@@ -40,7 +40,7 @@ export const POST = handler(async (request: Request) => {
   const response = json({
     ok: true,
     role: 'COACH',
-    nextPath: '/coach-portal',
+    nextPath: '/coach',
     message: 'Coach MFA authenticated.',
   });
 

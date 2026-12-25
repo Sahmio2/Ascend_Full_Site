@@ -2,7 +2,7 @@ import CoachLoginForm from "@/features/ascend/access/CoachLoginForm";
 
 export const metadata = {
   title: "ASCEND · Coach Access",
-  description: "Restricted sign-in for Sahmi's coaching workspace.",
+  description: "Restricted sign-in for Sahmi's client reviews.",
 };
 
 export default function CoachLoginPage() {

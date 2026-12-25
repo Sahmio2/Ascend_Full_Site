@@ -34,13 +34,18 @@ export default function CoachLoginForm() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "Invalid coach credentials.");
+        throw new Error(
+          data.error === "INVALID_COACH_CREDENTIALS" ? "That email or password is not right."
+            : data.error === "TOO_MANY_REQUESTS" || data.error?.startsWith("RESEND_COOLDOWN_ACTIVE") ? "Too many attempts. Wait a minute, then try again."
+            : data.error?.startsWith("EMAIL_") ? "The code could not be emailed. Try again shortly."
+            : "Sign-in failed. Please try again."
+        );
       }
 
       sessionStorage.setItem("ascend_coach_email", email.trim().toLowerCase());
       router.push(`/coach/verify?email=${encodeURIComponent(email.trim().toLowerCase())}&context=coach`);
     } catch (err: any) {
-      setError(err.message || "Authentication failed. Privately provisioned accounts only.");
+      setError(err.message || "Authentication failed. Check your details and try again.");
     } finally {
       setLoading(false);
     }
@@ -51,7 +56,7 @@ export default function CoachLoginForm() {
       title="Coach access."
       description="This is the restricted sign-in for Sahmi’s private coaching workspace."
       crumb="RESTRICTED ACCESS"
-      artVariant="coach"
+      hideSteps
     >
       <form className="access-panel" onSubmit={handleSubmit}>
         {error && (
@@ -97,8 +102,7 @@ export default function CoachLoginForm() {
         </button>
 
         <p className="access-fine-print" style={{ marginTop: "17px" }}>
-          Coach accounts are provisioned privately. Multi-factor authentication is required. Public
-          signup does not grant coach access.
+          After your password, we email you a six-digit code. Signing up as a client does not give coach access.
         </p>
 
         <div className="access-mini-foot">

@@ -57,6 +57,11 @@ export type Session = Prisma.SessionModel
  */
 export type AuthChallenge = Prisma.AuthChallengeModel
 /**
+ * Model PendingRegistration
+ * 
+ */
+export type PendingRegistration = Prisma.PendingRegistrationModel
+/**
  * Model Observation
  * 
  */
@@ -127,6 +132,11 @@ export type WaitlistEntry = Prisma.WaitlistEntryModel
  */
 export type RegistrantScreening = Prisma.RegistrantScreeningModel
 /**
+ * Model HoldReview
+ * 
+ */
+export type HoldReview = Prisma.HoldReviewModel
+/**
  * Model ClientAssessment
  * 
  */
@@ -141,6 +151,11 @@ export type AssessmentStageData = Prisma.AssessmentStageDataModel
  * 
  */
 export type DailyMealLog = Prisma.DailyMealLogModel
+/**
+ * Model ExtraFood
+ * Food a client ate that was not on the plan. The plan itself never changes.
+ */
+export type ExtraFood = Prisma.ExtraFoodModel
 /**
  * Model MealAuditLog
  * 
@@ -166,6 +181,11 @@ export type ClientWorkoutSession = Prisma.ClientWorkoutSessionModel
  * 
  */
 export type ClientWorkoutSetLog = Prisma.ClientWorkoutSetLogModel
+/**
+ * Model WorkoutReport
+ * A client's note or pain report about one exercise. A pain report keeps that exercise on hold until reviewed.
+ */
+export type WorkoutReport = Prisma.WorkoutReportModel
 /**
  * Model ProgrammeDraft
  * 

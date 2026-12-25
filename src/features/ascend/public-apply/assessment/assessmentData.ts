@@ -1,124 +1,214 @@
-export interface Stage {
-  name: string;
-  short: string;
-  desc: string;
-  code: string;
-}
+// Adaptive intake v2.1: five sections, with health details asked only when they apply.
+// These are pure rules shared by the page and the API. They never clear a client medically.
+export type Answers = Record<string, unknown>;
 
-export interface QuestionCondition {
-  id?: string;
-  is?: unknown;
-  in?: unknown[];
-  flag?: string;
-  profile?: string;
+/** Selections and written words, kept apart so the exact original text survives. */
+export interface MixedAnswer {
+  selected?: string[];
+  text?: string;
 }
 
 export interface Question {
   id: string;
-  stage: number;
+  section: number;
   prompt: string;
-  type: string;
-  required?: boolean;
   help?: string;
   placeholder?: string;
-  options?: string[];
-  items?: string[];
-  min?: number;
-  max?: number;
-  when?: QuestionCondition;
-  detailWhen?: string[];
-  detailLabel?: string;
-  urgent?: boolean;
-  maxSelect?: number;
-  labels?: string[];
-  groups?: Array<{ name: string; options: string[] }>;
+  options?: readonly string[];
+  /** How many options can be chosen. Without it, one option is chosen. */
+  multi?: number;
+  /** Written words are accepted instead of, or as well as, the options. */
+  freeText?: boolean;
+  /** Every option is a statement that must be ticked. */
+  confirm?: boolean;
+  /** A one-line written answer. */
+  short?: boolean;
+  optional?: boolean;
+  when?: (answers: Answers) => boolean;
 }
 
-export const stages: Stage[] = [
-  { name: 'The First Truth', short: 'Your details', desc: 'Confirm your saved registration details and the essential privacy and coaching terms.', code: 'FT' },
-  { name: 'The Body Speaks', short: 'Health & safety', desc: 'Tell us about pain, injuries and health concerns so Sahmi can work within what is safe.', code: 'BS' },
-  { name: 'The Form You Seek', short: 'Your goal', desc: 'Describe the physique you want and your starting point.', code: 'FS' },
-  { name: 'The Training You Carry', short: 'Training history', desc: 'What have you tried, and what usually makes consistency difficult?', code: 'TC' },
-  { name: 'The Ground Beneath You', short: 'Your training setup', desc: 'Give us the time and equipment you can realistically use.', code: 'GB' },
-  { name: 'The Movements That Fit', short: 'Movement choices', desc: 'Tell us which exercises you enjoy or would rather avoid.', code: 'MF' },
-  { name: 'The Table You Return To', short: 'Your food reality', desc: 'Build around the Nigerian meals, food budget and kitchen you actually have.', code: 'TR' },
-  { name: 'The Rhythm of Your Life', short: 'Lifestyle & recovery', desc: 'Help Sahmi balance training demands with the rest of your life.', code: 'RL' },
-  { name: 'The Pact of Progress', short: 'Final details', desc: 'Share any final context, then confirm the information is accurate.', code: 'PP' }
-];
+export const MAX_TEXT = 4000;
 
-const q = (id: string, stage: number, prompt: string, type: string, opts: Partial<Question> = {}): Question => ({
-  id,
-  stage,
-  prompt,
-  type,
-  ...opts,
-});
+export const sections = [
+  { code: 'V2-BODY', name: 'Body & Goals', short: 'Your starting point' },
+  { code: 'V2-HEALTH', name: 'Health & Safety', short: 'Pain and health concerns' },
+  { code: 'V2-TRAINING', name: 'Training', short: 'Experience, setup and schedule' },
+  { code: 'V2-NUTRITION', name: 'Nutrition', short: 'Meals, budget and kitchen' },
+  { code: 'V2-LIFESTYLE', name: 'Lifestyle & Recovery', short: 'Sleep, activity and obstacles' },
+] as const;
+
+const yesNoUnsure = ['No', 'Yes', 'Unsure'] as const;
+const healthCategories = [
+  'Pain or injury',
+  'Medical condition or restriction',
+  'Recent surgery or hospitalisation',
+  'Medication or treatment',
+  'Food allergy or intolerance',
+  'Pregnancy, postpartum or breastfeeding',
+  'Eating or body-tracking concerns',
+  'Other / unsure',
+];
+/** Choosing one of these clears the other choices. */
+const exclusiveOptions = ['Variable schedule', 'None', 'No exclusions'];
+
+const selectedIn = (value: unknown): string[] => {
+  if (Array.isArray(value)) return value;
+  const selected = (value as MixedAnswer | null | undefined)?.selected;
+  return Array.isArray(selected) ? selected : [];
+};
+const is = (id: string, values: string[]) => (answers: Answers) => values.includes(String(answers[id]));
+const health = (category: string) => (answers: Answers) =>
+  is('HS01', ['Yes', 'Unsure'])(answers) && selectedIn(answers['HS01-categories']).includes(category);
+const flagged = (value: unknown) => ['Yes', 'Unsure', 'Prefer private discussion'].includes(String(value));
+
+const q = (id: string, section: number, prompt: string, extra: Partial<Question> = {}): Question => ({ id, section, prompt, ...extra });
 
 export const questions: Question[] = [
-  q('FT-01', 0, 'Here’s what you told us. Does this look right?', 'imported', { required: true, help: 'Your original registration answers are shown below. Edit only a detail that has changed; you will not register again.' }),
-  q('FT-02', 0, 'What is your exact age?', 'number', { required: true, min: 16, max: 100, placeholder: 'e.g. 24', help: 'We only need your age, not a date of birth.' }),
-  q('FT-05', 0, 'Before continuing, confirm each statement.', 'checks', { required: true, items: ['I have read the ASCEND privacy notice.', 'I understand that ASCEND coaching does not provide medical care or emergency support.'], help: 'The final accuracy confirmation is at the end. Real consent requires a published notice and a secure versioned record; this is only a design demonstration.' }),
-  
-  q('BS-02', 1, 'Do you currently have pain, an injury or a movement that becomes painful during or after training?', 'choice', { required: true, options: ['No', 'Yes', 'Unsure'] }),
-  q('BS-02A', 1, 'Where is it?', 'multi', { required: true, when: { id: 'BS-02', in: ['Yes', 'Unsure'] }, options: ['Neck', 'Shoulder', 'Elbow', 'Wrist', 'Upper back', 'Lower back', 'Hip', 'Groin', 'Knee', 'Ankle', 'Foot', 'Other'] }),
-  q('BS-02B', 1, 'When did it begin, and what was happening at the time?', 'textarea', { required: true, when: { id: 'BS-02', in: ['Yes', 'Unsure'] }, placeholder: 'Only what you feel comfortable sharing.' }),
-  q('BS-02C', 1, 'How strong is it at its worst?', 'rating', { required: true, min: 0, max: 10, when: { id: 'BS-02', in: ['Yes', 'Unsure'] }, help: '0 means no pain; 10 means the strongest imaginable pain.' }),
-  q('BS-02D', 1, 'Which movements or activities bring it on?', 'textarea', { required: true, when: { id: 'BS-02', in: ['Yes', 'Unsure'] } }),
-  q('BS-02E', 1, 'How does it feel later that day or the next morning?', 'choice', { required: true, when: { id: 'BS-02', in: ['Yes', 'Unsure'] }, options: ['Better', 'Same', 'Worse', 'Variable'] }),
-  q('BS-02F', 1, 'Has a doctor, physiotherapist or other qualified professional assessed it?', 'choice', { required: true, when: { id: 'BS-02', in: ['Yes', 'Unsure'] }, options: ['No', 'Yes', 'Appointment planned'], detailWhen: ['Yes'], detailLabel: 'What relevant advice or restrictions were given? (optional)' }),
-  q('BS-03', 1, 'With the pain or injury you reported, have you noticed giving way, locking, major swelling, loss of feeling, unexplained weakness or other concerning changes?', 'choice', { required: true, when: { id: 'BS-02', in: ['Yes', 'Unsure'] }, options: ['No', 'Yes', 'Unsure'], urgent: true, help: 'If these symptoms are present, stop exercise and seek appropriate qualified advice. If urgent, seek emergency services rather than waiting for a coach.' }),
-  q('BS-04', 1, 'Is there a medication, treatment or health-related restriction affecting your food choices or recovery?', 'choice', { required: true, options: ['No', 'Yes', 'Unsure', 'Prefer private discussion'], detailWhen: ['Yes', 'Unsure', 'Prefer private discussion'], detailLabel: 'Only the additional coaching-relevant restriction, if you wish (optional)' }),
-  q('BS-05', 1, 'Have you recently had surgery or been hospitalised in a way that might affect your exercise or recovery?', 'choice', { required: true, options: ['No', 'Yes', 'Unsure'], detailWhen: ['Yes', 'Unsure'], detailLabel: 'Approximate date, relevant exercise restrictions, or professional advice given (optional)' }),
-  q('BS-07', 1, 'Would food tracking, calorie targets or body measurements be unsafe or harmful for you because of a current or past eating disorder or difficult relationship with food?', 'choice', { required: true, options: ['No', 'Yes', 'Unsure', 'Prefer private discussion'], urgent: true, help: 'If tracking foods or measurements is unsafe for you, ASCEND will not prescribe gram tracking or calorie targets. Sahmi can guide you using habit-based portions or advise if specialised clinical support is appropriate first.' }),
+  q('BG01', 0, 'What is your current height?', { short: true, placeholder: 'e.g. 178 cm or 5 ft 10 in', help: 'Use cm or feet and inches. Write “unknown” if you are not sure.' }),
+  q('BG02', 0, 'What is your current weight?', { short: true, placeholder: 'e.g. 78 kg or 172 lb', help: 'Use kg or lb. Write “unknown” or “private discussion” if you prefer.' }),
+  q('CF01', 0, 'Before you continue, confirm each statement.', {
+    confirm: true,
+    options: ['I have read the ASCEND privacy notice.', 'I understand that ASCEND coaching does not provide medical care or emergency support.'],
+  }),
+  q('BG04', 0, 'Which areas would you most like to develop?', {
+    multi: 3,
+    options: ['Overall physique', 'Chest', 'Back', 'Shoulders', 'Arms', 'Core', 'Glutes', 'Thighs', 'Calves', 'Strength', 'Not sure'],
+  }),
 
-  q('FS-02', 2, 'Which two areas matter most to you right now?', 'multi', { required: true, maxSelect: 2, options: ['Chest & shoulders', 'Arms', 'Back & posture', 'Abs & waist', 'Glutes & legs', 'Overall muscular balance'] }),
-  q('FS-03', 2, 'What would meaningful progress look like to you over the next three to six months?', 'textarea', { required: true, placeholder: 'Describe how your body looks or feels, clothing fit, confidence, strength...' }),
-  q('FS-04', 2, 'What is your current height?', 'measurement', { required: true, help: 'Height helps estimate baseline calorie targets. Choose cm or feet/inches.' }),
-  q('FS-05', 2, 'What is your current bodyweight?', 'measurement', { required: true, help: 'Morning weight before food or water is best. An estimate is fine if you do not have a scale.' }),
-  q('FS-06', 2, 'Over the last four weeks, has your bodyweight mostly changed?', 'choice', { required: true, options: ['Staying about the same', 'Going down', 'Going up', 'Not sure / not tracking'] }),
-  q('FS-07', 2, 'For your starting calorie estimate, which formula should we use? This only affects the maths, not how we coach you.', 'choice', { required: true, options: ['Male baseline', 'Female baseline', 'Skip calorie estimation for now'] }),
-  q('BS-06', 2, 'Are you currently pregnant, postpartum or breastfeeding?', 'choice', { required: true, when: { id: 'FS-07', in: ['Female baseline'] }, options: ['No', 'Pregnant', 'Postpartum (under 12 months)', 'Breastfeeding'], urgent: true, help: 'Pregnancy and early postpartum recovery require qualified obstetric clearance before high-intensity gym training.' }),
-  q('FS-10', 2, 'Is there a date or event Sahmi should know about?', 'choice', { required: true, options: ['No specific date', 'Wedding / celebration', 'Travel / holiday', 'Work milestone', 'Other'], detailWhen: ['Wedding / celebration', 'Travel / holiday', 'Work milestone', 'Other'], detailLabel: 'Approximate date or details (optional)' }),
+  q('HS01', 1, 'Is there anything health-related we should consider when building your programme?', {
+    help: 'This includes pain, injury, surgery, medical restrictions, medication, allergies, pregnancy, postpartum, breastfeeding, and harmful eating or body tracking.',
+    options: ['No, none apply', 'Yes', 'Unsure', 'Prefer private discussion'],
+  }),
+  q('HS01-categories', 1, 'Which of these should we consider?', { options: healthCategories, multi: 8, when: is('HS01', ['Yes', 'Unsure']) }),
+  q('HS01-A-location', 1, 'Where is the pain or injury? When did it start?', { when: health('Pain or injury') }),
+  q('HS01-A-severity', 1, 'How severe is it (0–10), what triggers it, and how does it feel the next day?', { when: health('Pain or injury') }),
+  q('HS01-A-red', 1, 'Have you noticed locking, giving way, major swelling, loss of feeling, unexplained weakness or inability to bear weight?', { options: yesNoUnsure, when: health('Pain or injury') }),
+  q('HS01-A-advice', 1, 'What professional advice or restrictions apply?', { help: 'Write “none” if you have not been given any.', when: health('Pain or injury') }),
+  q('HS01-surgery', 1, 'When was your surgery or hospitalisation, and what guidance or restrictions apply?', { when: health('Recent surgery or hospitalisation') }),
+  q('HS01-B-advice', 1, 'What relevant exercise restrictions or professional guidance apply?', { when: health('Medical condition or restriction') }),
+  q('HS01-C-advice', 1, 'What coaching-relevant restrictions or guidance apply to your medication or treatment?', { optional: true, when: health('Medication or treatment') }),
+  q('HS01-D-foods', 1, 'Which foods must we exclude?', { when: health('Food allergy or intolerance') }),
+  q('HS01-other', 1, 'Share only relevant details, or request private discussion.', { optional: true, when: health('Other / unsure') }),
 
-  q('TC-01', 3, 'How long have you followed a structured training programme consistently?', 'choice', { required: true, options: ['Never followed one consistently', 'Less than 6 months', '6 to 24 months', 'More than 2 years'] }),
-  q('TC-03', 3, 'Are you following a routine now?', 'choice', { required: true, options: ['Not training right now', 'Training inconsistently', 'Training regularly without a written plan', 'Following a written plan currently'] }),
-  q('TC-04', 3, 'How confident do you feel training in the gym?', 'rating', { required: true, min: 1, max: 5, labels: ['New & intimidated', 'Somewhat hesitant', 'Comfortable with basics', 'Confident with most movements', 'Completely at home in any gym'] }),
-  q('TC-05', 3, 'What most often interrupts your consistency?', 'multi', { required: true, options: ['Busy work or study hours', 'Low energy or poor sleep', 'Uncertainty about what exercises to do', 'Joint pain or injury recurrence', 'Family or social commitments', 'Loss of motivation when progress feels slow', 'Travel or routine disruption'] }),
+  q('TR01', 2, 'How long have you been training consistently?', { options: ['Never', 'Under 3 months', '3–12 months', '1–2 years', 'Over 2 years', 'Returning after a break'] }),
+  q('TR01-break', 2, 'How long was your break, why did you stop, and are there restrictions?', { when: is('TR01', ['Returning after a break']) }),
+  q('TR01-routine', 2, 'Describe your current routine, weekly workload and recent progression.', { when: is('TR01', ['3–12 months', '1–2 years', 'Over 2 years']) }),
+  q('TR02', 2, 'Where will you train?', { options: ['Gym', 'Home with equipment', 'Both', 'Home without equipment', 'No reliable location'] }),
+  q('TR02-equipment', 2, 'What equipment can you reliably use?', {
+    help: 'Select, describe, or both.',
+    options: ['Dumbbells', 'Barbells', 'Cable machines', 'Smith machine', 'Leg press', 'Squat rack', 'Benches', 'Resistance bands', 'Pull-up bar', 'Gym machines', 'Cardio equipment', 'Bodyweight only'],
+    multi: 12,
+    freeText: true,
+    when: is('TR02', ['Gym', 'Home with equipment', 'Both']),
+  }),
+  q('TR03', 2, 'Which days can you realistically train?', {
+    options: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Variable schedule'],
+    multi: 7,
+    freeText: true,
+  }),
+  q('TR03-fallback', 2, 'How many sessions can you reliably complete, and what fallback days work?', { when: answers => selectedIn(answers.TR03).includes('Variable schedule') }),
+  q('TR04', 2, 'How much time can you reliably spend on each session?', { options: ['Under 30 minutes', '30–45 minutes', '45–60 minutes', '60–90 minutes', 'Over 90 minutes'] }),
+  q('TR05', 2, 'Any exercises you enjoy, dislike or struggle with?', {
+    help: 'Say in your own words which ones you enjoy and which you would rather avoid.',
+    options: ['None', 'Squat', 'Bench press', 'Deadlift', 'Row', 'Pull-up', 'Leg press', 'Shoulder press', 'Not sure'],
+    multi: 9,
+    freeText: true,
+  }),
 
-  q('GB-01', 4, 'Which days can you realistically train most weeks?', 'multi', { required: true, options: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], help: 'Choose realistic days, not your ideal timetable.' }),
-  q('GB-02', 4, 'What is the longest session you can reliably complete?', 'choice', { required: true, options: ['30 minutes', '45 minutes', '60 minutes', '75 minutes', '90 minutes'] }),
-  q('GB-04', 4, 'How predictable is your weekly schedule?', 'choice', { required: true, options: ['Mostly fixed', 'Changes sometimes', 'Changes every week'] }),
-  q('GB-06', 4, 'Which equipment can you reliably use, and what is usually missing, crowded or limited?', 'equipment', { required: true, options: ['Dumbbells', 'Barbells', 'Bench', 'Rack', 'Cable machine', 'Selectorised machines', 'Resistance bands', 'Pull-up bar', 'Cardio machines', 'Bodyweight space', 'Other'], help: 'Select available equipment. Add any limitations like busy times or broken stations.' }),
+  q('NU01', 3, 'What does a typical day of eating and drinking look like?', {
+    help: 'Select regular foods, describe your meals, or both.',
+    options: ['Rice', 'Yam', 'Plantain', 'Bread', 'Pasta', 'Oats', 'Swallow', 'Potatoes', 'Eggs', 'Chicken', 'Beef', 'Fish', 'Beans', 'Moi moi', 'Milk', 'Yoghurt', 'Jollof rice', 'Rice and stew', 'Egusi soup', 'Ogbono soup', 'Pepper soup', 'Akara and pap', 'Afang soup', 'Fried rice'],
+    multi: 24,
+    freeText: true,
+  }),
+  q('NU02', 3, 'How would you describe your appetite?', { options: ['Low', 'Moderate', 'High', 'Unpredictable'], optional: true }),
+  q('NU03', 3, 'Which foods do you enjoy or avoid?', {
+    help: 'Tell us in your own words which are dislikes, allergies, or cultural or religious exclusions.',
+    options: ['No exclusions', 'Rice', 'Yam', 'Plantain', 'Eggs', 'Chicken', 'Beef', 'Fish', 'Beans', 'Milk', 'Yoghurt'],
+    multi: 11,
+    freeText: true,
+  }),
+  q('NU04', 3, 'What is your realistic food budget?', { short: true, placeholder: 'e.g. ₦50,000 a month', help: 'Weekly or monthly, in naira. Write “unknown” or “private discussion” if you prefer.' }),
+  q('NU05', 3, 'How do you normally get your meals?', { options: ['Cook myself', 'Family or household', 'Restaurants or vendors', 'Meal preparation service', 'A combination'] }),
+  q('NU05-control', 3, 'Can you control or separate ingredients and portions?', { options: ['Yes', 'Sometimes', 'No', 'Unsure'], when: is('NU05', ['Family or household', 'A combination']) }),
+  q('NU05-access', 3, 'Which cooking and storage tools, and which protein foods, can you reliably access?'),
+  q('NU05-scale', 3, 'How realistic is weighing selected foods?', { options: ['Comfortable regularly', 'Only selected foods', 'Not realistic', 'No scale'] }),
 
-  q('MF-03', 5, 'Are there exercises you love or want to avoid?', 'exercise', { required: true, help: 'You can choose "None" if you have no preferences. Pain-related concerns are considered with Stage 2.' }),
-
-  q('TR-02', 6, 'Show us what a normal day of eating looks like, and which meals you want your plan to keep.', 'meals', { required: true, help: 'No need to weigh portions or know macros here. Think rice, beans, eba, yam, eggs, soup, plantain, snacks and drinks you actually eat.' }),
-  q('TR-04', 6, 'Who usually prepares your food?', 'choice', { required: true, options: ['Me', 'Family or household', 'Partner', 'Vendor or restaurant', 'Mixed'], detailWhen: ['Family or household', 'Mixed'], detailLabel: 'Can the shared recipe usually be measured or separated? (optional)' }),
-  q('TR-05', 6, 'What food budget is realistic for you?', 'budget', { required: true, help: 'Enter a realistic naira amount or range. Weekly or monthly is fine.' }),
-  q('TR-06', 6, 'Do you have any food allergies, intolerances, or religious, cultural or personal food rules?', 'choice', { required: true, options: ['No', 'Yes', 'Unsure'], detailWhen: ['Yes', 'Unsure'], detailLabel: 'Which foods or rules must we respect?' }),
-  q('TR-08', 6, 'Which foods do you dislike or refuse to eat?', 'textarea', { required: true, placeholder: 'Type None if none, or list foods you dislike or refuse to eat.' }),
-  q('TR-09', 6, 'Which kitchen and storage tools can you reliably use?', 'multi', { required: true, options: ['Stove', 'Microwave', 'Oven', 'Fridge', 'Freezer', 'Blender', 'Containers', 'None', 'Other'] }),
-  q('TR-11', 6, 'Which protein foods can you buy and eat regularly?', 'multi', { required: true, options: ['Eggs', 'Fish', 'Chicken', 'Beef', 'Beans', 'Soybeans', 'Milk / yoghurt', 'Groundnuts', 'Egusi / pumpkin seeds', 'Crayfish', 'Turkey', 'Tofu', 'Other'], help: 'Select what you can reliably access and afford in Nigeria.' }),
-  q('TR-12', 6, 'How would you describe your appetite?', 'choice', { required: true, options: ['Low', 'Manageable', 'High', 'Changes often'], detailWhen: ['Low', 'Changes often'], detailLabel: 'What usually makes eating difficult? (optional)' }),
-  q('TR-13', 6, 'If your plan requires it, how realistic is weighing selected foods?', 'choice', { required: true, options: ['Comfortable regularly', 'Only selected foods', 'Not realistic', 'I do not have a scale'], help: 'Your answer helps Sahmi choose a realistic approach. Your prescribed meals and swaps will still be written in grams.' }),
-
-  q('RL-01', 7, 'How many hours do you sleep, and how well?', 'sleep', { required: true }),
-  q('RL-04', 7, 'How physically and mentally demanding is your typical day (work, study, caregiving)?', 'workload', { required: true }),
-  q('RL-06', 7, 'How are your energy and recovery most weeks?', 'recovery', { required: true }),
-  q('RL-07', 7, 'Do you currently do cardio or another sport?', 'choice', { required: true, options: ['No', 'Yes'], detailWhen: ['Yes'], detailLabel: 'What activity, how many days and for how long? (optional details)' }),
-  q('RL-08', 7, 'Do menstrual-cycle symptoms meaningfully affect your training energy, pain or recovery?', 'choice', { required: false, when: { id: 'FS-07', in: ['Female baseline'] }, options: ['No', 'Sometimes', 'Often', 'Prefer private discussion'], help: 'Optional; helps Sahmi adjust volume during tough weeks.' }),
-
-  q('FT-04', 8, 'Would you like to add an emergency contact?', 'emergency', { required: false, help: 'Optional for adults. For anyone 16–17, verified guardian information is managed separately before access.' }),
-  q('PP-03', 8, 'Is there a boundary, non-negotiable or anything else Sahmi should know before reviewing your assessment?', 'textarea', { required: false, placeholder: 'Optional. Share any personal boundary, travel dates, or questions for Sahmi.' }),
-  q('PP-04', 8, 'I confirm that these answers are complete and accurate to the best of my knowledge, and that I will report material changes.', 'checks', { required: true, items: ['I confirm the information is accurate to the best of my knowledge.'] })
+  q('LR01', 4, 'How much sleep do you typically get, and how well do you sleep?'),
+  q('LR02', 4, 'How physically active and demanding is your typical day?', { help: 'Include both activity and stress.' }),
+  q('LR03', 4, 'Do you participate in other sports or physical activities?', { options: ['No', 'Yes'] }),
+  q('LR03-detail', 4, 'Which activity, how many days per week and for how long?', { when: is('LR03', ['Yes']) }),
+  q('LR04', 4, 'What is your biggest obstacle to consistency?', {
+    options: ['Time', 'Motivation', 'Lack of direction', 'Gym confidence', 'Food budget', 'Fatigue', 'Pain', 'Travel', 'None'],
+    multi: 9,
+    freeText: true,
+  }),
+  q('CF02', 4, 'Before you submit, confirm your answers.', { confirm: true, options: ['I confirm the information is accurate to the best of my knowledge.'] }),
 ];
 
-export function isQuestionVisible(question: Question, answers: Record<string, unknown>): boolean {
-  if (!question.when) return true;
-  const { id, is, in: inList } = question.when;
-  if (!id) return true;
-  const val = answers[id];
-  if (is !== undefined) return val === is;
-  if (inList !== undefined && Array.isArray(inList)) return inList.includes(val);
-  return false;
+/** The questions to ask, one at a time and in this order. */
+export const visibleQuestions = (answers: Answers) => questions.filter(question => !question.when || question.when(answers));
+
+const isText = (value: unknown): value is string => typeof value === 'string' && value.length <= MAX_TEXT;
+
+function validSelection(question: Question, value: unknown): value is string[] {
+  return Array.isArray(value) &&
+    value.length <= (question.multi ?? 1) &&
+    new Set(value).size === value.length &&
+    value.every(item => typeof item === 'string' && question.options?.includes(item)) &&
+    !(value.length > 1 && value.some(item => exclusiveOptions.includes(item)));
 }
+
+export function validAnswer(question: Question, value: unknown): boolean {
+  if (question.confirm) return Array.isArray(value) && question.options!.every(option => value.includes(option)) && value.length === question.options!.length;
+  if (question.freeText) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const { selected = [], text = '' } = value as MixedAnswer;
+    return validSelection(question, selected) && isText(text) && (selected.length > 0 || text.trim().length > 0);
+  }
+  if (question.multi) return validSelection(question, value) && value.length > 0;
+  if (question.options) return typeof value === 'string' && question.options.includes(value);
+  return isText(value) && value.trim().length > 0;
+}
+
+export const missingAnswers = (answers: Answers) =>
+  visibleQuestions(answers).filter(question => !question.optional && !validAnswer(question, answers[question.id])).map(question => question.id);
+
+/** Only valid answers to questions the client can see. A hidden question counts as not asked, never as “No”. */
+export const currentAnswers = (answers: Answers): Answers =>
+  Object.fromEntries(visibleQuestions(answers).filter(question => validAnswer(question, answers[question.id])).map(question => [question.id, answers[question.id]]));
+
+/** Adds or removes one choice, keeping to the limit and to choices that stand alone. */
+export function toggleOption(question: Question, selected: string[], option: string): string[] {
+  if (selected.includes(option)) return selected.filter(item => item !== option);
+  if (exclusiveOptions.includes(option)) return [option];
+  const next = selected.filter(item => !exclusiveOptions.includes(item));
+  return next.length < (question.multi ?? 1) ? [...next, option] : next;
+}
+
+const DISCLOSURE = /\b(pain|injur(?:y|ed|ies)|allerg(?:y|ies|ic)|pregnan\w*|surgery|faint\w*|chest pain|breastfeeding|postpartum|eating disorder)\b/i;
+
+/** Reasons Sahmi must review before coaching. Written answers are read too, so a “No” cannot hide a later disclosure. */
+export function safetyFlags(answers: Answers): string[] {
+  const current = currentAnswers(answers);
+  const flags: string[] = [];
+  if (flagged(current.HS01)) flags.push('HEALTH_REVIEW');
+  flags.push(...selectedIn(current['HS01-categories']).map(category => `HEALTH_CATEGORY:${category}`));
+  if (flagged(current['HS01-A-red'])) flags.push('QUALIFIED_ASSESSMENT_REQUIRED');
+  if (selectedIn(current.LR04).includes('Pain')) flags.push('PAIN_CLARIFICATION');
+  const written = Object.values(current)
+    .map(value => typeof value === 'string' ? value : (value as MixedAnswer).text ?? '')
+    .join(' ');
+  if (DISCLOSURE.test(written)) flags.push('POSSIBLE_SAFETY_DISCLOSURE_REVIEW');
+  return flags;
+}
+
+const FLAG_LABELS: Record<string, string> = {
+  HEALTH_REVIEW: 'Said there is something health-related to consider, or was unsure, or asked to discuss it privately',
+  QUALIFIED_ASSESSMENT_REQUIRED: 'Reported, or was unsure about, a warning sign such as locking, giving way, swelling or loss of feeling',
+  PAIN_CLARIFICATION: 'Named pain as an obstacle to consistency',
+  POSSIBLE_SAFETY_DISCLOSURE_REVIEW: 'Mentioned a possible health concern in a written answer',
+};
+
+/** A stored safety flag in words. Reasons that are already sentences are returned unchanged. */
+export const flagLabel = (flag: string) => FLAG_LABELS[flag] ?? flag.replace(/^HEALTH_CATEGORY:/, 'Health topic: ');

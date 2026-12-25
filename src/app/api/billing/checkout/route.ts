@@ -27,6 +27,9 @@ export const POST = handler(async (request: Request) => {
   });
   if (assessment?.status === 'SAFETY_HELD') throw new ApiError(403, 'SAFETY_HOLD_ACTIVE');
 
+  // Signing in creates an account without answers, so registration has to come before payment.
+  if (!user.screening) throw new ApiError(403, 'REGISTRATION_REQUIRED');
+
   // Check eligibility gates
   if (user.screening) {
     if (user.screening.eligibility === 'UNDER_16' || user.screening.ageRange === 'under_16') {

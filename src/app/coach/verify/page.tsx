@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import CoachVerifyForm from "@/features/ascend/access/CoachVerifyForm";
 
 export const metadata = {
-  title: "ASCEND · Coach MFA Verification",
-  description: "Second factor verification for coach studio access.",
+  title: "ASCEND · Coach Verification",
+  description: "Second factor verification for coach access.",
 };
 
 export default function CoachVerifyPage() {

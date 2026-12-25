@@ -33,8 +33,10 @@ model User {
   payments             Payment[]
   waitlist             WaitlistEntry?
   screening            RegistrantScreening?
+  holdReviews          HoldReview[]
   assessment           ClientAssessment?
   mealLogs             DailyMealLog[]
+  extraFoods           ExtraFood[]
   nutritionTarget      NutritionTarget?
   workoutSessions      ClientWorkoutSession[]
   programmes           ProgrammeDraft[]       @relation("ClientProgrammes")
@@ -69,6 +71,18 @@ model AuthChallenge {
   createdAt     DateTime      @default(now())
 
   @@index([identifier, challengeType, expiresAt])
+}
+
+// Registration answers wait here until the email address is verified. Never treat a row as a client record.
+model PendingRegistration {
+  tokenHash  String   @id @db.Char(64)
+  identifier String   @db.VarChar(191)
+  answers    Json
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  @@index([identifier])
+  @@index([expiresAt])
 }
 
 model Observation {
@@ -324,6 +338,35 @@ model RegistrantScreening {
   updatedAt        DateTime          @updatedAt
 }
 
+enum HoldSource {
+  REGISTRATION
+  ASSESSMENT
+}
+
+enum HoldDecision {
+  KEEP_HOLD
+  RESOLVE
+}
+
+// Append-only record of each decision on a hold. Rows are never edited; a new decision adds a new row.
+model HoldReview {
+  id            String       @id @default(cuid())
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source        HoldSource
+  hold          String       @db.VarChar(32)
+  reasons       Json
+  decision      HoldDecision
+  note          String       @db.Text
+  evidence      String?      @db.Text
+  clientMessage String?      @db.Text
+  reviewerId    String       @db.VarChar(191)
+  reviewerEmail String       @db.VarChar(191)
+  createdAt     DateTime     @default(now())
+
+  @@index([userId, createdAt])
+}
+
 model ClientAssessment {
   id            String                @id @default(cuid())
   userId        String                @unique
@@ -369,6 +412,23 @@ model DailyMealLog {
   @@unique([userId, date, mealType])
   @@index([userId, date])
   @@index([programmeDraftId])
+}
+
+/// Food a client ate that was not on the plan. The plan itself never changes.
+model ExtraFood {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      String    @db.VarChar(10)
+  name      String    @db.VarChar(100)
+  grams     Decimal   @db.Decimal(7, 1)
+  state     String?   @db.VarChar(60)
+  requestId String    @db.Char(36)
+  createdAt DateTime  @default(now())
+  removedAt DateTime?
+
+  @@unique([userId, requestId])
+  @@index([userId, date])
 }
 
 model MealAuditLog {
@@ -420,6 +480,7 @@ model ClientWorkoutSession {
   status           String                @default("IN_PROGRESS") @db.VarChar(32)
   notes            String?               @db.Text
   setLogs          ClientWorkoutSetLog[]
+  reports          WorkoutReport[]
 
   @@index([userId, startedAt])
   @@index([programmeDraftId])
@@ -443,6 +504,31 @@ model ClientWorkoutSetLog {
 
   @@unique([sessionId, slotId, setIndex, isWarmup])
   @@index([sessionId, exerciseId])
+}
+
+enum WorkoutReportKind {
+  NOTE
+  PAIN
+}
+
+/// A client's note or pain report about one exercise. A pain report keeps that exercise on hold until reviewed.
+model WorkoutReport {
+  id            String               @id @default(cuid())
+  sessionId     String
+  session       ClientWorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  kind          WorkoutReportKind
+  slotId        String               @db.VarChar(64)
+  exerciseId    String               @db.VarChar(64)
+  exerciseName  String               @db.VarChar(128)
+  body          String               @db.Text
+  createdAt     DateTime             @default(now())
+  reviewedAt    DateTime?
+  reviewNote    String?              @db.Text
+  reviewerId    String?              @db.VarChar(191)
+  reviewerEmail String?              @db.VarChar(191)
+
+  @@index([sessionId, createdAt])
+  @@index([kind, reviewedAt])
 }
 
 model ProgrammeDraft {

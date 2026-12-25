@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { handler, json, body, assertOrigin } from '@/server/http';
-import { createAuthChallenge } from '@/server/challenges';
+import { db } from '@/server/db';
+import { CHALLENGE_TTL_MS, createAuthChallenge } from '@/server/challenges';
 import { checkLoginRateLimit } from '@/server/rateLimit';
 
 export const runtime = 'nodejs';
@@ -19,10 +20,11 @@ export const POST = handler(async (request: Request) => {
   checkLoginRateLimit(normalizedEmail);
 
   // Issue 6-digit OTP challenge
-  const result = await createAuthChallenge({
-    identifier: normalizedEmail,
-    type: 'CLIENT_EMAIL_OTP',
-  });
+  // Coach accounts get the same reply but no code, because they must use the coach sign-in.
+  const user = await db().user.findUnique({ where: { email: normalizedEmail }, select: { role: true } });
+  const result = user?.role === 'COACH'
+    ? { expiresAt: new Date(Date.now() + CHALLENGE_TTL_MS), devCode: undefined }
+    : await createAuthChallenge({ identifier: normalizedEmail, type: 'CLIENT_EMAIL_OTP' });
 
   return json({
     ok: true,

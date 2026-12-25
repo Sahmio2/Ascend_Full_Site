@@ -1,118 +1,53 @@
-# ASCEND — Coaching Platform & Client Workspace
+# ASCEND
 
-A high-performance coaching platform and client workspace for **ASCEND by Sahmi El**. Built with React 19, TypeScript 5.7, Tailwind CSS 4, and reactive typed state stores, configured as a Single Page Application (SPA) ready for Vercel deployment.
+The website for **ASCEND by Sahmi El**: the home page, sign-up and sign-in, membership payment, the private five-stage assessment, and Sahmi's page for reviewing it. Built with Next.js, React, TypeScript, Prisma and MySQL.
 
----
+## Pages
 
-## Tech Stack & Architecture
+| Path | What it is |
+|---|---|
+| `/` | Home page |
+| `/register` | Sign-up |
+| `/login`, `/verify-email`, `/auth/recover` | Sign-in by emailed code, and account recovery |
+| `/account`, `/account/membership` | Account status, payment and cancellation |
+| `/client/billing/callback` | Where Paystack returns after a payment |
+| `/waitlist` | Shown when coaching places are full |
+| `/assessment` | Five-stage assessment, open once the membership is paid and no hold applies |
+| `/coach/login`, `/coach/verify` | Coach sign-in by password and emailed code. No public page links to it |
+| `/coach`, `/coach/clients/[id]` | Clients, submitted assessments, and decisions on holds |
 
-- **Frontend Runtime**: [React 19](https://react.dev/) (`react` 19.0.0, `react-dom` 19.0.0)
-- **Language**: [TypeScript 5.7](https://www.typescriptlang.org/) with strict type safety
-- **Styling**: [Tailwind CSS 4](https://tailwindcss.com/) (`@tailwindcss/postcss` 4.0.0) + self-hosted variable typography (Cinzel, Cormorant Garamond, DM Sans)
-- **Routing**: [React Router 7](https://reactrouter.com/) client-side SPA routing
-- **Deployment**: [Vercel SPA](https://vercel.com/) via `vercel.json` rewrite configuration
-- **State Management**: Reactive typed stores (`authStore.ts`, `dataStore.ts`, `clientPortalAdapter.ts`) with LocalStorage persistence and clean repository abstractions (`DraftRepository`, `ApplicationRepository`)
-- **Database Schema**: [Prisma ORM](https://www.prisma.io/) with **MySQL** datasource (`prisma/schema.prisma`) modeling core athletes, check-ins, workouts, and programs
+The assessment questions and safety rules are in `src/features/ascend/public-apply/assessment/assessmentData.ts`.
 
----
+## Run it
 
-## Route Overview
+Needs Node.js 22.12 or later and a MySQL or MariaDB database.
 
-| Path | Description | Access Guard |
-|---|---|---|
-| `/` | Editorial landing page & brand narrative | Public |
-| `/apply` | 4-step comprehensive coaching intake assessment | Public (Auto-saving draft) |
-| `/login` | Unified client & demo entrance | Public |
-| `/coach` | Hidden coach command access | Coach passcode / credentials |
-| `/coach-portal/*` | Coach command centre, athlete management & programme reviews | Coach only (`ProtectedRoute`) |
-| `/demo/*` | Sandboxed client workspace demo with preloaded athlete data | Demo session |
-| `/client/*` | Live client workspace: plans, nutrition, workouts, check-ins | Authenticated client |
-
----
-
-## Getting Started
-
-### Prerequisites
-- Node.js `>= 20.0.0`
-- npm `>= 10.0.0`
-
-### Installation
 ```bash
 npm install
-```
-
-### Development
-```bash
-npm run dev
-```
-Starts the Vite development server at `http://localhost:3000`.
-
-### Typecheck & Production Build
-```bash
-# Typecheck TypeScript source
-npm run typecheck
-
-# Build production bundle
-npm run build
-
-# Preview production build locally
-npm run preview
-```
-
----
-
-## Database & Prisma (MySQL)
-
-A complete Prisma schema is provided in `prisma/schema.prisma` configured for MySQL:
-
-- **`Person`**: Athlete and lead records, intake assessments, phase status, coach notes
-- **`CheckIn`**: Weekly recovery, bodyweight, compliance tracking, and coach feedback
-- **`ProgramAssignment`**: Periodized blocks, training instructions, and workout schedules
-- **`WorkoutSession`**: Logged workouts, sets, reps, loads, and athlete notes
-- **`Activity`**: Audit trail of athlete and coach interactions
-- **`PlanDocument`**: Training and nutrition documents
-
-To generate the Prisma client or run migrations against your MySQL database:
-```bash
-# Set your DATABASE_URL in .env
-DATABASE_URL="mysql://USER:PASSWORD@HOST:PORT/DATABASE"
-
-# Generate client
 npx prisma generate
-
-# Push schema to MySQL
-npx prisma db push
+npm run db:setup              # shows the database changes
+npm run db:setup -- --apply   # makes them
+npm run dev                   # http://localhost:3000
 ```
 
----
+Create the coach account, or change its password, with `npm run coach:set -- coach@example.com`. It must be a different email address from any client account.
 
-## Project Structure
+Settings go in `.env`:
 
-```text
-├── public/                 # Static assets and self-hosted WOFF2 fonts
-│   └── fonts/
-├── prisma/
-│   └── schema.prisma       # MySQL schema for core domain entities
-├── src/
-│   ├── components/         # Shared global components (AscendIcon, SpecularButton, ProtectedRoute)
-│   ├── features/
-│   │   └── ascend/         # Core ASCEND feature tree
-│   │       ├── coach/      # Coach command dashboard, review workflows, adapters
-│   │       ├── portal/     # Client workspace (today, plan, nutrition, workout logger, progress)
-│   │       └── public-apply/ # Landing page and 4-step intake assessment
-│   ├── pages/              # Top-level page wrappers and auth routing
-│   │   ├── auth/           # Client and Coach login
-│   │   ├── coach/          # Coach portal entry
-│   │   └── public/         # Home and Apply entry
-│   ├── repositories/       # Abstraction layer for drafts and applications
-│   ├── services/           # Typed reactive state stores (authStore, dataStore)
-│   ├── storage/            # Schema migration and storage key constants
-│   ├── styles/             # Global CSS and typography stylesheets
-│   ├── App.tsx             # Root router configuration
-│   ├── globals.css         # Tailwind 4 and brand root tokens
-│   └── main.tsx            # Application entry point
-├── package.json
-├── tsconfig.json
-├── vercel.json             # Vercel SPA rewrites
-└── vite.config.ts          # Vite configuration
+| Name | Purpose |
+|---|---|
+| `DATABASE_URL` | `mysql://USER:PASSWORD@HOST:PORT/DATABASE` |
+| `APP_ORIGIN` | The site's address, such as `http://localhost:3000` |
+| `DATABASE_TLS` | `true` if the database host supports it |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Sign-in emails. Without them, local development prints the code in the terminal |
+| `PAYSTACK_SECRET_KEY`, `PAYSTACK_PLAN_CODE` | Payments |
+
+## Check it
+
+```bash
+npm run typecheck
+npm test          # needs the database
+npm run build
 ```
+
+The database still has tables for the client portal and the old Coach Studio, such as plans, meals and workouts, which were removed from the code.

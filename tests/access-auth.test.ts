@@ -7,11 +7,12 @@ import { POST as clientVerifyPost } from '../src/app/api/auth/client/verify/rout
 import { POST as recoverPost } from '../src/app/api/auth/recover/route';
 import { POST as coachStartPost } from '../src/app/api/auth/coach/start/route';
 import { POST as coachVerifyPost } from '../src/app/api/auth/coach/verify/route';
+import { hashPassword } from '../src/server/passwords';
 import { GET as snapshotGet } from '../src/app/api/account/snapshot/route';
 import { POST as logoutPost } from '../src/app/api/auth/logout/route';
 import { POST as assessmentPost } from '../src/app/api/assessment/route';
+import { completeAnswers } from './assessment-answers';
 import { resetLoginRateLimit } from '../src/server/rateLimit';
-import { hashPassword } from '../src/server/passwords';
 
 const ORIGIN = 'http://localhost:3000';
 
@@ -227,7 +228,7 @@ test('Access 5: Coach login rejects non-coach users, requires password + MFA bef
   assert.equal(verifyRes.status, 200);
   const verifyData = await verifyRes.json();
   assert.equal(verifyData.role, 'COACH');
-  assert.equal(verifyData.nextPath, '/coach-portal');
+  assert.equal(verifyData.nextPath, '/coach');
   assert.ok(verifyRes.headers.get('Set-Cookie')?.includes('ascend_session='));
 });
 
@@ -278,11 +279,7 @@ test('Access 6: GET /api/account/snapshot returns server-authoritative state and
       Cookie: `ascend_session=${token}`,
     },
     body: JSON.stringify({
-      answers: {
-        'FT-01': { name: 'Access Athlete' },
-        'BS-02': 'No',
-        'BS-03': 'No',
-      },
+      answers: completeAnswers,
       isSubmitted: true,
     }),
   });

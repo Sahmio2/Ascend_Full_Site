@@ -199,8 +199,10 @@ export type UserWhereInput = {
   payments?: Prisma.PaymentListRelationFilter
   waitlist?: Prisma.XOR<Prisma.WaitlistEntryNullableScalarRelationFilter, Prisma.WaitlistEntryWhereInput> | null
   screening?: Prisma.XOR<Prisma.RegistrantScreeningNullableScalarRelationFilter, Prisma.RegistrantScreeningWhereInput> | null
+  holdReviews?: Prisma.HoldReviewListRelationFilter
   assessment?: Prisma.XOR<Prisma.ClientAssessmentNullableScalarRelationFilter, Prisma.ClientAssessmentWhereInput> | null
   mealLogs?: Prisma.DailyMealLogListRelationFilter
+  extraFoods?: Prisma.ExtraFoodListRelationFilter
   nutritionTarget?: Prisma.XOR<Prisma.NutritionTargetNullableScalarRelationFilter, Prisma.NutritionTargetWhereInput> | null
   workoutSessions?: Prisma.ClientWorkoutSessionListRelationFilter
   programmes?: Prisma.ProgrammeDraftListRelationFilter
@@ -224,8 +226,10 @@ export type UserOrderByWithRelationInput = {
   payments?: Prisma.PaymentOrderByRelationAggregateInput
   waitlist?: Prisma.WaitlistEntryOrderByWithRelationInput
   screening?: Prisma.RegistrantScreeningOrderByWithRelationInput
+  holdReviews?: Prisma.HoldReviewOrderByRelationAggregateInput
   assessment?: Prisma.ClientAssessmentOrderByWithRelationInput
   mealLogs?: Prisma.DailyMealLogOrderByRelationAggregateInput
+  extraFoods?: Prisma.ExtraFoodOrderByRelationAggregateInput
   nutritionTarget?: Prisma.NutritionTargetOrderByWithRelationInput
   workoutSessions?: Prisma.ClientWorkoutSessionOrderByRelationAggregateInput
   programmes?: Prisma.ProgrammeDraftOrderByRelationAggregateInput
@@ -253,8 +257,10 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   payments?: Prisma.PaymentListRelationFilter
   waitlist?: Prisma.XOR<Prisma.WaitlistEntryNullableScalarRelationFilter, Prisma.WaitlistEntryWhereInput> | null
   screening?: Prisma.XOR<Prisma.RegistrantScreeningNullableScalarRelationFilter, Prisma.RegistrantScreeningWhereInput> | null
+  holdReviews?: Prisma.HoldReviewListRelationFilter
   assessment?: Prisma.XOR<Prisma.ClientAssessmentNullableScalarRelationFilter, Prisma.ClientAssessmentWhereInput> | null
   mealLogs?: Prisma.DailyMealLogListRelationFilter
+  extraFoods?: Prisma.ExtraFoodListRelationFilter
   nutritionTarget?: Prisma.XOR<Prisma.NutritionTargetNullableScalarRelationFilter, Prisma.NutritionTargetWhereInput> | null
   workoutSessions?: Prisma.ClientWorkoutSessionListRelationFilter
   programmes?: Prisma.ProgrammeDraftListRelationFilter
@@ -302,8 +308,10 @@ export type UserCreateInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
@@ -327,8 +335,10 @@ export type UserUncheckedCreateInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
@@ -352,8 +362,10 @@ export type UserUpdateInput = {
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
@@ -377,8 +389,10 @@ export type UserUncheckedUpdateInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
@@ -593,6 +607,20 @@ export type UserUpdateOneRequiredWithoutScreeningNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutScreeningInput, Prisma.UserUpdateWithoutScreeningInput>, Prisma.UserUncheckedUpdateWithoutScreeningInput>
 }
 
+export type UserCreateNestedOneWithoutHoldReviewsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutHoldReviewsInput, Prisma.UserUncheckedCreateWithoutHoldReviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutHoldReviewsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutHoldReviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutHoldReviewsInput, Prisma.UserUncheckedCreateWithoutHoldReviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutHoldReviewsInput
+  upsert?: Prisma.UserUpsertWithoutHoldReviewsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutHoldReviewsInput, Prisma.UserUpdateWithoutHoldReviewsInput>, Prisma.UserUncheckedUpdateWithoutHoldReviewsInput>
+}
+
 export type UserCreateNestedOneWithoutAssessmentInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutAssessmentInput, Prisma.UserUncheckedCreateWithoutAssessmentInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssessmentInput
@@ -619,6 +647,20 @@ export type UserUpdateOneRequiredWithoutMealLogsNestedInput = {
   upsert?: Prisma.UserUpsertWithoutMealLogsInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMealLogsInput, Prisma.UserUpdateWithoutMealLogsInput>, Prisma.UserUncheckedUpdateWithoutMealLogsInput>
+}
+
+export type UserCreateNestedOneWithoutExtraFoodsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutExtraFoodsInput, Prisma.UserUncheckedCreateWithoutExtraFoodsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutExtraFoodsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutExtraFoodsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutExtraFoodsInput, Prisma.UserUncheckedCreateWithoutExtraFoodsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutExtraFoodsInput
+  upsert?: Prisma.UserUpsertWithoutExtraFoodsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutExtraFoodsInput, Prisma.UserUpdateWithoutExtraFoodsInput>, Prisma.UserUncheckedUpdateWithoutExtraFoodsInput>
 }
 
 export type UserCreateNestedOneWithoutNutritionTargetInput = {
@@ -706,8 +748,10 @@ export type UserCreateWithoutSessionsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
@@ -730,8 +774,10 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
@@ -770,8 +816,10 @@ export type UserUpdateWithoutSessionsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
@@ -794,8 +842,10 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
@@ -818,8 +868,10 @@ export type UserCreateWithoutObservationsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
@@ -842,8 +894,10 @@ export type UserUncheckedCreateWithoutObservationsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
@@ -882,8 +936,10 @@ export type UserUpdateWithoutObservationsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
@@ -906,8 +962,10 @@ export type UserUncheckedUpdateWithoutObservationsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
@@ -930,8 +988,10 @@ export type UserCreateWithoutWorkoutsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
@@ -954,8 +1014,10 @@ export type UserUncheckedCreateWithoutWorkoutsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
@@ -994,8 +1056,10 @@ export type UserUpdateWithoutWorkoutsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
@@ -1018,8 +1082,10 @@ export type UserUncheckedUpdateWithoutWorkoutsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
@@ -1042,8 +1108,10 @@ export type UserCreateWithoutAwardsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
@@ -1066,8 +1134,10 @@ export type UserUncheckedCreateWithoutAwardsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
@@ -1106,8 +1176,10 @@ export type UserUpdateWithoutAwardsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
@@ -1130,8 +1202,10 @@ export type UserUncheckedUpdateWithoutAwardsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
@@ -1154,8 +1228,10 @@ export type UserCreateWithoutCapacityReservationsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
@@ -1178,8 +1254,10 @@ export type UserUncheckedCreateWithoutCapacityReservationsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
@@ -1218,8 +1296,10 @@ export type UserUpdateWithoutCapacityReservationsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
@@ -1242,8 +1322,10 @@ export type UserUncheckedUpdateWithoutCapacityReservationsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
@@ -1266,8 +1348,10 @@ export type UserCreateWithoutMembershipInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
@@ -1290,8 +1374,10 @@ export type UserUncheckedCreateWithoutMembershipInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
@@ -1330,8 +1416,10 @@ export type UserUpdateWithoutMembershipInput = {
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
@@ -1354,8 +1442,10 @@ export type UserUncheckedUpdateWithoutMembershipInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
@@ -1378,8 +1468,10 @@ export type UserCreateWithoutPaymentsInput = {
   membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
   waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
@@ -1402,8 +1494,10 @@ export type UserUncheckedCreateWithoutPaymentsInput = {
   membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
   waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
@@ -1442,8 +1536,10 @@ export type UserUpdateWithoutPaymentsInput = {
   membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
@@ -1466,8 +1562,10 @@ export type UserUncheckedUpdateWithoutPaymentsInput = {
   membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
@@ -1490,8 +1588,10 @@ export type UserCreateWithoutWaitlistInput = {
   membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
@@ -1514,8 +1614,10 @@ export type UserUncheckedCreateWithoutWaitlistInput = {
   membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
@@ -1554,8 +1656,10 @@ export type UserUpdateWithoutWaitlistInput = {
   membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
@@ -1578,8 +1682,10 @@ export type UserUncheckedUpdateWithoutWaitlistInput = {
   membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
@@ -1602,8 +1708,10 @@ export type UserCreateWithoutScreeningInput = {
   membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
@@ -1626,8 +1734,10 @@ export type UserUncheckedCreateWithoutScreeningInput = {
   membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
@@ -1666,8 +1776,10 @@ export type UserUpdateWithoutScreeningInput = {
   membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
@@ -1690,8 +1802,130 @@ export type UserUncheckedUpdateWithoutScreeningInput = {
   membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
+  nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
+  workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
+  programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
+  checkIns?: Prisma.CoachingCheckInUncheckedUpdateManyWithoutClientUserNestedInput
+  priorityMessages?: Prisma.PriorityMessageUncheckedUpdateManyWithoutClientUserNestedInput
+}
+
+export type UserCreateWithoutHoldReviewsInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  role?: $Enums.Role
+  timeZone?: string
+  createdAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  observations?: Prisma.ObservationCreateNestedManyWithoutUserInput
+  workouts?: Prisma.WorkoutCreateNestedManyWithoutUserInput
+  awards?: Prisma.AchievementAwardCreateNestedManyWithoutUserInput
+  capacityReservations?: Prisma.CapacityReservationCreateNestedManyWithoutUserInput
+  membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
+  screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
+  mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
+  nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
+  workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
+  programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
+  checkIns?: Prisma.CoachingCheckInCreateNestedManyWithoutClientUserInput
+  priorityMessages?: Prisma.PriorityMessageCreateNestedManyWithoutClientUserInput
+}
+
+export type UserUncheckedCreateWithoutHoldReviewsInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  role?: $Enums.Role
+  timeZone?: string
+  createdAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  observations?: Prisma.ObservationUncheckedCreateNestedManyWithoutUserInput
+  workouts?: Prisma.WorkoutUncheckedCreateNestedManyWithoutUserInput
+  awards?: Prisma.AchievementAwardUncheckedCreateNestedManyWithoutUserInput
+  capacityReservations?: Prisma.CapacityReservationUncheckedCreateNestedManyWithoutUserInput
+  membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
+  screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
+  mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
+  nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
+  workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
+  programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
+  checkIns?: Prisma.CoachingCheckInUncheckedCreateNestedManyWithoutClientUserInput
+  priorityMessages?: Prisma.PriorityMessageUncheckedCreateNestedManyWithoutClientUserInput
+}
+
+export type UserCreateOrConnectWithoutHoldReviewsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutHoldReviewsInput, Prisma.UserUncheckedCreateWithoutHoldReviewsInput>
+}
+
+export type UserUpsertWithoutHoldReviewsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutHoldReviewsInput, Prisma.UserUncheckedUpdateWithoutHoldReviewsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutHoldReviewsInput, Prisma.UserUncheckedCreateWithoutHoldReviewsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutHoldReviewsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutHoldReviewsInput, Prisma.UserUncheckedUpdateWithoutHoldReviewsInput>
+}
+
+export type UserUpdateWithoutHoldReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  observations?: Prisma.ObservationUpdateManyWithoutUserNestedInput
+  workouts?: Prisma.WorkoutUpdateManyWithoutUserNestedInput
+  awards?: Prisma.AchievementAwardUpdateManyWithoutUserNestedInput
+  capacityReservations?: Prisma.CapacityReservationUpdateManyWithoutUserNestedInput
+  membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
+  screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
+  mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
+  nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
+  workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
+  programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
+  checkIns?: Prisma.CoachingCheckInUpdateManyWithoutClientUserNestedInput
+  priorityMessages?: Prisma.PriorityMessageUpdateManyWithoutClientUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutHoldReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  observations?: Prisma.ObservationUncheckedUpdateManyWithoutUserNestedInput
+  workouts?: Prisma.WorkoutUncheckedUpdateManyWithoutUserNestedInput
+  awards?: Prisma.AchievementAwardUncheckedUpdateManyWithoutUserNestedInput
+  capacityReservations?: Prisma.CapacityReservationUncheckedUpdateManyWithoutUserNestedInput
+  membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
+  screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
+  mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
@@ -1715,7 +1949,9 @@ export type UserCreateWithoutAssessmentInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
   mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
@@ -1739,7 +1975,9 @@ export type UserUncheckedCreateWithoutAssessmentInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
   mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
@@ -1779,7 +2017,9 @@ export type UserUpdateWithoutAssessmentInput = {
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
@@ -1803,7 +2043,9 @@ export type UserUncheckedUpdateWithoutAssessmentInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
@@ -1827,7 +2069,9 @@ export type UserCreateWithoutMealLogsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
@@ -1851,7 +2095,9 @@ export type UserUncheckedCreateWithoutMealLogsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
@@ -1891,7 +2137,9 @@ export type UserUpdateWithoutMealLogsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
@@ -1915,7 +2163,129 @@ export type UserUncheckedUpdateWithoutMealLogsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
+  nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
+  workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
+  programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
+  checkIns?: Prisma.CoachingCheckInUncheckedUpdateManyWithoutClientUserNestedInput
+  priorityMessages?: Prisma.PriorityMessageUncheckedUpdateManyWithoutClientUserNestedInput
+}
+
+export type UserCreateWithoutExtraFoodsInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  role?: $Enums.Role
+  timeZone?: string
+  createdAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  observations?: Prisma.ObservationCreateNestedManyWithoutUserInput
+  workouts?: Prisma.WorkoutCreateNestedManyWithoutUserInput
+  awards?: Prisma.AchievementAwardCreateNestedManyWithoutUserInput
+  capacityReservations?: Prisma.CapacityReservationCreateNestedManyWithoutUserInput
+  membership?: Prisma.MembershipCreateNestedOneWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
+  screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
+  assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
+  mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
+  workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
+  programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
+  checkIns?: Prisma.CoachingCheckInCreateNestedManyWithoutClientUserInput
+  priorityMessages?: Prisma.PriorityMessageCreateNestedManyWithoutClientUserInput
+}
+
+export type UserUncheckedCreateWithoutExtraFoodsInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  role?: $Enums.Role
+  timeZone?: string
+  createdAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  observations?: Prisma.ObservationUncheckedCreateNestedManyWithoutUserInput
+  workouts?: Prisma.WorkoutUncheckedCreateNestedManyWithoutUserInput
+  awards?: Prisma.AchievementAwardUncheckedCreateNestedManyWithoutUserInput
+  capacityReservations?: Prisma.CapacityReservationUncheckedCreateNestedManyWithoutUserInput
+  membership?: Prisma.MembershipUncheckedCreateNestedOneWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
+  screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
+  assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
+  mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
+  workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
+  programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
+  checkIns?: Prisma.CoachingCheckInUncheckedCreateNestedManyWithoutClientUserInput
+  priorityMessages?: Prisma.PriorityMessageUncheckedCreateNestedManyWithoutClientUserInput
+}
+
+export type UserCreateOrConnectWithoutExtraFoodsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutExtraFoodsInput, Prisma.UserUncheckedCreateWithoutExtraFoodsInput>
+}
+
+export type UserUpsertWithoutExtraFoodsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutExtraFoodsInput, Prisma.UserUncheckedUpdateWithoutExtraFoodsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutExtraFoodsInput, Prisma.UserUncheckedCreateWithoutExtraFoodsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutExtraFoodsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutExtraFoodsInput, Prisma.UserUncheckedUpdateWithoutExtraFoodsInput>
+}
+
+export type UserUpdateWithoutExtraFoodsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  observations?: Prisma.ObservationUpdateManyWithoutUserNestedInput
+  workouts?: Prisma.WorkoutUpdateManyWithoutUserNestedInput
+  awards?: Prisma.AchievementAwardUpdateManyWithoutUserNestedInput
+  capacityReservations?: Prisma.CapacityReservationUpdateManyWithoutUserNestedInput
+  membership?: Prisma.MembershipUpdateOneWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
+  screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
+  assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
+  mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
+  workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
+  programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
+  checkIns?: Prisma.CoachingCheckInUpdateManyWithoutClientUserNestedInput
+  priorityMessages?: Prisma.PriorityMessageUpdateManyWithoutClientUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutExtraFoodsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  observations?: Prisma.ObservationUncheckedUpdateManyWithoutUserNestedInput
+  workouts?: Prisma.WorkoutUncheckedUpdateManyWithoutUserNestedInput
+  awards?: Prisma.AchievementAwardUncheckedUpdateManyWithoutUserNestedInput
+  capacityReservations?: Prisma.CapacityReservationUncheckedUpdateManyWithoutUserNestedInput
+  membership?: Prisma.MembershipUncheckedUpdateOneWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
+  screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
+  assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
+  mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
@@ -1939,8 +2309,10 @@ export type UserCreateWithoutNutritionTargetInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
   checkIns?: Prisma.CoachingCheckInCreateNestedManyWithoutClientUserInput
@@ -1963,8 +2335,10 @@ export type UserUncheckedCreateWithoutNutritionTargetInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
   checkIns?: Prisma.CoachingCheckInUncheckedCreateNestedManyWithoutClientUserInput
@@ -2003,8 +2377,10 @@ export type UserUpdateWithoutNutritionTargetInput = {
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
   checkIns?: Prisma.CoachingCheckInUpdateManyWithoutClientUserNestedInput
@@ -2027,8 +2403,10 @@ export type UserUncheckedUpdateWithoutNutritionTargetInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
   checkIns?: Prisma.CoachingCheckInUncheckedUpdateManyWithoutClientUserNestedInput
@@ -2051,8 +2429,10 @@ export type UserCreateWithoutWorkoutSessionsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
   programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
   checkIns?: Prisma.CoachingCheckInCreateNestedManyWithoutClientUserInput
@@ -2075,8 +2455,10 @@ export type UserUncheckedCreateWithoutWorkoutSessionsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
   programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
   checkIns?: Prisma.CoachingCheckInUncheckedCreateNestedManyWithoutClientUserInput
@@ -2115,8 +2497,10 @@ export type UserUpdateWithoutWorkoutSessionsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
   checkIns?: Prisma.CoachingCheckInUpdateManyWithoutClientUserNestedInput
@@ -2139,8 +2523,10 @@ export type UserUncheckedUpdateWithoutWorkoutSessionsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
   checkIns?: Prisma.CoachingCheckInUncheckedUpdateManyWithoutClientUserNestedInput
@@ -2163,8 +2549,10 @@ export type UserCreateWithoutProgrammesInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
   checkIns?: Prisma.CoachingCheckInCreateNestedManyWithoutClientUserInput
@@ -2187,8 +2575,10 @@ export type UserUncheckedCreateWithoutProgrammesInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   checkIns?: Prisma.CoachingCheckInUncheckedCreateNestedManyWithoutClientUserInput
@@ -2227,8 +2617,10 @@ export type UserUpdateWithoutProgrammesInput = {
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
   checkIns?: Prisma.CoachingCheckInUpdateManyWithoutClientUserNestedInput
@@ -2251,8 +2643,10 @@ export type UserUncheckedUpdateWithoutProgrammesInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   checkIns?: Prisma.CoachingCheckInUncheckedUpdateManyWithoutClientUserNestedInput
@@ -2275,8 +2669,10 @@ export type UserCreateWithoutCheckInsInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
@@ -2299,8 +2695,10 @@ export type UserUncheckedCreateWithoutCheckInsInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
@@ -2339,8 +2737,10 @@ export type UserUpdateWithoutCheckInsInput = {
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
@@ -2363,8 +2763,10 @@ export type UserUncheckedUpdateWithoutCheckInsInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
@@ -2387,8 +2789,10 @@ export type UserCreateWithoutPriorityMessagesInput = {
   payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftCreateNestedManyWithoutClientUserInput
@@ -2411,8 +2815,10 @@ export type UserUncheckedCreateWithoutPriorityMessagesInput = {
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedOneWithoutUserInput
   screening?: Prisma.RegistrantScreeningUncheckedCreateNestedOneWithoutUserInput
+  holdReviews?: Prisma.HoldReviewUncheckedCreateNestedManyWithoutUserInput
   assessment?: Prisma.ClientAssessmentUncheckedCreateNestedOneWithoutUserInput
   mealLogs?: Prisma.DailyMealLogUncheckedCreateNestedManyWithoutUserInput
+  extraFoods?: Prisma.ExtraFoodUncheckedCreateNestedManyWithoutUserInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   programmes?: Prisma.ProgrammeDraftUncheckedCreateNestedManyWithoutClientUserInput
@@ -2451,8 +2857,10 @@ export type UserUpdateWithoutPriorityMessagesInput = {
   payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUpdateManyWithoutClientUserNestedInput
@@ -2475,8 +2883,10 @@ export type UserUncheckedUpdateWithoutPriorityMessagesInput = {
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   waitlist?: Prisma.WaitlistEntryUncheckedUpdateOneWithoutUserNestedInput
   screening?: Prisma.RegistrantScreeningUncheckedUpdateOneWithoutUserNestedInput
+  holdReviews?: Prisma.HoldReviewUncheckedUpdateManyWithoutUserNestedInput
   assessment?: Prisma.ClientAssessmentUncheckedUpdateOneWithoutUserNestedInput
   mealLogs?: Prisma.DailyMealLogUncheckedUpdateManyWithoutUserNestedInput
+  extraFoods?: Prisma.ExtraFoodUncheckedUpdateManyWithoutUserNestedInput
   nutritionTarget?: Prisma.NutritionTargetUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.ClientWorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   programmes?: Prisma.ProgrammeDraftUncheckedUpdateManyWithoutClientUserNestedInput
@@ -2495,7 +2905,9 @@ export type UserCountOutputType = {
   awards: number
   capacityReservations: number
   payments: number
+  holdReviews: number
   mealLogs: number
+  extraFoods: number
   workoutSessions: number
   programmes: number
   checkIns: number
@@ -2509,7 +2921,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   awards?: boolean | UserCountOutputTypeCountAwardsArgs
   capacityReservations?: boolean | UserCountOutputTypeCountCapacityReservationsArgs
   payments?: boolean | UserCountOutputTypeCountPaymentsArgs
+  holdReviews?: boolean | UserCountOutputTypeCountHoldReviewsArgs
   mealLogs?: boolean | UserCountOutputTypeCountMealLogsArgs
+  extraFoods?: boolean | UserCountOutputTypeCountExtraFoodsArgs
   workoutSessions?: boolean | UserCountOutputTypeCountWorkoutSessionsArgs
   programmes?: boolean | UserCountOutputTypeCountProgrammesArgs
   checkIns?: boolean | UserCountOutputTypeCountCheckInsArgs
@@ -2571,8 +2985,22 @@ export type UserCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types.E
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountHoldReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.HoldReviewWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountMealLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.DailyMealLogWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountExtraFoodsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExtraFoodWhereInput
 }
 
 /**
@@ -2620,8 +3048,10 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   payments?: boolean | Prisma.User$paymentsArgs<ExtArgs>
   waitlist?: boolean | Prisma.User$waitlistArgs<ExtArgs>
   screening?: boolean | Prisma.User$screeningArgs<ExtArgs>
+  holdReviews?: boolean | Prisma.User$holdReviewsArgs<ExtArgs>
   assessment?: boolean | Prisma.User$assessmentArgs<ExtArgs>
   mealLogs?: boolean | Prisma.User$mealLogsArgs<ExtArgs>
+  extraFoods?: boolean | Prisma.User$extraFoodsArgs<ExtArgs>
   nutritionTarget?: boolean | Prisma.User$nutritionTargetArgs<ExtArgs>
   workoutSessions?: boolean | Prisma.User$workoutSessionsArgs<ExtArgs>
   programmes?: boolean | Prisma.User$programmesArgs<ExtArgs>
@@ -2652,8 +3082,10 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   payments?: boolean | Prisma.User$paymentsArgs<ExtArgs>
   waitlist?: boolean | Prisma.User$waitlistArgs<ExtArgs>
   screening?: boolean | Prisma.User$screeningArgs<ExtArgs>
+  holdReviews?: boolean | Prisma.User$holdReviewsArgs<ExtArgs>
   assessment?: boolean | Prisma.User$assessmentArgs<ExtArgs>
   mealLogs?: boolean | Prisma.User$mealLogsArgs<ExtArgs>
+  extraFoods?: boolean | Prisma.User$extraFoodsArgs<ExtArgs>
   nutritionTarget?: boolean | Prisma.User$nutritionTargetArgs<ExtArgs>
   workoutSessions?: boolean | Prisma.User$workoutSessionsArgs<ExtArgs>
   programmes?: boolean | Prisma.User$programmesArgs<ExtArgs>
@@ -2674,8 +3106,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     payments: Prisma.$PaymentPayload<ExtArgs>[]
     waitlist: Prisma.$WaitlistEntryPayload<ExtArgs> | null
     screening: Prisma.$RegistrantScreeningPayload<ExtArgs> | null
+    holdReviews: Prisma.$HoldReviewPayload<ExtArgs>[]
     assessment: Prisma.$ClientAssessmentPayload<ExtArgs> | null
     mealLogs: Prisma.$DailyMealLogPayload<ExtArgs>[]
+    extraFoods: Prisma.$ExtraFoodPayload<ExtArgs>[]
     nutritionTarget: Prisma.$NutritionTargetPayload<ExtArgs> | null
     workoutSessions: Prisma.$ClientWorkoutSessionPayload<ExtArgs>[]
     programmes: Prisma.$ProgrammeDraftPayload<ExtArgs>[]
@@ -3038,8 +3472,10 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   payments<T extends Prisma.User$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   waitlist<T extends Prisma.User$waitlistArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$waitlistArgs<ExtArgs>>): Prisma.Prisma__WaitlistEntryClient<runtime.Types.Result.GetResult<Prisma.$WaitlistEntryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   screening<T extends Prisma.User$screeningArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$screeningArgs<ExtArgs>>): Prisma.Prisma__RegistrantScreeningClient<runtime.Types.Result.GetResult<Prisma.$RegistrantScreeningPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  holdReviews<T extends Prisma.User$holdReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$holdReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HoldReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assessment<T extends Prisma.User$assessmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assessmentArgs<ExtArgs>>): Prisma.Prisma__ClientAssessmentClient<runtime.Types.Result.GetResult<Prisma.$ClientAssessmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   mealLogs<T extends Prisma.User$mealLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$mealLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyMealLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  extraFoods<T extends Prisma.User$extraFoodsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$extraFoodsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExtraFoodPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   nutritionTarget<T extends Prisma.User$nutritionTargetArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$nutritionTargetArgs<ExtArgs>>): Prisma.Prisma__NutritionTargetClient<runtime.Types.Result.GetResult<Prisma.$NutritionTargetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   workoutSessions<T extends Prisma.User$workoutSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$workoutSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClientWorkoutSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   programmes<T extends Prisma.User$programmesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$programmesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProgrammeDraftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3629,6 +4065,30 @@ export type User$screeningArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
+ * User.holdReviews
+ */
+export type User$holdReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HoldReview
+   */
+  select?: Prisma.HoldReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the HoldReview
+   */
+  omit?: Prisma.HoldReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HoldReviewInclude<ExtArgs> | null
+  where?: Prisma.HoldReviewWhereInput
+  orderBy?: Prisma.HoldReviewOrderByWithRelationInput | Prisma.HoldReviewOrderByWithRelationInput[]
+  cursor?: Prisma.HoldReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.HoldReviewScalarFieldEnum | Prisma.HoldReviewScalarFieldEnum[]
+}
+
+/**
  * User.assessment
  */
 export type User$assessmentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3669,6 +4129,30 @@ export type User$mealLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.DailyMealLogScalarFieldEnum | Prisma.DailyMealLogScalarFieldEnum[]
+}
+
+/**
+ * User.extraFoods
+ */
+export type User$extraFoodsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExtraFood
+   */
+  select?: Prisma.ExtraFoodSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExtraFood
+   */
+  omit?: Prisma.ExtraFoodOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExtraFoodInclude<ExtArgs> | null
+  where?: Prisma.ExtraFoodWhereInput
+  orderBy?: Prisma.ExtraFoodOrderByWithRelationInput | Prisma.ExtraFoodOrderByWithRelationInput[]
+  cursor?: Prisma.ExtraFoodWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExtraFoodScalarFieldEnum | Prisma.ExtraFoodScalarFieldEnum[]
 }
 
 /**

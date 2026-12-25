@@ -54,6 +54,7 @@ export const ModelName = {
   User: 'User',
   Session: 'Session',
   AuthChallenge: 'AuthChallenge',
+  PendingRegistration: 'PendingRegistration',
   Observation: 'Observation',
   Exercise: 'Exercise',
   Workout: 'Workout',
@@ -68,14 +69,17 @@ export const ModelName = {
   ProviderEventInbox: 'ProviderEventInbox',
   WaitlistEntry: 'WaitlistEntry',
   RegistrantScreening: 'RegistrantScreening',
+  HoldReview: 'HoldReview',
   ClientAssessment: 'ClientAssessment',
   AssessmentStageData: 'AssessmentStageData',
   DailyMealLog: 'DailyMealLog',
+  ExtraFood: 'ExtraFood',
   MealAuditLog: 'MealAuditLog',
   NutritionTarget: 'NutritionTarget',
   ExerciseSwap: 'ExerciseSwap',
   ClientWorkoutSession: 'ClientWorkoutSession',
   ClientWorkoutSetLog: 'ClientWorkoutSetLog',
+  WorkoutReport: 'WorkoutReport',
   ProgrammeDraft: 'ProgrammeDraft',
   CoachingCheckIn: 'CoachingCheckIn',
   PriorityMessage: 'PriorityMessage'
@@ -132,6 +136,17 @@ export const AuthChallengeScalarFieldEnum = {
 } as const
 
 export type AuthChallengeScalarFieldEnum = (typeof AuthChallengeScalarFieldEnum)[keyof typeof AuthChallengeScalarFieldEnum]
+
+
+export const PendingRegistrationScalarFieldEnum = {
+  tokenHash: 'tokenHash',
+  identifier: 'identifier',
+  answers: 'answers',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PendingRegistrationScalarFieldEnum = (typeof PendingRegistrationScalarFieldEnum)[keyof typeof PendingRegistrationScalarFieldEnum]
 
 
 export const ObservationScalarFieldEnum = {
@@ -330,6 +345,24 @@ export const RegistrantScreeningScalarFieldEnum = {
 export type RegistrantScreeningScalarFieldEnum = (typeof RegistrantScreeningScalarFieldEnum)[keyof typeof RegistrantScreeningScalarFieldEnum]
 
 
+export const HoldReviewScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  source: 'source',
+  hold: 'hold',
+  reasons: 'reasons',
+  decision: 'decision',
+  note: 'note',
+  evidence: 'evidence',
+  clientMessage: 'clientMessage',
+  reviewerId: 'reviewerId',
+  reviewerEmail: 'reviewerEmail',
+  createdAt: 'createdAt'
+} as const
+
+export type HoldReviewScalarFieldEnum = (typeof HoldReviewScalarFieldEnum)[keyof typeof HoldReviewScalarFieldEnum]
+
+
 export const ClientAssessmentScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -373,6 +406,21 @@ export const DailyMealLogScalarFieldEnum = {
 } as const
 
 export type DailyMealLogScalarFieldEnum = (typeof DailyMealLogScalarFieldEnum)[keyof typeof DailyMealLogScalarFieldEnum]
+
+
+export const ExtraFoodScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  date: 'date',
+  name: 'name',
+  grams: 'grams',
+  state: 'state',
+  requestId: 'requestId',
+  createdAt: 'createdAt',
+  removedAt: 'removedAt'
+} as const
+
+export type ExtraFoodScalarFieldEnum = (typeof ExtraFoodScalarFieldEnum)[keyof typeof ExtraFoodScalarFieldEnum]
 
 
 export const MealAuditLogScalarFieldEnum = {
@@ -449,6 +497,24 @@ export const ClientWorkoutSetLogScalarFieldEnum = {
 } as const
 
 export type ClientWorkoutSetLogScalarFieldEnum = (typeof ClientWorkoutSetLogScalarFieldEnum)[keyof typeof ClientWorkoutSetLogScalarFieldEnum]
+
+
+export const WorkoutReportScalarFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  kind: 'kind',
+  slotId: 'slotId',
+  exerciseId: 'exerciseId',
+  exerciseName: 'exerciseName',
+  body: 'body',
+  createdAt: 'createdAt',
+  reviewedAt: 'reviewedAt',
+  reviewNote: 'reviewNote',
+  reviewerId: 'reviewerId',
+  reviewerEmail: 'reviewerEmail'
+} as const
+
+export type WorkoutReportScalarFieldEnum = (typeof WorkoutReportScalarFieldEnum)[keyof typeof WorkoutReportScalarFieldEnum]
 
 
 export const ProgrammeDraftScalarFieldEnum = {
@@ -556,6 +622,31 @@ export const AuthChallengeOrderByRelevanceFieldEnum = {
 export type AuthChallengeOrderByRelevanceFieldEnum = (typeof AuthChallengeOrderByRelevanceFieldEnum)[keyof typeof AuthChallengeOrderByRelevanceFieldEnum]
 
 
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const PendingRegistrationOrderByRelevanceFieldEnum = {
+  tokenHash: 'tokenHash',
+  identifier: 'identifier'
+} as const
+
+export type PendingRegistrationOrderByRelevanceFieldEnum = (typeof PendingRegistrationOrderByRelevanceFieldEnum)[keyof typeof PendingRegistrationOrderByRelevanceFieldEnum]
+
+
 export const ObservationOrderByRelevanceFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -612,23 +703,6 @@ export const AchievementDefinitionOrderByRelevanceFieldEnum = {
 } as const
 
 export type AchievementDefinitionOrderByRelevanceFieldEnum = (typeof AchievementDefinitionOrderByRelevanceFieldEnum)[keyof typeof AchievementDefinitionOrderByRelevanceFieldEnum]
-
-
-export const JsonNullValueFilter = {
-  DbNull: DbNull,
-  JsonNull: JsonNull,
-  AnyNull: AnyNull
-} as const
-
-export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-export const QueryMode = {
-  default: 'default',
-  insensitive: 'insensitive'
-} as const
-
-export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
 export const AchievementAwardOrderByRelevanceFieldEnum = {
@@ -717,6 +791,20 @@ export const RegistrantScreeningOrderByRelevanceFieldEnum = {
 export type RegistrantScreeningOrderByRelevanceFieldEnum = (typeof RegistrantScreeningOrderByRelevanceFieldEnum)[keyof typeof RegistrantScreeningOrderByRelevanceFieldEnum]
 
 
+export const HoldReviewOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  hold: 'hold',
+  note: 'note',
+  evidence: 'evidence',
+  clientMessage: 'clientMessage',
+  reviewerId: 'reviewerId',
+  reviewerEmail: 'reviewerEmail'
+} as const
+
+export type HoldReviewOrderByRelevanceFieldEnum = (typeof HoldReviewOrderByRelevanceFieldEnum)[keyof typeof HoldReviewOrderByRelevanceFieldEnum]
+
+
 export const ClientAssessmentOrderByRelevanceFieldEnum = {
   id: 'id',
   userId: 'userId'
@@ -745,6 +833,18 @@ export const DailyMealLogOrderByRelevanceFieldEnum = {
 } as const
 
 export type DailyMealLogOrderByRelevanceFieldEnum = (typeof DailyMealLogOrderByRelevanceFieldEnum)[keyof typeof DailyMealLogOrderByRelevanceFieldEnum]
+
+
+export const ExtraFoodOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  date: 'date',
+  name: 'name',
+  state: 'state',
+  requestId: 'requestId'
+} as const
+
+export type ExtraFoodOrderByRelevanceFieldEnum = (typeof ExtraFoodOrderByRelevanceFieldEnum)[keyof typeof ExtraFoodOrderByRelevanceFieldEnum]
 
 
 export const MealAuditLogOrderByRelevanceFieldEnum = {
@@ -801,6 +901,21 @@ export const ClientWorkoutSetLogOrderByRelevanceFieldEnum = {
 } as const
 
 export type ClientWorkoutSetLogOrderByRelevanceFieldEnum = (typeof ClientWorkoutSetLogOrderByRelevanceFieldEnum)[keyof typeof ClientWorkoutSetLogOrderByRelevanceFieldEnum]
+
+
+export const WorkoutReportOrderByRelevanceFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  slotId: 'slotId',
+  exerciseId: 'exerciseId',
+  exerciseName: 'exerciseName',
+  body: 'body',
+  reviewNote: 'reviewNote',
+  reviewerId: 'reviewerId',
+  reviewerEmail: 'reviewerEmail'
+} as const
+
+export type WorkoutReportOrderByRelevanceFieldEnum = (typeof WorkoutReportOrderByRelevanceFieldEnum)[keyof typeof WorkoutReportOrderByRelevanceFieldEnum]
 
 
 export const ProgrammeDraftOrderByRelevanceFieldEnum = {

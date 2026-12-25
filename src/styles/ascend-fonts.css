@@ -45,19 +45,3 @@
 html, body, button, input, select, textarea {
   font-family: var(--font-sans);
 }
-
-.wordmark,
-.portal-wordmark,
-.portal-page-heading h1,
-.portal-welcome h1,
-.portal-panel h2,
-.calculator-suite h2 {
-  font-family: var(--font-display);
-}
-
-.eyebrow,
-.portal-kicker,
-.portal-phase-index,
-.portal-status {
-  font-family: var(--font-ceremonial);
-}

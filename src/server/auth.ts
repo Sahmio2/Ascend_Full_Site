@@ -35,13 +35,10 @@ export async function requireUser(request?: Request): Promise<string> {
   return session!.userId;
 }
 
-export async function requireCoach(request?: Request): Promise<{ userId: string; user: User }> {
-  const userId = await requireUser(request);
-  const user = await db().user.findUnique({ where: { id: userId } });
-  if (!user || user.role !== 'COACH') {
-    throw new ApiError(403, 'FORBIDDEN_COACH_ROLE_REQUIRED');
-  }
-  return { userId, user };
+export async function requireCoach(request?: Request): Promise<User> {
+  const user = await db().user.findUnique({ where: { id: await requireUser(request) } });
+  if (user?.role !== 'COACH') throw new ApiError(403, 'FORBIDDEN_COACH_ROLE_REQUIRED');
+  return user;
 }
 
 export interface IssuedSession {
@@ -144,7 +141,7 @@ export async function assessmentAccess(userId: string) {
     prisma.clientAssessment.findUnique({ where, select: { status: true } }),
   ]);
 
-  return { screening, allowed: hasCoachingAccess(membership, screening, assessment?.status) };
+  return { allowed: hasCoachingAccess(membership, screening, assessment?.status) };
 }
 
 export type AccountStatusKey =
@@ -158,6 +155,7 @@ export type AccountStatusKey =
   | 'waitlist'
   | 'payment'
   | 'under_16'
+  | 'unregistered'
   | 'screening';
 
 export interface AccountSnapshot {
@@ -172,7 +170,6 @@ export interface AccountSnapshot {
   statusActionPath: string;
   badge: string;
   badgeVariant: 'green' | 'red' | '';
-  clientPortalAccess: boolean;
   membership: {
     status: string | null;
     paidThrough: string | null;
@@ -199,7 +196,7 @@ const STATUS_DEFINITIONS: Record<
 > = {
   assessment: {
     title: 'Your assessment is ready',
-    desc: 'Complete the nine-stage assessment so Sahmi can build your programme.',
+    desc: 'Complete the five-stage assessment so Sahmi can build your programme.',
     action: 'Begin your Ascension journey',
     path: '/account',
     badge: 'Payment confirmed',
@@ -277,6 +274,14 @@ const STATUS_DEFINITIONS: Record<
     badge: 'Registration follow-up',
     variant: '',
   },
+  unregistered: {
+    title: 'Finish your registration',
+    desc: 'Answer a few short questions so we can check that coaching is right for you.',
+    action: 'Register for coaching',
+    path: '/register',
+    badge: 'Registration needed',
+    variant: '',
+  },
   under_16: {
     title: 'Coaching not available',
     desc: 'ASCEND coaching is designed for athletes aged 16 and above. Contact collection and registration cannot proceed.',
@@ -286,6 +291,18 @@ const STATUS_DEFINITIONS: Record<
     variant: 'red',
   },
 };
+
+/** Sahmi's note to the client, only while the hold it was written for is still the latest decision. */
+async function latestHoldMessage(userId: string, safety: boolean) {
+  const review = await db().holdReview.findFirst({
+    where: { userId },
+    orderBy: { createdAt: 'desc' },
+    select: { decision: true, hold: true, clientMessage: true },
+  });
+  if (review?.decision !== 'KEEP_HOLD') return null;
+  const reviewedSafety = review.hold === 'SAFETY_HOLD' || review.hold === 'SAFETY_HELD';
+  return reviewedSafety === safety ? review.clientMessage : null;
+}
 
 export async function getAccountSnapshot(userId: string): Promise<AccountSnapshot> {
   const prisma = db();
@@ -341,6 +358,8 @@ export async function getAccountSnapshot(userId: string): Promise<AccountSnapsho
     } else {
       key = isCancelledPaid ? 'cancelled' : 'active';
     }
+  } else if (!screening) {
+    key = 'unregistered';
   } else {
     // Unpaid state
     if (!capacity.isAvailable) {
@@ -351,8 +370,9 @@ export async function getAccountSnapshot(userId: string): Promise<AccountSnapsho
   }
 
   const def = STATUS_DEFINITIONS[key];
-  const clientPortalAccess = Boolean(published);
-
+  const heldMessage = key === 'safety' || key === 'screening'
+    ? await latestHoldMessage(userId, key === 'safety')
+    : null;
   return {
     userId: user.id,
     email: user.email,
@@ -360,12 +380,11 @@ export async function getAccountSnapshot(userId: string): Promise<AccountSnapsho
     role: user.role,
     status: key,
     statusTitle: def.title,
-    statusDescription: def.desc,
+    statusDescription: heldMessage ?? def.desc,
     statusActionLabel: def.action,
     statusActionPath: def.path,
     badge: def.badge,
     badgeVariant: def.variant,
-    clientPortalAccess,
     membership: {
       status: membership?.status ?? null,
       paidThrough: membership?.paidThrough ? membership.paidThrough.toISOString() : null,

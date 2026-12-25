@@ -27,6 +27,7 @@ const overviewActions: Record<AccountStatusKey, OverviewAction | null> = {
   },
   waitlist: { label: "Join the waitlist", href: "/waitlist" },
   screening: { label: "View registration requirements", guidance: "A suitable training setup and readiness to begin are required before you can continue with coaching." },
+  unregistered: { label: "Register for coaching", href: "/register" },
   under_16: { label: "Return to ASCEND", href: "/" },
 };
 
@@ -50,9 +51,7 @@ export default function AccountOverview() {
 
     async function loadSnapshot() {
       try {
-        const devUserId = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("devUserId") : null;
-        const snapshotUrl = devUserId ? `/api/account/snapshot?devUserId=${encodeURIComponent(devUserId)}` : "/api/account/snapshot";
-        const response = await fetch(snapshotUrl, { signal: controller.signal });
+        const response = await fetch("/api/account/snapshot", { signal: controller.signal });
         if (response.status === 401) {
           router.replace("/login");
           return;
@@ -117,9 +116,7 @@ export default function AccountOverview() {
   }
 
   const needsPayment = snapshot?.status === "payment";
-  const action = snapshot?.clientPortalAccess
-    ? { label: "Open Today", href: "/client/dashboard" }
-    : snapshot ? overviewActions[snapshot.status] : null;
+  const action = snapshot ? overviewActions[snapshot.status] : null;
   const actionHref = action && "href" in action ? action.href : null;
   const paidThrough = snapshot?.membership.paidThrough;
 
@@ -194,7 +191,7 @@ export default function AccountOverview() {
                       {journeyLabel}
                     </button>
                     <p className="account-overview-unlock-note">
-                      Your private nine-stage physical intake unlocks once payment is confirmed.
+                      Your private five-stage assessment unlocks once payment is confirmed.
                     </p>
                     <button
                       type="button"

@@ -400,6 +400,7 @@ export const ModelName = {
   User: 'User',
   Session: 'Session',
   AuthChallenge: 'AuthChallenge',
+  PendingRegistration: 'PendingRegistration',
   Observation: 'Observation',
   Exercise: 'Exercise',
   Workout: 'Workout',
@@ -414,14 +415,17 @@ export const ModelName = {
   ProviderEventInbox: 'ProviderEventInbox',
   WaitlistEntry: 'WaitlistEntry',
   RegistrantScreening: 'RegistrantScreening',
+  HoldReview: 'HoldReview',
   ClientAssessment: 'ClientAssessment',
   AssessmentStageData: 'AssessmentStageData',
   DailyMealLog: 'DailyMealLog',
+  ExtraFood: 'ExtraFood',
   MealAuditLog: 'MealAuditLog',
   NutritionTarget: 'NutritionTarget',
   ExerciseSwap: 'ExerciseSwap',
   ClientWorkoutSession: 'ClientWorkoutSession',
   ClientWorkoutSetLog: 'ClientWorkoutSetLog',
+  WorkoutReport: 'WorkoutReport',
   ProgrammeDraft: 'ProgrammeDraft',
   CoachingCheckIn: 'CoachingCheckIn',
   PriorityMessage: 'PriorityMessage'
@@ -440,7 +444,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "authChallenge" | "observation" | "exercise" | "workout" | "workoutSet" | "achievementGroup" | "achievementDefinition" | "achievementAward" | "capacityPolicy" | "capacityReservation" | "membership" | "payment" | "providerEventInbox" | "waitlistEntry" | "registrantScreening" | "clientAssessment" | "assessmentStageData" | "dailyMealLog" | "mealAuditLog" | "nutritionTarget" | "exerciseSwap" | "clientWorkoutSession" | "clientWorkoutSetLog" | "programmeDraft" | "coachingCheckIn" | "priorityMessage"
+    modelProps: "user" | "session" | "authChallenge" | "pendingRegistration" | "observation" | "exercise" | "workout" | "workoutSet" | "achievementGroup" | "achievementDefinition" | "achievementAward" | "capacityPolicy" | "capacityReservation" | "membership" | "payment" | "providerEventInbox" | "waitlistEntry" | "registrantScreening" | "holdReview" | "clientAssessment" | "assessmentStageData" | "dailyMealLog" | "extraFood" | "mealAuditLog" | "nutritionTarget" | "exerciseSwap" | "clientWorkoutSession" | "clientWorkoutSetLog" | "workoutReport" | "programmeDraft" | "coachingCheckIn" | "priorityMessage"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -639,6 +643,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AuthChallengeCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AuthChallengeCountAggregateOutputType> | number
+        }
+      }
+    }
+    PendingRegistration: {
+      payload: Prisma.$PendingRegistrationPayload<ExtArgs>
+      fields: Prisma.PendingRegistrationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PendingRegistrationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingRegistrationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PendingRegistrationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingRegistrationPayload>
+        }
+        findFirst: {
+          args: Prisma.PendingRegistrationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingRegistrationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PendingRegistrationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingRegistrationPayload>
+        }
+        findMany: {
+          args: Prisma.PendingRegistrationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingRegistrationPayload>[]
+        }
+        create: {
+          args: Prisma.PendingRegistrationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingRegistrationPayload>
+        }
+        createMany: {
+          args: Prisma.PendingRegistrationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PendingRegistrationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingRegistrationPayload>
+        }
+        update: {
+          args: Prisma.PendingRegistrationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingRegistrationPayload>
+        }
+        deleteMany: {
+          args: Prisma.PendingRegistrationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PendingRegistrationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PendingRegistrationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingRegistrationPayload>
+        }
+        aggregate: {
+          args: Prisma.PendingRegistrationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePendingRegistration>
+        }
+        groupBy: {
+          args: Prisma.PendingRegistrationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PendingRegistrationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PendingRegistrationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PendingRegistrationCountAggregateOutputType> | number
         }
       }
     }
@@ -1566,6 +1636,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    HoldReview: {
+      payload: Prisma.$HoldReviewPayload<ExtArgs>
+      fields: Prisma.HoldReviewFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HoldReviewFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HoldReviewFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload>
+        }
+        findFirst: {
+          args: Prisma.HoldReviewFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HoldReviewFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload>
+        }
+        findMany: {
+          args: Prisma.HoldReviewFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload>[]
+        }
+        create: {
+          args: Prisma.HoldReviewCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload>
+        }
+        createMany: {
+          args: Prisma.HoldReviewCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.HoldReviewDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload>
+        }
+        update: {
+          args: Prisma.HoldReviewUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload>
+        }
+        deleteMany: {
+          args: Prisma.HoldReviewDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HoldReviewUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.HoldReviewUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HoldReviewPayload>
+        }
+        aggregate: {
+          args: Prisma.HoldReviewAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHoldReview>
+        }
+        groupBy: {
+          args: Prisma.HoldReviewGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HoldReviewGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HoldReviewCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HoldReviewCountAggregateOutputType> | number
+        }
+      }
+    }
     ClientAssessment: {
       payload: Prisma.$ClientAssessmentPayload<ExtArgs>
       fields: Prisma.ClientAssessmentFieldRefs
@@ -1761,6 +1897,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.DailyMealLogCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.DailyMealLogCountAggregateOutputType> | number
+        }
+      }
+    }
+    ExtraFood: {
+      payload: Prisma.$ExtraFoodPayload<ExtArgs>
+      fields: Prisma.ExtraFoodFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExtraFoodFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExtraFoodFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload>
+        }
+        findFirst: {
+          args: Prisma.ExtraFoodFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExtraFoodFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload>
+        }
+        findMany: {
+          args: Prisma.ExtraFoodFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload>[]
+        }
+        create: {
+          args: Prisma.ExtraFoodCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload>
+        }
+        createMany: {
+          args: Prisma.ExtraFoodCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ExtraFoodDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload>
+        }
+        update: {
+          args: Prisma.ExtraFoodUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload>
+        }
+        deleteMany: {
+          args: Prisma.ExtraFoodDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExtraFoodUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ExtraFoodUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtraFoodPayload>
+        }
+        aggregate: {
+          args: Prisma.ExtraFoodAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExtraFood>
+        }
+        groupBy: {
+          args: Prisma.ExtraFoodGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExtraFoodGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExtraFoodCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExtraFoodCountAggregateOutputType> | number
         }
       }
     }
@@ -2094,6 +2296,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WorkoutReport: {
+      payload: Prisma.$WorkoutReportPayload<ExtArgs>
+      fields: Prisma.WorkoutReportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WorkoutReportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WorkoutReportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload>
+        }
+        findFirst: {
+          args: Prisma.WorkoutReportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WorkoutReportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload>
+        }
+        findMany: {
+          args: Prisma.WorkoutReportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload>[]
+        }
+        create: {
+          args: Prisma.WorkoutReportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload>
+        }
+        createMany: {
+          args: Prisma.WorkoutReportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.WorkoutReportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload>
+        }
+        update: {
+          args: Prisma.WorkoutReportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload>
+        }
+        deleteMany: {
+          args: Prisma.WorkoutReportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WorkoutReportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.WorkoutReportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutReportPayload>
+        }
+        aggregate: {
+          args: Prisma.WorkoutReportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWorkoutReport>
+        }
+        groupBy: {
+          args: Prisma.WorkoutReportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkoutReportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WorkoutReportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkoutReportCountAggregateOutputType> | number
+        }
+      }
+    }
     ProgrammeDraft: {
       payload: Prisma.$ProgrammeDraftPayload<ExtArgs>
       fields: Prisma.ProgrammeDraftFieldRefs
@@ -2368,6 +2636,17 @@ export const AuthChallengeScalarFieldEnum = {
 export type AuthChallengeScalarFieldEnum = (typeof AuthChallengeScalarFieldEnum)[keyof typeof AuthChallengeScalarFieldEnum]
 
 
+export const PendingRegistrationScalarFieldEnum = {
+  tokenHash: 'tokenHash',
+  identifier: 'identifier',
+  answers: 'answers',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PendingRegistrationScalarFieldEnum = (typeof PendingRegistrationScalarFieldEnum)[keyof typeof PendingRegistrationScalarFieldEnum]
+
+
 export const ObservationScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -2564,6 +2843,24 @@ export const RegistrantScreeningScalarFieldEnum = {
 export type RegistrantScreeningScalarFieldEnum = (typeof RegistrantScreeningScalarFieldEnum)[keyof typeof RegistrantScreeningScalarFieldEnum]
 
 
+export const HoldReviewScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  source: 'source',
+  hold: 'hold',
+  reasons: 'reasons',
+  decision: 'decision',
+  note: 'note',
+  evidence: 'evidence',
+  clientMessage: 'clientMessage',
+  reviewerId: 'reviewerId',
+  reviewerEmail: 'reviewerEmail',
+  createdAt: 'createdAt'
+} as const
+
+export type HoldReviewScalarFieldEnum = (typeof HoldReviewScalarFieldEnum)[keyof typeof HoldReviewScalarFieldEnum]
+
+
 export const ClientAssessmentScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -2607,6 +2904,21 @@ export const DailyMealLogScalarFieldEnum = {
 } as const
 
 export type DailyMealLogScalarFieldEnum = (typeof DailyMealLogScalarFieldEnum)[keyof typeof DailyMealLogScalarFieldEnum]
+
+
+export const ExtraFoodScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  date: 'date',
+  name: 'name',
+  grams: 'grams',
+  state: 'state',
+  requestId: 'requestId',
+  createdAt: 'createdAt',
+  removedAt: 'removedAt'
+} as const
+
+export type ExtraFoodScalarFieldEnum = (typeof ExtraFoodScalarFieldEnum)[keyof typeof ExtraFoodScalarFieldEnum]
 
 
 export const MealAuditLogScalarFieldEnum = {
@@ -2683,6 +2995,24 @@ export const ClientWorkoutSetLogScalarFieldEnum = {
 } as const
 
 export type ClientWorkoutSetLogScalarFieldEnum = (typeof ClientWorkoutSetLogScalarFieldEnum)[keyof typeof ClientWorkoutSetLogScalarFieldEnum]
+
+
+export const WorkoutReportScalarFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  kind: 'kind',
+  slotId: 'slotId',
+  exerciseId: 'exerciseId',
+  exerciseName: 'exerciseName',
+  body: 'body',
+  createdAt: 'createdAt',
+  reviewedAt: 'reviewedAt',
+  reviewNote: 'reviewNote',
+  reviewerId: 'reviewerId',
+  reviewerEmail: 'reviewerEmail'
+} as const
+
+export type WorkoutReportScalarFieldEnum = (typeof WorkoutReportScalarFieldEnum)[keyof typeof WorkoutReportScalarFieldEnum]
 
 
 export const ProgrammeDraftScalarFieldEnum = {
@@ -2790,6 +3120,31 @@ export const AuthChallengeOrderByRelevanceFieldEnum = {
 export type AuthChallengeOrderByRelevanceFieldEnum = (typeof AuthChallengeOrderByRelevanceFieldEnum)[keyof typeof AuthChallengeOrderByRelevanceFieldEnum]
 
 
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const PendingRegistrationOrderByRelevanceFieldEnum = {
+  tokenHash: 'tokenHash',
+  identifier: 'identifier'
+} as const
+
+export type PendingRegistrationOrderByRelevanceFieldEnum = (typeof PendingRegistrationOrderByRelevanceFieldEnum)[keyof typeof PendingRegistrationOrderByRelevanceFieldEnum]
+
+
 export const ObservationOrderByRelevanceFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -2846,23 +3201,6 @@ export const AchievementDefinitionOrderByRelevanceFieldEnum = {
 } as const
 
 export type AchievementDefinitionOrderByRelevanceFieldEnum = (typeof AchievementDefinitionOrderByRelevanceFieldEnum)[keyof typeof AchievementDefinitionOrderByRelevanceFieldEnum]
-
-
-export const JsonNullValueFilter = {
-  DbNull: DbNull,
-  JsonNull: JsonNull,
-  AnyNull: AnyNull
-} as const
-
-export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-export const QueryMode = {
-  default: 'default',
-  insensitive: 'insensitive'
-} as const
-
-export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
 export const AchievementAwardOrderByRelevanceFieldEnum = {
@@ -2951,6 +3289,20 @@ export const RegistrantScreeningOrderByRelevanceFieldEnum = {
 export type RegistrantScreeningOrderByRelevanceFieldEnum = (typeof RegistrantScreeningOrderByRelevanceFieldEnum)[keyof typeof RegistrantScreeningOrderByRelevanceFieldEnum]
 
 
+export const HoldReviewOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  hold: 'hold',
+  note: 'note',
+  evidence: 'evidence',
+  clientMessage: 'clientMessage',
+  reviewerId: 'reviewerId',
+  reviewerEmail: 'reviewerEmail'
+} as const
+
+export type HoldReviewOrderByRelevanceFieldEnum = (typeof HoldReviewOrderByRelevanceFieldEnum)[keyof typeof HoldReviewOrderByRelevanceFieldEnum]
+
+
 export const ClientAssessmentOrderByRelevanceFieldEnum = {
   id: 'id',
   userId: 'userId'
@@ -2979,6 +3331,18 @@ export const DailyMealLogOrderByRelevanceFieldEnum = {
 } as const
 
 export type DailyMealLogOrderByRelevanceFieldEnum = (typeof DailyMealLogOrderByRelevanceFieldEnum)[keyof typeof DailyMealLogOrderByRelevanceFieldEnum]
+
+
+export const ExtraFoodOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  date: 'date',
+  name: 'name',
+  state: 'state',
+  requestId: 'requestId'
+} as const
+
+export type ExtraFoodOrderByRelevanceFieldEnum = (typeof ExtraFoodOrderByRelevanceFieldEnum)[keyof typeof ExtraFoodOrderByRelevanceFieldEnum]
 
 
 export const MealAuditLogOrderByRelevanceFieldEnum = {
@@ -3035,6 +3399,21 @@ export const ClientWorkoutSetLogOrderByRelevanceFieldEnum = {
 } as const
 
 export type ClientWorkoutSetLogOrderByRelevanceFieldEnum = (typeof ClientWorkoutSetLogOrderByRelevanceFieldEnum)[keyof typeof ClientWorkoutSetLogOrderByRelevanceFieldEnum]
+
+
+export const WorkoutReportOrderByRelevanceFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  slotId: 'slotId',
+  exerciseId: 'exerciseId',
+  exerciseName: 'exerciseName',
+  body: 'body',
+  reviewNote: 'reviewNote',
+  reviewerId: 'reviewerId',
+  reviewerEmail: 'reviewerEmail'
+} as const
+
+export type WorkoutReportOrderByRelevanceFieldEnum = (typeof WorkoutReportOrderByRelevanceFieldEnum)[keyof typeof WorkoutReportOrderByRelevanceFieldEnum]
 
 
 export const ProgrammeDraftOrderByRelevanceFieldEnum = {
@@ -3112,6 +3491,20 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
 
 
 /**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
  * Reference to a field of type 'Metric'
  */
 export type EnumMetricFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Metric'>
@@ -3129,20 +3522,6 @@ export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
-    
-
-
-/**
- * Reference to a field of type 'Json'
- */
-export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
-    
-
-
-/**
- * Reference to a field of type 'QueryMode'
- */
-export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -3182,6 +3561,20 @@ export type EnumEligibilityStatusFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'HoldSource'
+ */
+export type EnumHoldSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HoldSource'>
+    
+
+
+/**
+ * Reference to a field of type 'HoldDecision'
+ */
+export type EnumHoldDecisionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HoldDecision'>
+    
+
+
+/**
  * Reference to a field of type 'AssessmentStatus'
  */
 export type EnumAssessmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssessmentStatus'>
@@ -3199,6 +3592,13 @@ export type EnumMealTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
  * Reference to a field of type 'MealStatus'
  */
 export type EnumMealStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MealStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'WorkoutReportKind'
+ */
+export type EnumWorkoutReportKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WorkoutReportKind'>
     
 
 
@@ -3369,6 +3769,7 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   session?: Prisma.SessionOmit
   authChallenge?: Prisma.AuthChallengeOmit
+  pendingRegistration?: Prisma.PendingRegistrationOmit
   observation?: Prisma.ObservationOmit
   exercise?: Prisma.ExerciseOmit
   workout?: Prisma.WorkoutOmit
@@ -3383,14 +3784,17 @@ export type GlobalOmitConfig = {
   providerEventInbox?: Prisma.ProviderEventInboxOmit
   waitlistEntry?: Prisma.WaitlistEntryOmit
   registrantScreening?: Prisma.RegistrantScreeningOmit
+  holdReview?: Prisma.HoldReviewOmit
   clientAssessment?: Prisma.ClientAssessmentOmit
   assessmentStageData?: Prisma.AssessmentStageDataOmit
   dailyMealLog?: Prisma.DailyMealLogOmit
+  extraFood?: Prisma.ExtraFoodOmit
   mealAuditLog?: Prisma.MealAuditLogOmit
   nutritionTarget?: Prisma.NutritionTargetOmit
   exerciseSwap?: Prisma.ExerciseSwapOmit
   clientWorkoutSession?: Prisma.ClientWorkoutSessionOmit
   clientWorkoutSetLog?: Prisma.ClientWorkoutSetLogOmit
+  workoutReport?: Prisma.WorkoutReportOmit
   programmeDraft?: Prisma.ProgrammeDraftOmit
   coachingCheckIn?: Prisma.CoachingCheckInOmit
   priorityMessage?: Prisma.PriorityMessageOmit
