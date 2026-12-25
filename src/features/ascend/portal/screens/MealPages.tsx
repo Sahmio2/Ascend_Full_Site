@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { calendarDay, getCalendar } from "@/server/client-portal";
 import { getMealDay, knownFoods, weekOfFood, type MealDay } from "@/server/portal-meals";
 import FoodForm from "./FoodForm";
-import MealActions from "./MealActions";
-import { mealDate, mealStates } from "./plan-data";
+import MealActions, { MealTick } from "./MealActions";
+import { mealDate, mealStates, mealToRecord } from "./plan-data";
 import PortalIcon from "./PortalIcon";
 import { clock, fullDate, planViews, plural, Title, Views, weekday, type Client } from "./PortalPages";
 import RemoveFood from "./RemoveFood";
@@ -32,7 +32,9 @@ export async function NutritionPage({ client, search }: Props) {
     return <MealDetail data={data} meal={meal} />;
   }
   const week = search.view === "week" || !data.isToday;
-  const count = data.meals.length ? `${data.recorded} of ${plural(data.meals.length, "meal update")} recorded` : undefined;
+  const count = data.meals.length ? `${data.recorded} of ${plural(data.meals.length, "meal")} recorded` : undefined;
+  // Today opens on the meal to record now. Every other meal stays one line.
+  const now = data.isToday ? mealToRecord(data.meals.filter(meal => meal.kind && !meal.status), data.day, data.now) : undefined;
   return <>
     <Title subtitle={data.isToday ? count : undefined}>Plan</Title>
     <Views label="Plan view" items={planViews} current="/client/nutrition" />
@@ -41,22 +43,37 @@ export async function NutritionPage({ client, search }: Props) {
       <Link href="/client/nutrition?view=week" aria-current={week ? "page" : undefined} prefetch={false}>This week</Link>
     </nav>
     {week && <>
-      <ul className="ac-day-picker">{data.dates.map(date => {
+      <ul className="ac-days ac-day-picker">{data.dates.map((date, index) => {
         const day = calendarDay(date);
-        return <li key={day}><Link href={`/client/nutrition?view=week&day=${day}`} aria-current={day === data.day ? "date" : undefined}
-          aria-label={fullDate.format(date)} prefetch={false}>{weekday.format(date).slice(0, 1)}</Link></li>;
+        const progress = data.progress[index];
+        return <li key={day}><Link href={`/client/nutrition?view=week&day=${day}`} aria-current={day === data.day ? "date" : undefined} prefetch={false}>
+          <span className="ac-sr">{fullDate.format(date)}{progress !== "none" && `, ${progress} meals recorded`}</span>
+          <span aria-hidden="true">{weekday.format(date).slice(0, 1)}</span>
+          <b aria-hidden="true">{Number(day.slice(-2))}</b>
+          <i aria-hidden="true">{progress === "all" ? <PortalIcon name="check" /> : progress === "some" && <span />}</i>
+        </Link></li>;
       })}</ul>
       <div className="ac-day-title"><h2>{fullDate.format(noon(data.day))}</h2>
         {!data.isFuture && count && <p className="ac-muted">{count}</p>}</div>
     </>}
     <div className="ac-detail">
-      {data.meals.length > 0 && <ul className="ac-rows">{data.meals.map(meal => <li key={meal.key}>
-        <Link className="ac-card ac-meal" href={mealHref(data, "/client/nutrition", { meal: meal.key })} prefetch={false}>
-          <MealSummary name={meal.food || meal.name} detail={sideFoods(meal)} when={mealWhen(meal, data.day)} status={meal.status} />
-        </Link>
-      </li>)}</ul>}
+      {data.meals.length > 0 && <ul className="ac-card ac-meals">{data.meals.map(meal => {
+        const href = mealHref(data, "/client/nutrition", { meal: meal.key });
+        const summary = <Link className="ac-meal-text" href={href} prefetch={false}><small>{mealWhen(meal, data.day)}</small><strong>{meal.food || meal.name}</strong></Link>;
+        if (meal === now && meal.kind) return <li key={meal.key} className="ac-meal-now">
+          {summary}
+          <FoodRows foods={meal.foods} />
+          <MealActions date={data.day} name={meal.name} type={meal.kind} changeHref={mealHref(data, "/client/add-food", { meal: meal.key })} />
+        </li>;
+        const canTick = meal.kind && !data.isFuture && (!meal.status || meal.status === "PLANNED");
+        return <li key={meal.key} className="ac-meal">
+          {summary}
+          {canTick && meal.kind ? <MealTick date={data.day} name={meal.name} type={meal.kind} eaten={meal.status === "PLANNED"} />
+            : meal.status && <b>{mealStates[meal.status]}</b>}
+        </li>;
+      })}</ul>}
       {!data.planned && (data.logs.length > 0
-        ? <ul className="ac-rows">{data.logs.map(log => <li key={log.id} className="ac-card ac-meal"><MealSummary name={log.mealName} status={log.status} /></li>)}</ul>
+        ? <ul className="ac-card ac-meals">{data.logs.map(log => <li key={log.id} className="ac-meal"><span className="ac-meal-text"><strong>{log.mealName}</strong></span><b>{mealStates[log.status]}</b></li>)}</ul>
         : <p className="ac-muted ac-empty">Your current plan started after this day.</p>)}
       {data.planned && !data.meals.length && <p className="ac-muted ac-empty">Sahmi hasn’t added any meals yet.</p>}
       {data.extras.length > 0 && <section aria-labelledby="ac-extra-title">
@@ -66,8 +83,10 @@ export async function NutritionPage({ client, search }: Props) {
           <RemoveFood id={food.id} name={food.name} />
         </li>)}</ul>
       </section>}
-      {!data.isFuture && <Link className="ac-pill" href={mealHref(data, "/client/add-food")} prefetch={false}><PortalIcon name="plus" /> Add food</Link>}
-      {week && data.meals.length > 0 && <Link className="ac-pill" href="/client/groceries" prefetch={false}><PortalIcon name="basket" /> Shopping list</Link>}
+      <div className="ac-pills">
+        {!data.isFuture && <Link className="ac-pill" href={mealHref(data, "/client/add-food")} prefetch={false}><PortalIcon name="plus" /> Add food</Link>}
+        {data.meals.length > 0 && <Link className="ac-pill" href="/client/groceries" prefetch={false}><PortalIcon name="basket" /> Shopping list</Link>}
+      </div>
     </div>
   </>;
 }
@@ -77,16 +96,6 @@ function mealWhen(meal: Meal, day: string) {
   return [meal.food && meal.name, time ? clock.format(time) : meal.time].filter(Boolean).join(" · ");
 }
 
-/** Without a full ingredient list, the card also names what goes with the main food. */
-const sideFoods = (meal: Meal) => meal.foods[0]?.name === meal.food ? meal.foods.slice(1).map(food => food.name).join(", ") : "";
-
-function MealSummary({ name, detail, when, status }: { name: string; detail?: string; when?: string; status?: Meal["status"] }) {
-  return <>
-    <span className="ac-meal-text">{when && <small>{when}</small>}<strong>{name}</strong>{detail && <small>with {detail}</small>}{status && <b>{mealStates[status]}</b>}</span>
-    <span className="ac-meal-tile"><PortalIcon name="meal" /></span>
-  </>;
-}
-
 function FoodRows({ foods }: { foods: { name: string; amount: ReactNode }[] }) {
   return <ul className="ac-food-rows">{foods.map((food, index) => <li key={index}><strong>{food.name}</strong><span>{food.amount}</span></li>)}</ul>;
 }
@@ -94,16 +103,12 @@ function FoodRows({ foods }: { foods: { name: string; amount: ReactNode }[] }) {
 function MealDetail({ data, meal }: { data: MealDay; meal: Meal }) {
   const back = mealHref(data, "/client/nutrition");
   return <div className="ac-meal-page">
-    <div className="ac-meal-top">
-      <Link className="ac-round ac-glass" href={back} aria-label="Back to meals" prefetch={false}><PortalIcon name="back" /></Link>
-      <PortalIcon name="meal" />
-    </div>
+    <Link className="ac-round ac-glass" href={back} aria-label="Back to meals" prefetch={false}><PortalIcon name="back" /></Link>
     <p className="ac-muted">{[!data.isToday && weekday.format(noon(data.day)), mealWhen(meal, data.day)].filter(Boolean).join(" · ")}</p>
     <h1>{meal.food || meal.name}</h1>
-    <h2>On your plan</h2>
-    <FoodRows foods={meal.foods} />
-    {meal.eaten.length > 0 && <><h2>What you ate</h2>
-      <FoodRows foods={meal.eaten.map(food => ({ name: [food.name, food.state].filter(Boolean).join(", "), amount: `${food.grams} g` }))} /></>}
+    {meal.eaten.length > 0 && <section className="ac-card ac-foods-card"><h2>What you ate</h2>
+      <FoodRows foods={meal.eaten.map(food => ({ name: [food.name, food.state].filter(Boolean).join(", "), amount: `${food.grams} g` }))} /></section>}
+    <section className="ac-card ac-foods-card"><h2>On your plan</h2><FoodRows foods={meal.foods} /></section>
     {!meal.kind ? <p className="ac-bar ac-muted">This meal can’t be recorded yet. Tell Sahmi at your next check-in.</p>
       : data.isFuture ? <p className="ac-bar ac-muted">You can record this meal on the day.</p>
         : <MealActions date={data.day} name={meal.name} type={meal.kind} status={meal.status} back={back}
@@ -116,15 +121,20 @@ export async function AddFoodPage({ client, search }: Props) {
   const meal = search.meal === undefined ? undefined : data.meals.find(item => item.key === search.meal);
   if (data.isFuture || (search.meal !== undefined && !meal?.kind)) notFound();
   const back = mealHref(data, "/client/nutrition");
+  // A changed meal starts from what is already known, so only the difference needs typing.
+  const start = !meal ? [] : meal.eaten.length
+    ? meal.eaten.map(food => ({ name: food.name, state: food.state ?? "", grams: String(food.grams) }))
+    : meal.foods.map(food => ({ name: food.name, state: "", grams: food.amount.match(/^([\d,.]+)\s*g$/i)?.[1].replaceAll(",", "") ?? "" }));
   return <>
     <Title back={{ href: meal ? mealHref(data, "/client/nutrition", { meal: meal.key }) : back, label: "Back" }}
       subtitle={[!data.isToday && fullDate.format(noon(data.day)), meal && `Instead of ${meal.food || meal.name}`].filter(Boolean).join(" · ") || undefined}>
       {meal ? "What did you eat?" : "Add food"}</Title>
     <div className="ac-detail">
-      <FoodForm date={data.day} known={known} back={back} meal={meal?.kind && { type: meal.kind, name: meal.name }} />
-      <ul className="ac-rows ac-later" aria-label="Coming soon">
-        <li className="ac-row"><span className="ac-tile"><PortalIcon name="camera" /></span><span><strong>Snap meal</strong><small>Coming soon</small></span></li>
-        <li className="ac-row"><span className="ac-tile"><PortalIcon name="barcode" /></span><span><strong>Scan barcode</strong><small>Coming soon</small></span></li>
+      <FoodForm date={data.day} known={known.names} recent={known.recent} back={back} start={start}
+        meal={meal?.kind && { type: meal.kind, name: meal.name, changed: meal.eaten.length > 0 }} />
+      <ul className="ac-later" aria-label="Coming soon">
+        <li><PortalIcon name="camera" /><span><strong>Snap meal</strong><small>Coming soon</small></span></li>
+        <li><PortalIcon name="barcode" /><span><strong>Scan barcode</strong><small>Coming soon</small></span></li>
       </ul>
     </div>
   </>;

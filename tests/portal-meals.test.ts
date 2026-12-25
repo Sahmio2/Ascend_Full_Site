@@ -5,6 +5,7 @@ import { db } from '../src/server/db';
 import { issueUserSession } from '../src/server/auth';
 import { calendarDay, getCalendar } from '../src/server/client-portal';
 import { getMealDay, knownFoods, weekOfFood } from '../src/server/portal-meals';
+import { mealsFrom, mealToRecord } from '../src/features/ascend/portal/screens/plan-data';
 import { POST as postMeal } from '../src/app/api/client/meals/route';
 import { DELETE as deleteFood, POST as postFood } from '../src/app/api/client/foods/route';
 import { GET as getActivity } from '../src/app/api/coach/clients/[id]/activity/route';
@@ -48,6 +49,24 @@ test('Each meal keeps its own record, and an unrecorded meal is not a skipped on
   assert.deepEqual(data.meals.map(item => item.status), [undefined, 'CHANGED', undefined]);
   assert.equal(data.recorded, 1);
   assert.deepEqual(data.meals[1].eaten, [{ name: 'Moi moi', grams: 120, state: 'steamed' }]);
+});
+
+test('Meals follow the clock when every one has a time, and keep the plan’s order otherwise', () => {
+  const plan = [{ meal: 'Dinner', time: '19:00' }, { meal: 'Snack', time: '16:00' }];
+  assert.deepEqual(mealsFrom(plan).map(item => [item.name, item.key]), [['Snack', 'meal-2'], ['Dinner', 'meal-1']]);
+  assert.deepEqual(mealsFrom([...plan, { meal: 'Lunch' }]).map(item => item.name), ['Dinner', 'Snack', 'Lunch']);
+  const at = (time: string) => mealToRecord(mealsFrom(plan), today, new Date(`${today}T${time}:00+01:00`))?.name;
+  assert.deepEqual([at('08:00'), at('17:00'), at('20:00')], ['Snack', 'Snack', 'Dinner']);
+});
+
+test('The week marks a day as complete only when every planned meal is recorded', async () => {
+  const mark = async () => { const data = await getMealDay(client); return data.progress[data.dates.map(calendarDay).indexOf(today)]; };
+  assert.equal(await mark(), 'none');
+  await meal('SKIPPED');
+  assert.equal(await mark(), 'some');
+  await meal('PLANNED', { mealType: 'BREAKFAST', mealName: 'Breakfast' });
+  await meal('PLANNED', { mealType: 'DINNER', mealName: 'Dinner' });
+  assert.equal(await mark(), 'all');
 });
 
 test('A changed meal later marked eaten no longer lists the other foods', async () => {
@@ -101,8 +120,8 @@ test('A day before the current plan shows what was logged then, not the new plan
 
 test('The shopping list adds up seven days and keeps amounts without grams as written', () => {
   assert.deepEqual(weekOfFood(NUTRITION), [
-    { name: 'Oats · dry', amount: '490 g' }, { name: 'Boiled eggs', amount: '1,050 g' }, { name: 'White rice, dry', amount: '700 g' },
-    { name: 'Pepper', amount: '2 pieces a day' }, { name: 'Eba', amount: '1,260 g' },
+    { name: 'Oats · dry', amount: '490 g' }, { name: 'Boiled eggs', amount: '1.05 kg' }, { name: 'White rice, dry', amount: '700 g' },
+    { name: 'Pepper', amount: '2 pieces a day' }, { name: 'Eba', amount: '1.26 kg' },
   ]);
   assert.deepEqual(weekOfFood(null), []);
 });
@@ -112,6 +131,7 @@ test('Sahmi sees added food, and names typed before are suggested again', async 
   const response = await getActivity(new Request(`${ORIGIN}/api/coach/clients/${client.userId}/activity`, { headers: { Cookie: coachCookie } }), { params: Promise.resolve({ id: client.userId }) });
   const { extraFoods } = await response.json();
   assert.deepEqual(extraFoods.map((item: { name: string; grams: number }) => [item.name, item.grams]), [['Suya', 120]]);
-  const names = await knownFoods(client);
+  const { names, recent } = await knownFoods(client);
+  assert.deepEqual(recent, [{ name: 'Suya', grams: 120, state: '' }]);
   assert.ok(names.includes('Suya') && names.includes('White rice, dry'));
 });

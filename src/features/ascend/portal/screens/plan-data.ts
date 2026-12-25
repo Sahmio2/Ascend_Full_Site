@@ -4,6 +4,7 @@ type Row = Record<string, unknown>;
 export const mealStates: Record<MealStatus, string> = {
   NOT_RECORDED: "", PLANNED: "Eaten", CHANGED: "Changed", SKIPPED: "Skipped",
 };
+const clockTime = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const mealTypes: MealType[] = ["BREAKFAST", "LUNCH", "DINNER", "SNACK"];
 
 export function rows(value: unknown): Row[] {
@@ -23,7 +24,7 @@ function plannedFood(text: string) {
 }
 
 export function mealsFrom(value: unknown) {
-  return rows(value).flatMap((row, index) => {
+  const meals = rows(value).flatMap((row, index) => {
     const name = field(row, "meal") || field(row, "name");
     const food = field(row, "food");
     if (!name && !food) return [];
@@ -46,10 +47,21 @@ export function mealsFrom(value: unknown) {
         : [...(food ? [{ name: food, amount: field(row, "amount") }] : []), ...(other ? [plannedFood(other)] : [])],
     }];
   });
+  // A day reads in the order it is eaten. Without a time for every meal, Sahmi's order stands.
+  return meals.every(meal => clockTime.test(meal.time)) ? meals.sort((a, b) => a.time.localeCompare(b.time)) : meals;
+}
+
+/** The latest meal already due comes first, then the next one. Plans without times go in order. */
+export function mealToRecord<T extends { time: string }>(open: T[], day: string, now: Date): T | undefined {
+  const timed = open.flatMap(meal => {
+    const time = mealDate(day, meal.time);
+    return time ? [{ meal, time }] : [];
+  }).sort((a, b) => +a.time - +b.time);
+  return timed.findLast(item => item.time <= now)?.meal ?? timed[0]?.meal ?? open[0];
 }
 
 export function mealDate(day: string, time: string) {
-  return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)
+  return clockTime.test(time)
     ? new Date(`${day}T${time}:00+01:00`)
     : null;
 }

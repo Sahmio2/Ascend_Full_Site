@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { db } from "@/server/db";
 import { calendarDay, getCalendar, getCheckIn, getPortalClient, portalTimeZone } from "@/server/client-portal";
-import { mealDate, mealsFrom } from "./plan-data";
+import { mealDate, mealsFrom, mealToRecord } from "./plan-data";
 import { featuredWorkout, getTrainingWeek, type TrainingWeek } from "@/server/portal-week";
 import PortalIcon from "./PortalIcon";
 
@@ -66,12 +66,7 @@ export async function TodayPage({ client }: { client: Client }) {
 
   const recorded = new Set(loggedMeals.map(item => item.mealType));
   const open = meals.filter(meal => meal.kind && !recorded.has(meal.kind));
-  const timed = open.flatMap(meal => {
-    const time = mealDate(week.day, meal.time);
-    return time ? [{ meal, time }] : [];
-  }).sort((a, b) => +a.time - +b.time);
-  // The latest meal already due comes first, then the next one. Plans without times go in order.
-  const nextMeal = timed.findLast(item => item.time <= week.now)?.meal ?? timed[0]?.meal ?? open[0];
+  const nextMeal = mealToRecord(open, week.day, week.now);
   const mealTime = nextMeal && mealDate(week.day, nextMeal.time);
 
   return (
