@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AccessShell from "./AccessShell";
+import { authErrorMessage } from "./authMessages";
 
 export default function ClientLoginForm() {
   const router = useRouter();
@@ -33,14 +34,11 @@ export default function ClientLoginForm() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "Failed to send code.");
+        throw new Error(authErrorMessage(data, "Failed to send code."));
       }
 
       // Store email temporarily in sessionStorage for verify page
       sessionStorage.setItem("ascend_login_email", email.trim().toLowerCase());
-      if (data.devCode) {
-        sessionStorage.setItem("ascend_dev_otp", data.devCode);
-      }
       router.push(`/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`);
     } catch (err: any) {
       setError(err.message || "Something went wrong. Please try again.");

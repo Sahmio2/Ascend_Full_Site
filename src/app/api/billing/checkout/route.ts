@@ -21,6 +21,9 @@ export const POST = handler(async (request: Request) => {
 
   if (hasPaidMembership(user.membership)) throw new ApiError(409, 'MEMBERSHIP_ALREADY_PAID');
 
+  // Age, health and equipment checks come from registration, so nobody pays without it
+  if (!user.screening) throw new ApiError(403, 'REGISTRATION_REQUIRED');
+
   const assessment = await prisma.clientAssessment.findUnique({
     where: { userId },
     select: { status: true },
@@ -28,22 +31,20 @@ export const POST = handler(async (request: Request) => {
   if (assessment?.status === 'SAFETY_HELD') throw new ApiError(403, 'SAFETY_HOLD_ACTIVE');
 
   // Check eligibility gates
-  if (user.screening) {
-    if (user.screening.eligibility === 'UNDER_16' || user.screening.ageRange === 'under_16') {
-      throw new ApiError(403, 'AGE_RESTRICTED_UNDER_16');
-    }
-    if (user.screening.eligibility === 'SAFETY_HOLD') {
-      throw new ApiError(403, 'SAFETY_HOLD_ACTIVE');
-    }
-    if (user.screening.eligibility === 'GUARDIAN_PENDING' || user.screening.ageRange === '16_17') {
-      throw new ApiError(403, 'GUARDIAN_CONSENT_REQUIRED');
-    }
-    if (user.screening.eligibility === 'NOT_READY') {
-      throw new ApiError(403, 'REGISTRATION_FOLLOW_UP_REQUIRED');
-    }
-    if (user.screening.eligibility === 'EQUIPMENT_HOLD') {
-      throw new ApiError(403, 'EQUIPMENT_HOLD_ACTIVE');
-    }
+  if (user.screening.eligibility === 'UNDER_16' || user.screening.ageRange === 'under_16') {
+    throw new ApiError(403, 'AGE_RESTRICTED_UNDER_16');
+  }
+  if (user.screening.eligibility === 'SAFETY_HOLD') {
+    throw new ApiError(403, 'SAFETY_HOLD_ACTIVE');
+  }
+  if (user.screening.eligibility === 'GUARDIAN_PENDING' || user.screening.ageRange === '16_17') {
+    throw new ApiError(403, 'GUARDIAN_CONSENT_REQUIRED');
+  }
+  if (user.screening.eligibility === 'NOT_READY') {
+    throw new ApiError(403, 'REGISTRATION_FOLLOW_UP_REQUIRED');
+  }
+  if (user.screening.eligibility === 'EQUIPMENT_HOLD') {
+    throw new ApiError(403, 'EQUIPMENT_HOLD_ACTIVE');
   }
 
   // Reserve capacity slot atomically

@@ -1,7 +1,9 @@
 import { z } from 'zod';
+import { db } from '@/server/db';
 import { handler, json, body, assertOrigin } from '@/server/http';
 import { createAuthChallenge } from '@/server/challenges';
 import { checkLoginRateLimit } from '@/server/rateLimit';
+import { assertClientLogin, requireCoachTicket } from '@/server/coach-login';
 
 export const runtime = 'nodejs';
 
@@ -17,6 +19,12 @@ export const POST = handler(async (request: Request) => {
   const normalizedEmail = email.toLowerCase().trim();
 
   checkLoginRateLimit(normalizedEmail);
+
+  if (type === 'COACH_MFA') {
+    await requireCoachTicket(request, normalizedEmail);
+  } else {
+    assertClientLogin(await db().user.findUnique({ where: { email: normalizedEmail }, select: { role: true } }));
+  }
 
   const result = await createAuthChallenge({
     identifier: normalizedEmail,

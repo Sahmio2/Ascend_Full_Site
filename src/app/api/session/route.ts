@@ -6,6 +6,7 @@ import { requireUser, tokenHash } from '@/server/auth';
 import { handler, json, assertOrigin, body, ApiError } from '@/server/http';
 import { verifyPassword } from '@/server/passwords';
 import { checkLoginRateLimit, resetLoginRateLimit } from '@/server/rateLimit';
+import { assertClientLogin } from '@/server/coach-login';
 
 export const runtime = 'nodejs';
 
@@ -57,6 +58,9 @@ export const POST = handler(async request => {
   if (!isValid) {
     throw new ApiError(401, 'INVALID_CREDENTIALS');
   }
+
+  // A password alone never opens a coach session
+  assertClientLogin(user);
 
   // Session rotation: revoke any existing active sessions for this user
   await prisma.session.updateMany({

@@ -1,7 +1,9 @@
 import { z } from 'zod';
+import { db } from '@/server/db';
 import { handler, json, body, assertOrigin } from '@/server/http';
 import { createAuthChallenge } from '@/server/challenges';
 import { checkLoginRateLimit } from '@/server/rateLimit';
+import { assertClientLogin } from '@/server/coach-login';
 
 export const runtime = 'nodejs';
 
@@ -17,6 +19,7 @@ export const POST = handler(async (request: Request) => {
 
   // Rate limit by email
   checkLoginRateLimit(normalizedEmail);
+  assertClientLogin(await db().user.findUnique({ where: { email: normalizedEmail }, select: { role: true } }));
 
   // Issue 6-digit OTP challenge
   const result = await createAuthChallenge({
@@ -28,7 +31,6 @@ export const POST = handler(async (request: Request) => {
     ok: true,
     message: 'Verification code sent to your email address.',
     expiresAt: result.expiresAt.toISOString(),
-    // Include devCode only in test/development for test assertions
     ...(result.devCode ? { devCode: result.devCode } : {}),
   });
 });

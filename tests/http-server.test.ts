@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import 'dotenv/config';
 import { db } from '../src/server/db';
 import { hashPassword } from '../src/server/passwords';
+import { issueUserSession } from '../src/server/auth';
 
 const TEST_PORT = 3009;
 let ORIGIN = `http://localhost:${TEST_PORT}`;
@@ -67,6 +68,7 @@ before(async () => {
         detached: true,
         env: {
           ...process.env,
+          NODE_ENV: 'development',
           PORT: String(TEST_PORT),
           APP_ORIGIN: ORIGIN,
         },
@@ -275,3 +277,31 @@ test('HTTP 4: Logout via HTTP DELETE /api/session revokes session and rejects fu
   assert.equal(afterLogoutRes.status, 401, 'Revoked session cookie must return 401 Unauthorized');
 });
 
+test('HTTP: Coach portal needs a coach session and the old unguarded pages are gone', async () => {
+  const prisma = db();
+  const open = (path: string, token?: string) => fetch(`${ORIGIN}${path}`, {
+    redirect: 'manual',
+    headers: token ? { Cookie: `ascend_session=${token}` } : {},
+  });
+  const coachEmail = 'http_coach@test.internal';
+  await prisma.user.deleteMany({ where: { email: coachEmail } });
+  const coach = await prisma.user.create({ data: { email: coachEmail, role: 'COACH' } });
+  const client = await prisma.user.findUniqueOrThrow({ where: { email: USER_A_EMAIL } });
+  try {
+    const clientSession = await issueUserSession(client.id);
+    const coachSession = await issueUserSession(coach.id);
+    for (const path of ['/coach-portal', '/coach-portal/clients']) {
+      for (const token of [undefined, clientSession.token]) {
+        const res = await open(path, token);
+        assert.equal(res.status, 307, `${path} must redirect without a coach session`);
+        assert.match(res.headers.get('location') ?? '', /\/coach\/login$/);
+      }
+      assert.equal((await open(path, coachSession.token)).status, 200);
+    }
+    for (const path of ['/coach/CoachPortalPage', '/auth/CoachLoginPage', '/auth/ClientLoginPage']) {
+      assert.equal((await open(path)).status, 404, `${path} must not be public`);
+    }
+  } finally {
+    await prisma.user.deleteMany({ where: { email: coachEmail } });
+  }
+});

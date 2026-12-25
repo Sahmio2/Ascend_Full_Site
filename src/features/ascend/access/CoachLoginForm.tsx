@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AccessShell from "./AccessShell";
+import { authErrorMessage } from "./authMessages";
 
 export default function CoachLoginForm() {
   const router = useRouter();
@@ -34,7 +35,7 @@ export default function CoachLoginForm() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "Invalid coach credentials.");
+        throw new Error(authErrorMessage(data, "Invalid coach credentials."));
       }
 
       sessionStorage.setItem("ascend_coach_email", email.trim().toLowerCase());

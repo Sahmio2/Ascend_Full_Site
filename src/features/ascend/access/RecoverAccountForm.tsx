@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AccessShell from "./AccessShell";
+import { authErrorMessage } from "./authMessages";
 
 export default function RecoverAccountForm() {
   const router = useRouter();
@@ -33,7 +34,7 @@ export default function RecoverAccountForm() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "Recovery request failed.");
+        throw new Error(authErrorMessage(data, "Recovery request failed."));
       }
 
       sessionStorage.setItem("ascend_login_email", email.trim().toLowerCase());

@@ -3,6 +3,7 @@
 import { FormEvent, ReactNode, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { coachPortalAdapter } from "./coachPortalAdapter";
+import { coachSignOut } from "./coachSignOut";
 
 type View = "overview" | "people" | "applications" | "checkins" | "delivery" | "workouts" | "system";
 type Person = {
@@ -146,7 +147,7 @@ function AssessmentDetail({ person }: { person: Person }) {
   );
 }
 
-export default function CoachDashboard({ coachName, signOutPath }: { coachName: string; signOutPath: string }) {
+export default function CoachDashboard({ coachName }: { coachName: string }) {
   const [view, setView] = useState<View>("overview");
   const [people, setPeople] = useState<Person[]>(samplePeople);
   const [activities, setActivities] = useState<Activity[]>(sampleActivity);
@@ -295,7 +296,10 @@ export default function CoachDashboard({ coachName, signOutPath }: { coachName: 
         </nav>
         <div className="sidebar-bottom">
           <div className="coach-profile-mini"><span>{initials(coachName)}</span><div><strong>{coachName}</strong><small>Head coach</small></div></div>
-          <a href={signOutPath}>Sign out</a>
+          <a href="/coach/login" onClick={(event) => {
+            event.preventDefault();
+            coachSignOut().catch(() => window.alert("We couldn’t sign you out. Please try again."));
+          }}>Sign out</a>
         </div>
       </aside>
 

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import AccessShell from "./AccessShell";
+import { authErrorMessage } from "./authMessages";
 
 export default function CoachVerifyForm() {
   const router = useRouter();
@@ -58,7 +59,7 @@ export default function CoachVerifyForm() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "MFA verification failed.");
+        throw new Error(authErrorMessage(data, "MFA verification failed."));
       }
 
       setSuccess("Coach identity verified. Loading Coach Studio...");
@@ -88,10 +89,10 @@ export default function CoachVerifyForm() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "Failed to resend code.");
+        throw new Error(authErrorMessage(data, "Failed to resend code."));
       }
 
-      setSuccess("A new MFA code has been dispatched to your coach device.");
+      setSuccess("A new MFA code has been sent to your coach email.");
       setCooldown(60);
     } catch (err: any) {
       setError(err.message || "Failed to resend code.");

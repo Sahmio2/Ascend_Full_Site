@@ -1200,39 +1200,6 @@ form .access-button-row:not(.access-modal-actions) button {
   margin-bottom: 24px;
 }
 
-.access-dev-code-banner {
-  margin-top: -8px;
-  margin-bottom: 16px;
-  padding: 8px 12px;
-  background: var(--card-tag-bg);
-  border: 1px dashed var(--card-secondary-border);
-  border-radius: 8px;
-  font-size: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  color: var(--card-ink);
-}
-
-.access-dev-code-banner strong {
-  color: var(--card-accent);
-  letter-spacing: 0.1em;
-}
-
-.access-dev-code-fill {
-  background: var(--access-btn);
-  color: var(--access-btn-text);
-  border: none;
-  border-radius: 4px;
-  padding: 6px 12px;
-  min-height: 32px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 /* Account Overview - Waitlist Card Visual Style */
 .account-overview-shell {
   font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;

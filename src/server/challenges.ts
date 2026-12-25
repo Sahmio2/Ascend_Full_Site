@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { db } from './db';
 import { ApiError } from './http';
+import { sendLoginCode } from './email';
 import type { ChallengeType } from '../generated/prisma/client';
 
 export const CHALLENGE_TTL_MS = 10 * 60 * 1000; // 10 minutes
@@ -14,12 +15,12 @@ function hashChallengeCode(code: string, identifier: string): string {
 export interface CreateChallengeResult {
   challengeId: string;
   expiresAt: Date;
-  /** Available in test mode or local development */
+  /** Returned only while automated tests run */
   devCode?: string;
 }
 
 /**
- * Creates a cryptographically random 6-digit OTP challenge.
+ * Creates a cryptographically random 6-digit OTP challenge and emails it.
  * Enforces resend cooldown, invalidates older unconsumed challenges, and hashes the OTP.
  */
 export async function createAuthChallenge({
@@ -77,15 +78,18 @@ export async function createAuthChallenge({
     },
   });
 
-  // Log in dev / test mode so engineers and automated tests can observe challenge delivery
-  if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
-    console.log(`[AUTH CHALLENGE] ${type} code for ${normalizedId}: ${code}`);
+  try {
+    await sendLoginCode({ to: normalizedId, code, type, challengeId: record.id });
+  } catch (error) {
+    // Cancel the undelivered code so the resend cooldown does not block another try.
+    await client.authChallenge.update({ where: { id: record.id }, data: { consumedAt: new Date() } });
+    throw error;
   }
 
   return {
     challengeId: record.id,
     expiresAt,
-    devCode: process.env.NODE_ENV === 'test' || !process.env.VERCEL ? code : undefined,
+    devCode: process.env.NODE_ENV === 'test' ? code : undefined,
   };
 }
 
@@ -141,13 +145,15 @@ export async function verifyAuthChallenge({
   const newAttempts = challenge.attempts + 1;
   const isLockedOut = !isMatch && newAttempts >= challenge.maxAttempts;
 
-  await client.authChallenge.update({
-    where: { id: challenge.id },
+  // Matching on the attempt count read above stops parallel guesses from sharing one attempt.
+  const claimed = await client.authChallenge.updateMany({
+    where: { id: challenge.id, consumedAt: null, attempts: challenge.attempts },
     data: {
       attempts: { increment: 1 },
       ...(isMatch || isLockedOut ? { consumedAt: now } : {}),
     },
   });
+  if (!claimed.count) throw new ApiError(409, 'VERIFICATION_IN_PROGRESS');
 
   if (!isMatch) {
     if (isLockedOut) {

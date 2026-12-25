@@ -4,18 +4,22 @@ import { handler, json, body, assertOrigin } from '@/server/http';
 import { verifyAuthChallenge } from '@/server/challenges';
 import { issueUserSession, getAccountSnapshot } from '@/server/auth';
 import { resetLoginRateLimit } from '@/server/rateLimit';
+import { assertClientLogin } from '@/server/coach-login';
+import { assertOldEnough, registrationAnswers, saveRegistration } from '@/server/registration';
 
 export const runtime = 'nodejs';
 
 const schema = z.object({
   email: z.string().email(),
   code: z.string().min(6).max(6),
+  registration: registrationAnswers.optional(),
 });
 
 export const POST = handler(async (request: Request) => {
   assertOrigin(request);
   const data = await body(request);
-  const { email, code } = schema.parse(data);
+  const { email, code, registration } = schema.parse(data);
+  if (registration) assertOldEnough(registration);
   const normalizedEmail = email.toLowerCase().trim();
 
   // Verify challenge
@@ -28,18 +32,23 @@ export const POST = handler(async (request: Request) => {
   const prisma = db();
 
   // Find or create single user record
-  let user = await prisma.user.findUnique({
+  const existing = await prisma.user.findUnique({
     where: { email: normalizedEmail },
   });
 
-  if (!user) {
-    user = await prisma.user.create({
+  assertClientLogin(existing);
+
+  // The code proved ownership of this address, so its registration answers can now be saved
+  const user = await prisma.$transaction(async (tx) => {
+    const account = existing ?? await tx.user.create({
       data: {
         email: normalizedEmail,
         role: 'CLIENT',
       },
     });
-  }
+    if (registration) await saveRegistration(tx, account.id, registration);
+    return account;
+  });
 
   // Issue server session and get authoritative state
   const session = await issueUserSession(user.id);

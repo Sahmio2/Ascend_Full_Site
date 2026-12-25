@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { coachSignOut } from "./coachSignOut";
 import ClearableSearchInput from "@/components/ClearableSearchInput";
 import "@/styles/ascend-coach-studio.css";
 
@@ -165,13 +166,11 @@ const INITIAL_NUTRITION: NutritionItem[] = [
 
 export interface CoachStudioProps {
   coachName?: string;
-  signOutPath?: string;
   onSwitchToLegacy?: () => void;
 }
 
 export default function CoachStudio({
   coachName = "Sahmi El",
-  signOutPath = "/login",
   onSwitchToLegacy,
 }: CoachStudioProps) {
   // Navigation & Theme
@@ -583,14 +582,16 @@ export default function CoachStudio({
               <strong>{coachName}</strong>
               <small>Coach · Owner</small>
             </div>
-            <a
-              href={signOutPath}
+            <button
+              type="button"
+              onClick={() => coachSignOut().catch(() => showToast("We couldn’t sign you out. Please try again."))}
               className="icon-btn"
               style={{ width: "26px", height: "26px", marginLeft: "auto" }}
               title="Sign out"
+              aria-label="Sign out"
             >
               <SvgIcon name="logout" style={{ width: "13px", height: "13px" }} />
-            </a>
+            </button>
           </div>
         </div>
       </aside>

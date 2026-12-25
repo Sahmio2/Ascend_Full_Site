@@ -1,12 +1,9 @@
+import CoachPortalPage from "@/features/ascend/coach/CoachPortalPage";
+import { requireCoachPage } from "@/server/coach-portal";
+
 export const dynamic = "force-dynamic";
 
-import ProtectedRoute from "@/components/ProtectedRoute";
-import CoachPortalPage from "@/pages/coach/CoachPortalPage";
-
-export default function Page() {
-  return (
-    <ProtectedRoute requiredRole="coach">
-      <CoachPortalPage />
-    </ProtectedRoute>
-  );
+export default async function Page() {
+  await requireCoachPage();
+  return <CoachPortalPage />;
 }

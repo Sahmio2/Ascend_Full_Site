@@ -13,10 +13,11 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "check": "prisma validate && prisma generate && tsc --noEmit",
-    "test": "node --import tsx --test tests/*.test.ts",
+    "test": "NODE_ENV=test node --import tsx --test tests/*.test.ts",
     "prisma:generate": "prisma generate",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "node --import tsx prisma/seed.ts",
+    "coach:setup": "node --import tsx scripts/setup-coach.ts",
     "dev:session": "node --import tsx scripts/dev-session.ts"
   },
   "dependencies": {

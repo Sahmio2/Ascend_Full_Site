@@ -39,7 +39,7 @@ export default function CoachPortalPage() {
             ← Return to Modern SaaS Coach Studio
           </button>
         </div>
-        <CoachDashboard coachName="Sahmi El" signOutPath="/login" />
+        <CoachDashboard coachName="Sahmi El" />
       </div>
     );
   }
@@ -47,7 +47,6 @@ export default function CoachPortalPage() {
   return (
     <CoachStudio
       coachName="Sahmi El"
-      signOutPath="/login"
       onSwitchToLegacy={() => setViewMode("legacy")}
     />
   );

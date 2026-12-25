@@ -186,6 +186,9 @@ export default function MembershipBilling() {
                 {snapshot?.status === "expired" && !snapshot.capacity.isAvailable && (
                   <Link href="/waitlist" className="access-btn-secondary">Join the waitlist</Link>
                 )}
+                {snapshot?.status === "registration" && (
+                  <Link href="/register" className="access-btn-main">Complete registration</Link>
+                )}
                 {canStartCheckout && (
                   <button
                     type="button"

@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AccessShell from "./AccessShell";
+import { authErrorMessage } from "./authMessages";
+import { storePendingRegistration } from "./pendingRegistration";
 
 interface StepChoice {
   id: string;
@@ -185,41 +187,39 @@ export default function RegisterForm() {
       return;
     }
 
-    // Final step: Submit complete screening & dispatch OTP
+    // Final step: check the answers and email a code. They are saved once the code is entered.
     setLoading(true);
     setError(null);
 
     try {
+      const emailVal = (answers.email || currentAnswer).trim().toLowerCase();
+      const registration = {
+        firstName: answers.firstName || "",
+        whatsappNumber: answers.whatsappNumber || "",
+        mainGoal: answers.mainGoal || "",
+        gymExperience: answers.gymExperience || "",
+        trainingLocation: answers.trainingLocation || "",
+        daysPerWeek: answers.daysPerWeek || "",
+        ageRange: answers.ageRange || "",
+        medicalClearance: answers.medicalClearance || "",
+        readySevenDays: answers.readySevenDays || "",
+      };
       const res = await fetch("/api/screening", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Origin: window.location.origin,
         },
-        body: JSON.stringify({
-          firstName: answers.firstName || "",
-          whatsappNumber: answers.whatsappNumber || "",
-          email: (answers.email || currentAnswer).trim().toLowerCase(),
-          mainGoal: answers.mainGoal || "",
-          gymExperience: answers.gymExperience || "",
-          trainingLocation: answers.trainingLocation || "",
-          daysPerWeek: answers.daysPerWeek || "",
-          ageRange: answers.ageRange || "",
-          medicalClearance: answers.medicalClearance || "No",
-          readySevenDays: answers.readySevenDays || "Yes",
-        }),
+        body: JSON.stringify({ ...registration, email: emailVal }),
       });
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || data.message || "Failed to complete registration.");
+        throw new Error(authErrorMessage(data, "Failed to complete registration."));
       }
 
-      const emailVal = (answers.email || currentAnswer).trim().toLowerCase();
+      storePendingRegistration({ email: emailVal, answers: registration });
       sessionStorage.setItem("ascend_login_email", emailVal);
-      if (data.devCode) {
-        sessionStorage.setItem("ascend_dev_otp", data.devCode);
-      }
 
       router.push(`/verify-email?email=${encodeURIComponent(emailVal)}&context=signup`);
     } catch (err: any) {

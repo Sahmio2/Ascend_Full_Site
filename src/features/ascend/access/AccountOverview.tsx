@@ -12,6 +12,7 @@ type OverviewAction = { label: string; href: string } | { label: string; guidanc
 
 const overviewActions: Record<AccountStatusKey, OverviewAction | null> = {
   payment: null,
+  registration: { label: "Complete registration", href: "/register" },
   active: { label: "Manage coaching membership", href: membershipPath },
   assessment: { label: journeyLabel, href: "/assessment" },
   review: { label: "Review submitted assessment", href: "/assessment" },
@@ -92,6 +93,9 @@ export default function AccountOverview() {
       const data = await response.json().catch(() => null);
       if (data?.error === "CAPACITY_FULL_FOUNDING_10" || data?.error === "CAPACITY_FULL_WEEKLY_3") {
         throw new Error("Coaching is currently at capacity. Check your account again before trying to pay.");
+      }
+      if (data?.error === "REGISTRATION_REQUIRED") {
+        throw new Error("Complete your registration before paying.");
       }
       if (!response.ok || !data?.authorizationUrl) {
         throw new Error("Payment could not start. Please try again.");

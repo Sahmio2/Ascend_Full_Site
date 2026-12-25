@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import AccessShell from "./AccessShell";
+import { authErrorMessage } from "./authMessages";
+import { clearPendingRegistration, readPendingRegistration } from "./pendingRegistration";
 
 export default function VerifyEmailForm() {
   const router = useRouter();
@@ -16,7 +18,6 @@ export default function VerifyEmailForm() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
-  const [devOtp, setDevOtp] = useState<string | null>(null);
 
   useEffect(() => {
     const qEmail = searchParams?.get("email");
@@ -29,11 +30,6 @@ export default function VerifyEmailForm() {
     } else {
       const stored = sessionStorage.getItem("ascend_login_email");
       if (stored) setEmail(stored);
-    }
-
-    const storedDevOtp = sessionStorage.getItem("ascend_dev_otp");
-    if (storedDevOtp) {
-      setDevOtp(storedDevOtp);
     }
   }, [searchParams]);
 
@@ -56,6 +52,12 @@ export default function VerifyEmailForm() {
       return;
     }
 
+    const registration = context === "signup" ? readPendingRegistration(email) : null;
+    if (context === "signup" && !registration) {
+      setError("Your registration answers are no longer in this tab. Go back and register again.");
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
@@ -68,14 +70,15 @@ export default function VerifyEmailForm() {
           "Content-Type": "application/json",
           Origin: window.location.origin,
         },
-        body: JSON.stringify({ email, code: code.trim() }),
+        body: JSON.stringify({ email, code: code.trim(), ...(registration ? { registration } : {}) }),
       });
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "Verification failed. Check the code.");
+        throw new Error(authErrorMessage(data, "Verification failed. Check the code."));
       }
 
+      if (registration) clearPendingRegistration();
       setSuccess("Verification successful. Redirecting...");
       const destination = isCoach
         ? "/coach-portal"
@@ -109,12 +112,7 @@ export default function VerifyEmailForm() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "Failed to resend code.");
-      }
-
-      if (data.devCode) {
-        sessionStorage.setItem("ascend_dev_otp", data.devCode);
-        setDevOtp(data.devCode);
+        throw new Error(authErrorMessage(data, "Failed to resend code."));
       }
 
       setSuccess("A fresh 6-digit verification code has been dispatched.");
@@ -171,19 +169,6 @@ export default function VerifyEmailForm() {
           />
         </div>
 
-        {devOtp && (
-          <div className="access-dev-code-banner">
-            <span>Dev code: <strong>{devOtp}</strong></span>
-            <button
-              type="button"
-              className="access-dev-code-fill"
-              onClick={() => setCode(devOtp)}
-            >
-              Fill code
-            </button>
-          </div>
-        )}
-
         <button type="submit" className="access-btn-main" disabled={loading || code.length !== 6}>
           {loading ? "Verifying..." : "Verify and continue →"}
         </button>
@@ -198,7 +183,7 @@ export default function VerifyEmailForm() {
             {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend code"}
           </button>
           <Link
-            href={isCoach ? "/coach/login" : "/login"}
+            href={isCoach ? "/coach/login" : context === "signup" ? "/register" : "/login"}
             className="access-btn-secondary"
           >
             Back
